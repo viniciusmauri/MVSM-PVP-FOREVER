@@ -1,6 +1,6 @@
 # MVSM UI Forever
 
-Addon de interface e utilidades de PvP para o WoW Forever (1.60.1, Interface 16001). Ainda não foi testado dentro do jogo.
+Addon tudo em um de interface e utilidades de PvP para o WoW Forever (1.60.1, Interface 16001): Tab em jogadores, debuffs grandes, retratos e nameplates, visual na cor da classe, bolsas, amigos, mensagens e waypoints. Ainda não foi testado dentro do jogo.
 
 **Português** | [English](README.en.md)
 

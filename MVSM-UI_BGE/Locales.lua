@@ -2911,7 +2911,7 @@ elseif LOCALE_koKR then
   L["VerticalPosition"] = "수직 위치"
   L["VerticalSpacing"] = "수직 간격"
   L["Width"] = "너비"
-elseif LOCALE_ptBR or LOCALE_ptPT then
+elseif LOCALE_ptBR or LOCALE_ptPT or gameLocale == "ptBR" then
   L["AddPoint"] = "Adicionar Ponto"
   L["Allies"] = "Aliados"
   L["allies"] = "Aliados"
