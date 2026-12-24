@@ -75,11 +75,6 @@ M.STATS = {
 	{ group = "Melhorias" },
 	{ "crit", "Acerto crítico", function() return Rated(GetCritChance(), CR_CRIT_MELEE) end },
 	{ "haste", "Aceleração", function() return Rated(UnitSpellHaste("player"), CR_HASTE_SPELL) end },
-	{ "mastery", "Maestria", function() return Rated(GetMasteryEffect(), CR_MASTERY) end },
-	{ "versatility", "Versatilidade", function()
-		return Rated(GetCombatRatingBonus(CR_VERSATILITY_DAMAGE_DONE) + GetVersatilityBonus(CR_VERSATILITY_DAMAGE_DONE),
-			CR_VERSATILITY_DAMAGE_DONE)
-	end },
 	{ "leech", "Sorver", function() return Rated(GetLifesteal(), CR_LIFESTEAL) end },
 	{ "avoidance", "Evasiva", function() return Rated(GetAvoidance(), CR_AVOIDANCE) end },
 	{ "speed", "Velocidade", function() return Rated(GetSpeed(), CR_SPEED) end },
@@ -124,7 +119,6 @@ M.STATS = {
 --- Texto de um atributo; nil se deve sumir (escondido, zerado ou de outra classe).
 local function Value(stat)
 	if ns.db.statHidden[stat[1]] then return end
-	if ns.forever and (stat[1] == "mastery" or stat[1] == "versatility") then return end -- não existem no Forever
 	if stat.primary and ns.db.statRelevant then
 		local spec = C_SpecializationInfo.GetSpecialization()
 		local primary = spec and select(6, C_SpecializationInfo.GetSpecializationInfo(spec))

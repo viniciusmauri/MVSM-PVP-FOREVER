@@ -193,84 +193,6 @@ local function BuildWardrobe(page)
 	Note(page, 0, -60, T("Lista os conjuntos do jogo por classe, com filtro de PvP, busca, favoritos e lista de coleta."))
 end
 
---- Aba do DR da arena.
-local function BuildDR(page)
-	local T = ns.T
-	local dr = ns.modules.dr
-	Module(page, "dr", T("DR da arena"), T("Diminishing returns nas placas"), T("Testar"), dr.Test)
-	Section(page, 0, -46, T("Onde mostrar"))
-	Toggle(page, "drPlates", 0, -64, T("Nas placas inimigas"), nil, dr.Render)
-	Toggle(page, "drTrinket", 270, -64, T("Trinket na placa"), nil, dr.Render)
-	Toggle(page, "drTarget", 0, -104, T("Barra do alvo"), nil, dr.Render)
-	Toggle(page, "drFocus", 270, -104, T("Barra do foco"), nil, dr.Render)
-	Toggle(page, "drSelf", 0, -144, T("Meus DRs"), T("O controle aplicado em você"), dr.Render)
-	Section(page, 0, -196, T("Ajustes"))
-	local function Row(y, label, key, choices)
-		Text(page, "GameFontHighlight", 0, y - 6, label)
-		Choice(page, 170, y, 200, choices, key, dr.Render)
-	end
-	Row(-214, T("Tamanho"), "drSize", { { 20, T("Pequeno") }, { 26, T("Médio") }, { 34, T("Grande") }, { 44, T("Muito grande") } })
-	Row(-246, T("Espaço"), "drGap", { { 2, T("Junto") }, { 4, T("Padrão") }, { 10, T("Afastado") } })
-	Row(-278, T("Posição na placa"), "drAnchor", { { "top", T("Acima") }, { "bottom", T("Abaixo") }, { "left", T("Esquerda") }, { "right", T("Direita") } })
-	Row(-310, T("Direção"), "drVertical", { { false, T("Em linha") }, { true, T("Em coluna") } })
-	Toggle(page, "drTimer", 0, -346, T("Número da contagem"), nil, dr.Render)
-	Toggle(page, "drStage", 270, -346, T("Marcar ½ e imune"), nil, dr.Render)
-	Note(page, 0, -392, T("Os dados vêm dos frames de arena do jogo: deixe-os ligados. As barras de alvo, foco e Meus DRs se movem em Editar UI."))
-end
-
---- Aba dos avisos por voz.
-local function BuildVoice(page)
-	local T = ns.T
-	local voice = ns.modules.voice
-	Module(page, "voice", T("Avisos por voz"), T("Fala os buffs dos inimigos"))
-	Section(page, 0, -50, T("Ajustes"))
-	Toggle(page, "voiceOffensive", 0, -68, T("Ofensivos inimigos"), nil, voice.Refresh)
-	Toggle(page, "voiceDefensive", 0, -108, T("Defensivos inimigos"), nil, voice.Refresh)
-	Text(page, "GameFontHighlight", 0, -160, T("Idioma da voz"))
-	Choice(page, 142, -154, 180, { { "pt", "Português" }, { "en", "English" } }, "voiceLang", function()
-		voice.Refresh()
-		voice.Sample()
-	end)
-	Section(page, 0, -200, T("Teste"))
-	Button(page, T("Testar ofensivo"), 150, function() voice.Sample("Avatar") end):SetPoint("TOPLEFT", 0, -218)
-	Button(page, T("Testar defensivo"), 150, function() voice.Sample("Ice Block") end):SetPoint("TOPLEFT", 160, -218)
-end
-
---- Aba do aviso de healer fora de alcance.
-local function BuildHealer(page)
-	local T = ns.T
-	local healer = ns.modules.healer
-	Module(page, "healer", T("Healer fora de alcance"), T("Texto no meio da tela"), nil, function() healer.Test() end)
-	Section(page, 0, -50, T("MENSAGEM (vazio = padrão; Enter para salvar)"))
-	local box = CreateFrame("EditBox", nil, page)
-	box:SetSize(400, 24)
-	box:SetPoint("TOPLEFT", 0, -68)
-	box:SetFontObject("GameFontHighlight")
-	box:SetAutoFocus(false)
-	box:SetMaxLetters(60)
-	box:SetTextInsets(6, 6, 0, 0)
-	Fill(box, "BACKGROUND", 0, 0, 0, 0.45):SetAllPoints()
-	box:SetText(ns.db.healerText)
-	local function Save()
-		ns.db.healerText = strtrim(box:GetText() or "")
-		healer.Style()
-	end
-	box:SetScript("OnTextChanged", Save)
-	box:SetScript("OnEnterPressed", function() Save() box:ClearFocus() healer.Test() end)
-	box:SetScript("OnEscapePressed", function() box:ClearFocus() end)
-	Section(page, 0, -106, T("Aparência"))
-	local function Preview() healer.Style() healer.Test() end
-	Stepper(page, 0, -124, T("Tamanho da letra"), "healerSize", 4, 12, 72, Preview)
-	Stepper(page, 0, -156, T("Altura na tela"), "healerY", 20, -400, 500, Preview)
-	local colors = {}
-	for i, name in ipairs({ T("Vermelho"), T("Laranja"), T("Amarelo"), T("Verde"), T("Branco") }) do
-		colors[i] = { i, name }
-	end
-	Text(page, "GameFontHighlight", 0, -198, T("Cor da letra"))
-	Choice(page, 142, -192, 160, colors, "healerColor", Preview)
-end
-
---- Aba dos frames de arena. Tudo vale na hora, fora de combate.
 
 --- Botão que abre o seletor de cores do jogo para uma opção.
 local function ColorButton(page, x, y, label, key, onChange)
@@ -292,52 +214,6 @@ local function ColorButton(page, x, y, label, key, onChange)
 	swatch = Fill(button, "ARTWORK", ns.db[key][1], ns.db[key][2], ns.db[key][3])
 	swatch:SetSize(18, 18)
 	swatch:SetPoint("RIGHT", -4, 0)
-end
-
---- Aba dos frames de arena: tamanho, o que mostrar e o texto das barras.
-local function BuildFrames(page)
-	local T = ns.T
-	local frames = ns.modules.frames
-	Module(page, "frames", T("Frames de arena"), T("Vida, spec, cast e trinket"), T("Testar / mover"), function() frames.Test() end)
-	if SlashCmdList.BattleGroundEnemies then
-		Button(page, T("ABRIR BGE"), 130, function() SlashCmdList.BattleGroundEnemies("") end):SetPoint("TOPRIGHT", -156, -4)
-	end
-	Section(page, 0, -50, T("Tamanho"))
-	Text(page, "GameFontHighlight", 0, -74, T("Escala"))
-	local scale = Text(page, "GameFontNormal", 176, -74, "")
-	local function Scale(direction)
-		frames.Resize(direction * 0.1)
-		scale:SetText(("%d%%"):format(ns.db.scale * 100 + 0.5))
-	end
-	Scale(0)
-	Button(page, "-", 24, function() Scale(-1) end):SetPoint("TOPLEFT", 142, -68)
-	Button(page, "+", 24, function() Scale(1) end):SetPoint("TOPLEFT", 226, -68)
-	Stepper(page, 0, -100, T("Largura"), "frameWidth", 10, 140, 340, frames.Layout)
-	Stepper(page, 0, -132, T("Altura"), "frameHeight", 2, 30, 70, frames.Layout)
-	Stepper(page, 0, -164, T("Espaço entre frames"), "frameGap", 2, 0, 60, frames.Layout)
-
-	Section(page, 300, -50, T("Mostrar"))
-	Toggle(page, "showIcon", 300, -68, T("Ícone da spec"), nil, frames.Layout)
-	Toggle(page, "showTrinket", 300, -104, T("Trinket"), nil, frames.Layout)
-	Toggle(page, "showCast", 300, -140, T("Barra de cast"), nil, frames.Layout)
-
-	Section(page, 0, -196, T("Barras"))
-	ColorButton(page, 0, -214, T("Cor do cast"), "castColor", frames.Layout)
-	Stepper(page, 0, -250, T("Tamanho da letra"), "fontSize", 1, 8, 24, frames.Layout)
-	Stepper(page, 0, -282, T("Fundo (%)"), "backOpacity", 5, 0, 100, frames.Layout)
-
-	Section(page, 300, -176, T("Textos na barra"))
-	local CONTENTS = { none = T("Nada"), name = T("Nome"), spec = T("Spec"), percent = T("Vida em %"),
-		health = T("Vida"), full = T("Vida / máxima"), number = T("Número (1, 2, 3)") }
-	local choices = {}
-	for i, content in ipairs(frames.CONTENTS) do choices[i] = { content, CONTENTS[content] } end
-	local PLACES = { T("Em cima"), T("Embaixo"), T("Direita"), T("Centro") }
-	for i, slot in ipairs(frames.SLOTS) do
-		local y = -194 - (i - 1) * 32
-		Text(page, "GameFontHighlight", 300, y - 6, PLACES[i])
-		Choice(page, 384, y, 150, choices, slot[1], frames.Layout)
-	end
-	Note(page, 0, -340, T("Textura e cor da vida ficam na aba Identidade visual, e valem para todas as barras."))
 end
 
 --- Aba das barras de habilidade.
@@ -439,7 +315,6 @@ local function BuildPlates(page)
 	Choice(page, 350, -88, 170, { { "percent", T("Vida em %") }, { "health", T("Vida") }, { "none", T("Nada") } },
 		"plateText", Preview)
 	Stepper(page, 260, -116, T("Tamanho da letra"), "plateFontSize", 1, 7, 20, Preview)
-	Toggle(page, "plateArenaNumber", 260, -214, T("Número de arena"), T("Só se o jogo mostrar o nome"), Preview)
 	Toggle(page, "plateTargetMark", 260, -252, T("Marcar o alvo"), nil, Preview)
 	Toggle(page, "plateFocusMark", 260, -288, T("Marcar o foco"), nil, Preview)
 
@@ -635,8 +510,6 @@ local function BuildDebuffs(page)
 	Section(page, 0, -50, T("Onde mostrar"))
 	Toggle(page, "debuffSelf", 0, -68, T("Em você"), nil, Preview)
 	Toggle(page, "debuffParty", 0, -108, T("No grupo (party1 e party2)"), nil, Preview)
-	Toggle(page, "debuffArena", 0, -148, T("CC nos frames de arena"))
-	Toggle(page, "debuffDefensive", 0, -188, T("Defensivo grande do inimigo"))
 	Section(page, 0, -236, T("Aparência"))
 	Stepper(page, 0, -254, T("Tamanho do ícone"), "debuffSize", 8, 32, 128, Preview)
 	Stepper(page, 0, -286, T("Posição vertical"), "debuffY", 20, -400, 500, Preview)
@@ -783,7 +656,7 @@ local function BuildStyle(page)
 			ns.modules.gameframes.Refresh()
 		end)
 	Note(page, 0, -222, T("A cor de destaque fica em Interface moderna, no topo da janela."))
-	Section(page, 0, -288, T("COR DA VIDA (arena, retratos e nameplates)"))
+	Section(page, 0, -288, T("COR DA VIDA (retratos e nameplates)"))
 	Choice(page, 0, -306, 220, { { "game", T("do jogo") }, { "class", T("Classe (NPC vermelho)") }, { "custom", T("Cor própria") } },
 		"lifeColor", style.Bars)
 	ColorButton(page, 240, -306, T("Escolher a cor própria"), "healthColor", style.Bars)
@@ -878,7 +751,7 @@ local SCREENS = {
 local function BuildTab(page)
 	local T = ns.T
 	local tab = ns.modules.tab
-	Module(page, "tab", T("Tab só em jogadores"), T("Em arena, BG e combate PvP"), nil, function() tab.Test() end)
+	Module(page, "tab", T("Tab só em jogadores"), T("Em BG e combate PvP"), nil, function() tab.Test() end)
 	Section(page, 0, -50, T("Ajustes"))
 	Toggle(page, "tabAlways", 0, -68, T("Só jogadores em todo lugar"), T("Também fora de PvP"), tab.Refresh)
 	Note(page, 0, -112, T("O teste mostra no chat o que a tecla mira agora."))
@@ -893,30 +766,6 @@ local function BuildMinimap(page)
 	Toggle(page, "bag", 0, -68, T("Juntar botões (como o MBB)"), T("Botão direito no ícone"))
 	Stepper(page, 0, -112, T("Botões por linha"), "bagRow", 1, 2, 12)
 	Button(page, T("Voltar o ícone ao lugar"), 200, function() minimap.Reset() end):SetPoint("TOPLEFT", 0, -148)
-end
-
---- Aba do combat log.
-local function BuildLog(page)
-	local T = ns.T
-	Module(page, "log", T("Combat log"), T("Liga sozinho na arena"), T("Ver estado"), function() ns.LogStatus() end)
-	Note(page, 0, -50, T("Grava o arquivo da partida em Logs. O teste mostra no chat se está gravando agora."))
-end
-
---- Aba de estatísticas.
-local function BuildStats(page)
-	local scroll = CreateFrame("ScrollFrame", nil, page, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 0, 0)
-	scroll:SetPoint("BOTTOMRIGHT", -26, 0)
-	local content = CreateFrame("Frame", nil, scroll)
-	content:SetSize(500, 1)
-	scroll:SetScrollChild(content)
-	local text = Text(content, "GameFontHighlight", 0, 0, "")
-	text:SetWidth(500)
-	text:SetSpacing(4)
-	page.Refresh = function()
-		text:SetText(ns.modules.stats.Report())
-		content:SetHeight(text:GetStringHeight() + 10)
-	end
 end
 
 --- Linha do menu lateral: nome à esquerda, destaque em degradê na aba aberta.
@@ -1036,10 +885,8 @@ local function Build()
 	-- grupo e as suas abas: nome, construtor, chave do módulo (para o losango de estado)
 	local y = -66
 	for _, section in ipairs({
-		{ T("Geral"), { { T("Geral"), BuildGeneral }, { T("Identidade visual"), BuildStyle, "style" }, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Combat log"), BuildLog, "log" }, { T("Erros"), BuildBugs, "bugs" } } },
-		{ T("Arena"), { { T("Voz"), BuildVoice, "voice" }, { T("Healer"), BuildHealer, "healer" }, { T("Frames"), BuildFrames, "frames" }, { T("Retratos do jogo"), BuildGameFrames, "gameframes" },
-			{ T("Debuffs"), BuildDebuffs, "debuffs" }, { T("DR da arena"), BuildDR, "dr" }, { T("Tab"), BuildTab, "tab" },
-			{ T("Estatísticas"), BuildStats } } },
+		{ T("Geral"), { { T("Geral"), BuildGeneral }, { T("Identidade visual"), BuildStyle, "style" }, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Erros"), BuildBugs, "bugs" } } },
+		{ T("PvP"), { { T("Retratos do jogo"), BuildGameFrames, "gameframes" }, { T("Debuffs"), BuildDebuffs, "debuffs" }, { T("Tab"), BuildTab, "tab" } } },
 		{ T("Interface"), { { T("Barras de ação"), BuildBars, "bars" }, { T("Nameplates"), BuildPlates, "plates" },
 			{ T("Cooldowns"), BuildPulse, "pulse" }, { T("Texto de combate"), BuildCombatText, "combattext" }, { T("Waypoints"), BuildWay, "way" }, { T("Personagem"), BuildCharacter, "character" }, { T("Barra de info"), BuildInfoBar, "infobar" } } },
 		{ T("Social e itens"), { { T("Mensagens"), BuildChat, "chat" }, { T("Amigos"), BuildFriends, "friends" },

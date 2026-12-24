@@ -5,15 +5,10 @@ local M = {}
 ns.modules.install = M
 
 M.list = {
-	{ "frames", "Frames de arena", "Vida, spec, cast e trinket" },
-	{ "healer", "Healer fora de alcance", "Texto no meio da tela" },
-	{ "voice", "Avisos por voz", "Fala os buffs dos inimigos" },
 	{ "debuffs", "Debuffs grandes", "CC em ícone grande" },
-	{ "dr", "DR da arena", "Diminishing returns nas placas" },
 	{ "plates", "Nameplates", "Texto, número e alvo" },
-	{ "tab", "Tab só em jogadores", "Em arena, BG e combate PvP" },
+	{ "tab", "Tab só em jogadores", "Em BG e combate PvP" },
 	{ "pulse", "Aviso de cooldown pronto", "O ícone pisca quando a habilidade volta" },
-	{ "log", "Combat log na arena", "Liga ao entrar e desliga ao sair" },
 	{ "bars", "Barras de habilidade", "Visibilidade e textos" },
 	{ "gameframes", "Retratos do jogo", "Jogador, alvo e foco" },
 	{ "style", "Identidade visual", "Vale para a interface toda" },
@@ -35,7 +30,7 @@ M.list = {
 -- Pacotes copiados: são addons à parte, ligados e desligados pela lista do jogo.
 M.companions = {
 	{ "MVSM-PVP_Waypoint", "Waypoint UI", "Marcador no mundo (autor: AdaptiveX)" },
-	{ "MVSM-PVP_BGE", "BattleGroundEnemies", "Inimigos em BG e arena (autor: RBGDEV)" },
+	{ "MVSM-PVP_BGE", "BattleGroundEnemies", "Inimigos em BG (autor: RBGDEV)" },
 }
 
 local window, boxes

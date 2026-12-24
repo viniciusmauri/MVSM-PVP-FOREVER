@@ -2,13 +2,10 @@ local _, ns = ...
 
 ns.modules = {}
 
-local DEFAULTS = { voice = true, voiceOffensive = true, voiceDefensive = true, healer = true, frames = true, tab = true, log = true, chars = {}, seen = {},
-	frameWidth = 220, frameHeight = 46, frameGap = 4,
-	showIcon = true, showTrinket = true, showCast = true, lifeColor = "game",
-	healthColor = { 0.2, 0.7, 0.2 }, castColor = { 1, 0.7, 0 }, backOpacity = 85, fontSize = 12,
-	textTopLeft = "name", textBottomLeft = "spec", textRight = "percent", textCenter = "none",
+local DEFAULTS = { tab = true, 
+	lifeColor = "game", healthColor = { 0.2, 0.7, 0.2 },
 	plates = true, plateText = "percent",
-	plateFontSize = 10, plateArenaNumber = true, plateTargetMark = true, plateFocusMark = true, cvarBackup = {},
+	plateFontSize = 10, plateTargetMark = true, plateFocusMark = true, cvarBackup = {},
 	way = true, wayArrow = true, wayCoords = false, waypoints = {},
 	pulse = true, pulseSize = 64, pulseTime = 8, pulseOpacity = 100, pulseX = 0, pulseY = 60, pulseName = true, pulseIgnore = "",
 	chat = true, chats = {}, friends = true, collapsed = {}, friendsOnline = false, friendsSort = "name",
@@ -18,29 +15,21 @@ local DEFAULTS = { voice = true, voiceOffensive = true, voiceDefensive = true, h
 	infobar = true, infoBottom = false, infoCenter = false, infoHidden = {},
 	bugs = true, bugLog = {}, bugSound = true, bugChat = true, bugPopup = false, bugSession = 0,
 	style = true, styleFont = 0, styleTexture = 0, styleDark = 0, styleAccent = "class", styleColor = { 0.1, 0.8, 0.6 },
-	combattext = true, ctFont = 0, addonlist = true, addonHideDeps = false, dr = true, drPlates = true, drTarget = false, drFocus = false, drSelf = false, drTrinket = true, drSize = 26, drGap = 4,
-	drAnchor = "top", drVertical = false, drTimer = true, drStage = true, drTargetX = -240, drTargetY = -60, drFocusX = -240,
-	drFocusY = 0, drSelfX = 0, drSelfY = -150,
+	combattext = true, ctFont = 0, addonlist = true, addonHideDeps = false,
 	modern = true, modernWindows = true, modernMicro = true, modernAlpha = 94,
 	wardrobe = true, wardrobeFilters = {}, wardrobeKind = "all", wardrobeOwned = "all", wardrobeList = {}, wardrobeSort = "new",
 	character = true, statPanel = false, statHidden = {}, statDecimals = 2, statRating = true, statRelevant = true,
 	statClassColor = true, itemGlow = true, slotLevel = true, slotDurability = true, slotBar = true, slotRepair = false,
-	debuffs = true, debuffSelf = true, debuffParty = false, debuffArena = true, debuffDefensive = true, debuffSize = 64, debuffY = 60,
-	healerX = 0, debuffX = 0,
+	debuffs = true, debuffSelf = true, debuffParty = false, debuffSize = 64, debuffY = 60,
+	debuffX = 0,
 	bags = true, bagTooltip = true, bagWindow = true, inventory = {}, warband = {},
 	bars = true, barAlpha = 1, barModes = {}, barCombat = true, hideHotkeys = false, hideNames = false,
-	minimap = true, minimapAngle = 200, bag = true, bagRow = 6, tabAlways = false, scale = 1,
-	healerText = "", healerSize = 24, healerY = 140, healerColor = 1 }
+	minimap = true, minimapAngle = 200, bag = true, bagRow = 6, tabAlways = false, scale = 1 }
 -- Idioma do primeiro uso segue o do cliente.
 DEFAULTS.lang = GetLocale() == "ptBR" and "pt" or "en"
 DEFAULTS.voiceLang = DEFAULTS.lang
--- WoW Forever (1.60.x) não tem arena: os módulos só de arena começam desligados lá.
-ns.forever = (select(4, GetBuildInfo()) or 0) < 20000
-if ns.forever then
-	for _, name in ipairs({ "voice", "healer", "frames", "log", "dr" }) do DEFAULTS[name] = false end
-end
 -- Original que faz a mesma coisa: com ele carregado, o módulo daqui fica desligado.
-local ORIGINAL = { healer = "MiniHealerRange", frames = "sArena_Reloaded", tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plates = "BetterBlizzPlates", way = "TomTom", pulse = "Doom_CooldownPulse", chat = "WhisperMessenger", friends = "FriendGroups", debuffs = "BigDebuffs", bags = "Bagnon", character = "DejaCharacterStats", gameframes = "BetterBlizzFrames", infobar = "Titan", bugs = "!BugGrabber", style = "EllesmereUI", combattext = "FontMagic", addonlist = "BetterBlizzAddons", wardrobe = "BetterWardrobe", modern = "W2UI", dr = "ArenaDRNameplates" }
+local ORIGINAL = { tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plates = "BetterBlizzPlates", way = "TomTom", pulse = "Doom_CooldownPulse", chat = "WhisperMessenger", friends = "FriendGroups", debuffs = "BigDebuffs", bags = "Bagnon", character = "DejaCharacterStats", gameframes = "BetterBlizzFrames", infobar = "Titan", bugs = "!BugGrabber", style = "EllesmereUI", combattext = "FontMagic", addonlist = "BetterBlizzAddons", wardrobe = "BetterWardrobe", modern = "W2UI" }
 
 --- Escreve uma linha no chat com o prefixo do addon.
 function ns.Print(msg)
@@ -61,29 +50,6 @@ function ns.Enabled(name)
 	return ns.db[name] and not (original and C_AddOns.IsAddOnLoaded(original))
 end
 
---- Liga o combat log dentro da arena e desliga ao sair (só o que o próprio addon ligou).
-local startedLog
-local function UpdateCombatLog()
-	local _, instanceType = IsInInstance()
-	if instanceType == "arena" and ns.db.log then
-		C_CVar.SetCVar("advancedCombatLogging", "1")
-		if not LoggingCombat() then
-			LoggingCombat(true)
-			startedLog = true
-			ns.Print(ns.T("combat log ligado."))
-		end
-	elseif startedLog then
-		LoggingCombat(false)
-		startedLog = false
-	end
-end
-
---- Diz no chat se o combat log está gravando.
-function ns.LogStatus()
-	ns.Print(ns.T(LoggingCombat() and "Combat log: gravando agora." or "Combat log: parado agora (liga ao entrar na arena)."))
-	ns.Print(ns.T(C_CVar.GetCVar("advancedCombatLogging") == "1" and "Log avançado: ligado." or "Log avançado: desligado."))
-end
-
 --- Trata o comando /mvsm.
 local function Command(input)
 	local cmd = strtrim(input or ""):lower()
@@ -100,19 +66,11 @@ local function Command(input)
 		ns.modules.install.Open()
 	elseif cmd == "bugs" then
 		ns.modules.bugs.Toggle()
-	elseif cmd == "test" then
-		ns.modules.frames.Test()
-	elseif cmd == "lock" then
-		ns.modules.frames.Lock()
-	elseif cmd == "inspect" then
-		ns.modules.stats.Inspect()
-	elseif cmd == "som" then
-		ns.modules.voice.Sample()
 	elseif DEFAULTS[cmd] == true then
 		ns.db[cmd] = not ns.db[cmd]
 		ns.Print(cmd .. (ns.db[cmd] and ns.T(" ligado") or ns.T(" desligado")) .. ns.T(". Use /reload para aplicar."))
 	else
-		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm test, /mvsm lock, /mvsm inspect, /mvsm som, /mvsm way x y nome, /mvsm voice|healer|frames|bars|plates|tab|way|pulse|chat|friends|debuffs|bags|character|gameframes|infobar|log"))
+		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm bags, /mvsm bugs, /mvsm way x y nome, /mvsm bars|plates|tab|way|pulse|chat|friends|debuffs|bags|character|gameframes|infobar"))
 	end
 end
 
@@ -142,7 +100,6 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
 		if arg1 == "MVSM-PVP-FOREVER" then
@@ -157,9 +114,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		SLASH_MVSMPVP1 = "/mvsm"
 		SlashCmdList.MVSMPVP = Command
 		-- um módulo que falhar não impede os outros de iniciar
-		xpcall(ns.modules.frames.Init, geterrorhandler()) -- antes: os debuffs se ancoram neles
 		for name, module in pairs(ns.modules) do
-			if module.Init and name ~= "frames" and name ~= "bagwindow" then xpcall(module.Init, geterrorhandler()) end
+			if module.Init and name ~= "bagwindow" then xpcall(module.Init, geterrorhandler()) end
 		end
 		xpcall(ns.modules.bagwindow.Init, geterrorhandler()) -- depois do inventário
 		for name, original in pairs(ORIGINAL) do
@@ -167,8 +123,6 @@ events:SetScript("OnEvent", function(_, event, arg1)
 				ns.Print(ns.T("%s desligado porque %s está ativo."):format(name, original))
 			end
 		end
-	else
-		UpdateCombatLog()
 	end
 end)
 

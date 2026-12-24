@@ -1,4 +1,4 @@
--- Ideia do BigDebuffs: controle (CC) em ícone grande, em você, no grupo e nos frames de arena.
+-- Ideia do BigDebuffs: controle (CC) em ícone grande, em você e no grupo.
 -- No 12.x o addon não lê qual aura caiu: o próprio jogo desenha dentro de um AuraContainer.
 local _, ns = ...
 
@@ -89,14 +89,5 @@ function M.Init()
 	if not ns.Enabled("debuffs") then return end
 	for _, spot in ipairs(Spots()) do
 		centre[spot[1]] = Container(UIParent, spot[1], "HARMFUL|CROWD_CONTROL", spot[2], "CENTER", UIParent, spot[3], spot[4])
-	end
-	for i, button in ipairs(ns.modules.frames.Buttons()) do
-		local size = ns.db.frameHeight
-		if ns.db.debuffArena then
-			Container(button, "arena" .. i, "HARMFUL|CROWD_CONTROL", size, "RIGHT", button, -button:GetWidth() - 2, 0)
-		end
-		if ns.db.debuffDefensive then
-			Container(button, "arena" .. i, "HELPFUL|BIG_DEFENSIVE", size, "RIGHT", button, -button:GetWidth() - size - 6, 0)
-		end
 	end
 end

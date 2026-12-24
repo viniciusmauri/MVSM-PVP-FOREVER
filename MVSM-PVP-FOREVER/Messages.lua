@@ -65,7 +65,7 @@ end
 
 --- Conversa de exemplo para ver a janela sem receber nada.
 function M.Test()
-	M.Add("Teste-Nemesis", false, ns.T("Bora arena?"), false)
+	M.Add("Teste-Nemesis", false, ns.T("Bora BG?"), false)
 	M.selected = "Teste-Nemesis"
 	if M.onChange then M.onChange() end
 end

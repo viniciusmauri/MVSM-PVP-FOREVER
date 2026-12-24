@@ -68,7 +68,6 @@ M.ITEMS = {
 			tooltip:AddDoubleLine(ns.T("Total"), GetMoneyString(total))
 		end },
 	{ "honor", "Honor", function() return (Currency(HONOR)) end, OpenCurrencies, CurrencyTooltip(HONOR) },
-	{ "conquest", "Conquest", function() return (Currency(CONQUEST)) end, OpenCurrencies, CurrencyTooltip(CONQUEST) },
 	{ "currencies", "Moedas marcadas na mochila", Tracked, OpenCurrencies },
 	{ "bags", "Espaço nas bolsas", function()
 		local free, total = Slots()

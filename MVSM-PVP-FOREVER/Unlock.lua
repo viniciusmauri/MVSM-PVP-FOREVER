@@ -16,7 +16,7 @@ local gameMovers, pending = {}, {} -- elementos do jogo e o que foi arrastado ne
 -- frame do jogo e nome na caixa; só entra o que existir e for do Modo de Edição
 M.GAME = {
 	{ "PlayerFrame", "Retrato do jogador" }, { "TargetFrame", "Alvo" }, { "FocusFrame", "Foco" },
-	{ "PartyFrame", "Grupo" }, { "CompactRaidFrameContainer", "Raide" }, { "CompactArenaFrame", "Arena do jogo" },
+	{ "PartyFrame", "Grupo" }, { "CompactRaidFrameContainer", "Raide" },
 	{ "MainActionBar", "Barra 1" }, { "MultiBarBottomLeft", "Barra 2" }, { "MultiBarBottomRight", "Barra 3" },
 	{ "MultiBarRight", "Barra 4" }, { "MultiBarLeft", "Barra 5" }, { "PlayerCastingBarFrame", "Barra de cast" },
 	{ "MinimapCluster", "Minimapa" }, { "BuffFrame", "Buffs" }, { "DebuffFrame", "Seus debuffs" },
@@ -52,34 +52,13 @@ end
 --- Reaplica a posição num frame que já existe.
 local function Place(name, x, y, scale)
 	local frame = _G[name]
-	if not frame or InCombatLockdown() then return end -- os frames de arena são protegidos
+	if not frame or InCombatLockdown() then return end
 	frame:ClearAllPoints()
 	frame:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
 end
 
 -- nome, largura, altura, leitura e gravação
 M.ELEMENTS = {
-	{ "Frames de arena", 220, 24,
-		function()
-			local frame, scale = _G.MVSMPVPAnchor, ns.db.scale
-			if frame and frame:GetCenter() then
-				local x, y = frame:GetCenter()
-				local cx, cy = UIParent:GetCenter()
-				return x * scale - cx, y * scale - cy
-			end
-			local x, y = Point("position", 420, 160)
-			return x * scale, y * scale
-		end,
-		function(x, y)
-			ns.db.position = { "CENTER", x / ns.db.scale, y / ns.db.scale }
-			Place("MVSMPVPAnchor", x, y, ns.db.scale)
-		end },
-	{ "Aviso do healer", 260, 30,
-		function() return ns.db.healerX, ns.db.healerY end,
-		function(x, y)
-			ns.db.healerX, ns.db.healerY = x, y
-			ns.modules.healer.Style()
-		end },
 	{ "Aviso de cooldown", 64, 64,
 		function() return ns.db.pulseX, ns.db.pulseY end,
 		function(x, y) ns.db.pulseX, ns.db.pulseY = x, y end },
@@ -89,12 +68,6 @@ M.ELEMENTS = {
 			ns.db.debuffX, ns.db.debuffY = x, y
 			ns.modules.debuffs.Move()
 		end },
-	{ "DR do alvo", 90, 30, function() return ns.db.drTargetX, ns.db.drTargetY end,
-		function(x, y) ns.db.drTargetX, ns.db.drTargetY = x, y ns.modules.dr.Render() end },
-	{ "DR do foco", 90, 30, function() return ns.db.drFocusX, ns.db.drFocusY end,
-		function(x, y) ns.db.drFocusX, ns.db.drFocusY = x, y ns.modules.dr.Render() end },
-	{ "Meus DRs", 90, 30, function() return ns.db.drSelfX, ns.db.drSelfY end,
-		function(x, y) ns.db.drSelfX, ns.db.drSelfY = x, y ns.modules.dr.Render() end },
 	{ "Seta do waypoint", 56, 56,
 		function() return Point("arrowPos", 0, UIParent:GetHeight() / 2 - 168) end,
 		function(x, y)

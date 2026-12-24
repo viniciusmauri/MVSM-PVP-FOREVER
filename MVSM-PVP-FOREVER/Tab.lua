@@ -1,4 +1,4 @@
--- Tab mira só jogadores em arena, BG e combate PvP aberto; fora disso, qualquer inimigo.
+-- Tab mira só jogadores em BG e combate PvP aberto; fora disso, qualquer inimigo.
 -- Usa override binding: não grava nada nos seus keybinds e some se o addon for desligado.
 local _, ns = ...
 

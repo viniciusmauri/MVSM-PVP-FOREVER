@@ -1,5 +1,5 @@
 -- Nameplates: ajustes do próprio jogo (CVars) e, por cima das placas, textura, cor, texto de vida,
--- número de arena e marca de alvo e foco. Vida e nome podem ser secretos no 12.x.
+-- marca de alvo e foco. Vida e nome podem ser secretos no 12.x.
 local _, ns = ...
 
 local M = {}
@@ -69,9 +69,8 @@ function M.Paint(set)
 end
 
 --- Aplica textura, cor, tamanho e marcas. mark é "target", "focus" ou nil.
-function M.Style(set, mark, number)
+function M.Style(set, mark)
 	local db = ns.db
-	local frames = ns.modules.frames
 	local path = ns.modules.media.Path(db.styleTexture)
 	if path then set.bar:SetStatusBarTexture(path) end
 	M.Paint(set)
@@ -86,32 +85,7 @@ function M.Style(set, mark, number)
 		set.left:SetTextColor(r, g, mark == "target" and 1 or 0)
 		set.right:SetTextColor(r, g, mark == "target" and 1 or 0)
 	end
-	set.number:SetText(db.plateArenaNumber and number or "")
 end
-
---- Número da arena de uma unidade: pergunta ao jogo e, se ele não disser, compara o nome. Se o jogo
---- esconder o nome, ou dois baterem, não devolve nada: errado é pior.
-local function ArenaNumber(unit)
-	local _, instanceType = IsInInstance()
-	if instanceType ~= "arena" then return end
-	for i = 1, 3 do
-		local ok, same = pcall(UnitIsUnit, unit, "arena" .. i)
-		if ok and not issecretvalue(same) and same then return i end
-	end
-	local name = UnitName(unit)
-	if issecretvalue(name) then return end
-	local found
-	for i = 1, 3 do
-		local other = UnitName("arena" .. i)
-		if not issecretvalue(other) and other and other == name then
-			if found then return end
-			found = i
-		end
-	end
-	return found
-end
-
-M.ArenaNumber = ArenaNumber
 
 --- Vida escrita na placa.
 local function Health(set, unit)
@@ -142,7 +116,7 @@ local function Update(unit)
 	set.enemy, set.unit = enemy, unit
 	local mark = plate == C_NamePlate.GetNamePlateForUnit("target") and "target"
 		or plate == C_NamePlate.GetNamePlateForUnit("focus") and "focus" or nil
-	M.Style(set, mark, ArenaNumber(unit))
+	M.Style(set, mark)
 	Health(set, unit)
 end
 

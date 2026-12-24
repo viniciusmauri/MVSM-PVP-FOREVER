@@ -47,10 +47,18 @@ if LSM and CreateFont then
 	end
 end
 
+--- Texturas do próprio jogo.
+M.TEXTURES = {
+	{ "Lisa", "Interface\\Buttons\\WHITE8X8" },
+	{ "Blizzard", "Interface\\TargetingFrame\\UI-StatusBar" },
+	{ "Raide", "Interface\\RaidFrame\\Raid-Bar-Hp-Fill" },
+	{ "Clássica", "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar" },
+}
+
 --- Caminho da textura escolhida. 0 é "do jogo"; número é uma das fixas; texto é o nome na biblioteca.
 function M.Path(key)
 	if not key or key == 0 then return nil end
-	local built = ns.modules.frames.TEXTURES
+	local built = M.TEXTURES
 	if type(key) == "number" then return (built[key] or built[1])[2] end
 	return (LSM and LSM:Fetch("statusbar", key, true)) or mine[key] or built[1][2] -- o addon dono pode ter saído
 end
@@ -70,7 +78,7 @@ end
 function M.Textures(extra)
 	local list, seen = {}, {}
 	if extra then list[1] = { 0, extra } end
-	for i, entry in ipairs(ns.modules.frames.TEXTURES) do
+	for i, entry in ipairs(M.TEXTURES) do
 		list[#list + 1] = { i, ns.T(entry[1]) }
 		seen[entry[2]:lower()] = true
 	end
