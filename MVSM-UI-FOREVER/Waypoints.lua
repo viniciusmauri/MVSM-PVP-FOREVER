@@ -165,7 +165,7 @@ end
 --- Registra o /way (se ninguém o tiver), a seta e as coordenadas.
 function M.Init()
 	if not ns.Enabled("way") then return end
-	companion = C_AddOns.IsAddOnLoaded("MVSM-PVP_Waypoint") or C_AddOns.IsAddOnLoaded("WaypointUI")
+	companion = C_AddOns.IsAddOnLoaded("MVSM-UI_Waypoint") or C_AddOns.IsAddOnLoaded("WaypointUI")
 	SLASH_MVSMWAY1 = "/mvway"
 	if not (companion or (hash_SlashCmdList and hash_SlashCmdList["/WAY"])) then SLASH_MVSMWAY2 = "/way" end
 	SlashCmdList.MVSMWAY = M.Command

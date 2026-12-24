@@ -1,4 +1,4 @@
-# MVSM-PVP-FOREVER
+# MVSM UI Forever
 
 Addon de interface e utilidades de PvP para o WoW Forever (1.60.1, Interface 16001). Ainda não foi testado dentro do jogo.
 
@@ -27,14 +27,14 @@ Não há arena nem PvP ranqueado no Forever, por isso este projeto não tem avis
 
 | Pasta | O que é | Licença |
 |---|---|---|
-| `MVSM-PVP_BGE` | cópia do BattleGroundEnemiesFixed, de RBGDEV (`/bge`) | GPL (`LICENSE` e `CREDITS-MVSM.txt`) |
-| `MVSM-PVP_Waypoint` | cópia do WaypointUI, de AdaptiveX | GPLv3 (`CREDITS-MVSM.txt`) |
+| `MVSM-UI_BGE` | cópia do BattleGroundEnemiesFixed, de RBGDEV (`/bge`) | GPL (`LICENSE` e `CREDITS-MVSM.txt`) |
+| `MVSM-UI_Waypoint` | cópia do WaypointUI, de AdaptiveX | GPLv3 (`CREDITS-MVSM.txt`) |
 
 Bibliotecas de terceiros: ver `Libs/LICENCAS.txt` na pasta do addon.
 
 ## Instalação
 
-1. Copie `MVSM-PVP-FOREVER`, `MVSM-PVP_BGE` e `MVSM-PVP_Waypoint` para `World of Warcraft\_forever_\Interface\AddOns`.
+1. Copie `MVSM-UI-FOREVER`, `MVSM-UI_BGE` e `MVSM-UI_Waypoint` para `World of Warcraft\_forever_\Interface\AddOns`.
 2. Feche e abra o jogo.
 
 ## Comandos

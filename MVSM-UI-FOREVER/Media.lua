@@ -1,4 +1,4 @@
--- Texturas de barra e fontes: as do jogo, as próprias do MVSM-PVP-FOREVER e as que outros addons registram na
+-- Texturas de barra e fontes: as do jogo, as próprias do MVSM UI Forever e as que outros addons registram na
 -- LibSharedMedia (a mesma biblioteca usada por BetterBlizzFrames e EllesmereUI).
 local _, ns = ...
 
@@ -6,7 +6,7 @@ local M = {}
 ns.modules.media = M
 
 local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
-local ROOT = "Interface\\AddOns\\MVSM-PVP-FOREVER\\"
+local ROOT = "Interface\\AddOns\\MVSM-UI-FOREVER\\"
 
 M.MINE = {
 	{ "MVSM Degradê", "degrade" }, { "MVSM Brilho", "brilho" }, { "MVSM Vidro", "vidro" }, { "MVSM Listras", "listras" },

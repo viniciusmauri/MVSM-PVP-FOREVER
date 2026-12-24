@@ -35,7 +35,7 @@ local ORIGINAL = { tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plate
 function ns.Print(msg)
 	local style = ns.db and ns.modules and ns.modules.style
 	local c = style and style.Accent() or { r = 0.9, g = 0.23, b = 0.23 }
-	print(("|cff%02x%02x%02xMVSM-PVP-FOREVER|r: %s"):format(c.r * 255, c.g * 255, c.b * 255, msg))
+	print(("|cff%02x%02x%02xMVSM UI Forever|r: %s"):format(c.r * 255, c.g * 255, c.b * 255, msg))
 end
 
 --- Nome do addon original que está segurando o módulo, se houver.
@@ -102,7 +102,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
-		if arg1 == "MVSM-PVP-FOREVER" then
+		if arg1 == "MVSM-UI-FOREVER" then
 			MVSMPVPDB = MVSMPVPDB or {}
 			ns.Migrate(MVSMPVPDB)
 			for key, value in pairs(DEFAULTS) do

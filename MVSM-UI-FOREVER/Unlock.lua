@@ -1,6 +1,6 @@
 -- Modo de edição (no estilo do "Unlock Mode" do EllesmereUI): arraste os elementos do addon sobre uma grade.
 -- Posições em pixels a partir do centro da tela. Os elementos do jogo (retratos, barras, minimapa) não são
--- movidos por SetPoint, que contamina o código da Blizzard: a posição vai para um layout "MVSM-PVP-FOREVER" do
+-- movidos por SetPoint, que contamina o código da Blizzard: a posição vai para um layout "MVSM UI Forever" do
 -- Modo de Edição, copiado do atual, que continua intacto.
 local _, ns = ...
 
@@ -8,7 +8,7 @@ local M = {}
 ns.modules.unlock = M
 
 local SNAP = 10
-local LAYOUT = "MVSM-PVP-FOREVER"
+local LAYOUT = "MVSM UI Forever"
 local overlay
 local movers = {}
 local gameMovers, pending = {}, {} -- elementos do jogo e o que foi arrastado neles, ainda sem gravar
@@ -98,7 +98,7 @@ local function Find(layouts, name)
 	end
 end
 
---- Grava o que foi arrastado no layout MVSM-PVP-FOREVER (cria a partir do atual) e o ativa. true se gravou.
+--- Grava o que foi arrastado no layout MVSM UI Forever (cria a partir do atual) e o ativa. true se gravou.
 function M.SaveGame()
 	if InCombatLockdown() or not next(pending) then return end
 	local info, presets = Layouts()
@@ -137,7 +137,7 @@ function M.SaveGame()
 	return true
 end
 
---- Volta para o layout que estava em uso antes do MVSM-PVP-FOREVER (o MVSM-PVP-FOREVER fica guardado).
+--- Volta para o layout que estava em uso antes do MVSM UI Forever (o MVSM UI Forever fica guardado).
 function M.OriginalLayout()
 	if InCombatLockdown() or not ns.db.uiPrevious then return end
 	local info = Layouts()

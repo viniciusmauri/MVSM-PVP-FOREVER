@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: MVSM-PVP-FOREVER
+## Title: MVSM UI Forever
 ## Notes: Interface e utilidades de PvP para o WoW Forever. /mvsm
 ## Author: Mauri
 ## Version: 1.0.0
-## IconTexture: Interface\AddOns\MVSM-PVP-FOREVER\Logo
+## IconTexture: Interface\AddOns\MVSM-UI-FOREVER\Logo
 ## SavedVariables: MVSMPVPDB
 
 Libs\LibStub.lua

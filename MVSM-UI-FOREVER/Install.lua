@@ -29,8 +29,8 @@ M.list = {
 
 -- Pacotes copiados: são addons à parte, ligados e desligados pela lista do jogo.
 M.companions = {
-	{ "MVSM-PVP_Waypoint", "Waypoint UI", "Marcador no mundo (autor: AdaptiveX)" },
-	{ "MVSM-PVP_BGE", "BattleGroundEnemies", "Inimigos em BG (autor: RBGDEV)" },
+	{ "MVSM-UI_Waypoint", "Waypoint UI", "Marcador no mundo (autor: AdaptiveX)" },
+	{ "MVSM-UI_BGE", "BattleGroundEnemies", "Inimigos em BG (autor: RBGDEV)" },
 }
 
 local window, boxes
@@ -73,7 +73,7 @@ local function Create()
 	ns.ClassText(title)
 	title:SetPoint("TOP", 0, -16)
 	title:SetFont("Fonts\\MORPHEUS.TTF", 20, "")
-	title:SetText(T("MVSM-PVP-FOREVER: escolha os módulos"))
+	title:SetText(T("MVSM UI Forever: escolha os módulos"))
 
 	local entries = {}
 	for _, m in ipairs(M.list) do entries[#entries + 1] = { key = m[1], label = m[2], text = m[3] } end
@@ -126,14 +126,14 @@ function M.Main()
 	if ns.db.configured then ns.modules.options.Toggle() else M.Open() end
 end
 
---- Botão "MVSM-PVP-FOREVER" no Menu do Jogo (Esc). É um botão próprio, fora da lista do jogo, para não
+--- Botão "MVSM UI Forever" no Menu do Jogo (Esc). É um botão próprio, fora da lista do jogo, para não
 -- contaminar os botões protegidos (Sair, Modo de edição).
 function M.Init()
 	if not (GameMenuFrame and GameMenuFrame.Layout) then return end
 	local button = CreateFrame("Button", "MVSMPVPGameMenuButton", GameMenuFrame, "MainMenuFrameButtonTemplate")
 	button.ignoreInLayout = true
 	button:SetPoint("BOTTOM", 0, 30)
-	button:SetText("MVSM-PVP-FOREVER")
+	button:SetText("MVSM UI Forever")
 	-- o botão do jogo é vermelho: tira a cor e pinta de azul para destacar
 	for _, part in ipairs({ button.Left, button.Center, button.Right, button:GetHighlightTexture() }) do
 		part:SetDesaturated(true)

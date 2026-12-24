@@ -1,4 +1,4 @@
-Fontes incluídas no MVSM-PVP. Cópias sem alteração, sob a SIL Open Font License 1.1.
+Fontes incluídas no MVSM UI Forever. Cópias sem alteração, sob a SIL Open Font License 1.1.
 
 Oswald-Bold.ttf: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 Roboto-Bold.ttf: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)

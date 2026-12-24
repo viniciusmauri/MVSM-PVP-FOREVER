@@ -54,7 +54,7 @@ end
 local early = CreateFrame("Frame")
 early:RegisterEvent("ADDON_LOADED")
 early:SetScript("OnEvent", function(_, _, name)
-	if name == "MVSM-PVP-FOREVER" and ns.db and ns.Enabled("combattext") then
+	if name == "MVSM-UI-FOREVER" and ns.db and ns.Enabled("combattext") then
 		M.running = true
 		M.Apply()
 	end
