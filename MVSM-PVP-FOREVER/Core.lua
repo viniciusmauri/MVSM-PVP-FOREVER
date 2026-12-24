@@ -46,7 +46,7 @@ local ORIGINAL = { healer = "MiniHealerRange", frames = "sArena_Reloaded", tab =
 function ns.Print(msg)
 	local style = ns.db and ns.modules and ns.modules.style
 	local c = style and style.Accent() or { r = 0.9, g = 0.23, b = 0.23 }
-	print(("|cff%02x%02x%02xMVSM-PVP|r: %s"):format(c.r * 255, c.g * 255, c.b * 255, msg))
+	print(("|cff%02x%02x%02xMVSM-PVP-FOREVER|r: %s"):format(c.r * 255, c.g * 255, c.b * 255, msg))
 end
 
 --- Nome do addon original que está segurando o módulo, se houver.
@@ -145,7 +145,7 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
-		if arg1 == "MVSM-PVP" then
+		if arg1 == "MVSM-PVP-FOREVER" then
 			MVSMPVPDB = MVSMPVPDB or {}
 			ns.Migrate(MVSMPVPDB)
 			for key, value in pairs(DEFAULTS) do

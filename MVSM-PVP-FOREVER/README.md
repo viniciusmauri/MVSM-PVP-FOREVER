@@ -1,4 +1,4 @@
-# MVSM-PVP
+# MVSM-PVP-FOREVER
 
 Addon para WoW Forever (1.60.1, Interface 16001). Avisa por voz buffs de inimigos de arena, avisa quando o healer do grupo está fora de alcance, abre um painel de rating e MMR dos seus personagens, mostra frames dos três inimigos da arena e restringe a tecla Tab a jogadores em PvP.
 
@@ -8,7 +8,7 @@ Autor: Mauri. Versão: 1.0.0.
 
 ## Sobre este projeto
 
-Esta é a versão do MVSM-PVP para o WoW Forever, separada da versão do Retail. Não há arena anunciada no Forever, então voz, healer fora de alcance, frames de arena, DR e combat log de arena começam desligados, e Maestria e Versatilidade ficam ocultos. Ainda não foi testada dentro do jogo. As funções de arena descritas abaixo só valem se houver arena no Forever.
+Esta é a versão do MVSM-PVP-FOREVER para o WoW Forever, separada da versão do Retail. Não há arena anunciada no Forever, então voz, healer fora de alcance, frames de arena, DR e combat log de arena começam desligados, e Maestria e Versatilidade ficam ocultos. Ainda não foi testada dentro do jogo. As funções de arena descritas abaixo só valem se houver arena no Forever.
 
 ## Pacotes companheiros
 
@@ -36,7 +36,7 @@ Esta é a versão do MVSM-PVP para o WoW Forever, separada da versão do Retail.
 - Debuffs grandes: CC em ícone grande em você, no grupo e nos frames de arena, e o defensivo grande do inimigo. Desliga sozinho com outro addon de mesma função ativo.
 - Bolsas: busca itens e ouro de todos os personagens, contagem no tooltip e atalho para as bolsas combinadas do jogo. Tem janela única de bolsas (abre sempre que a bolsa abriria, ou com /mvsm bags), com busca, organizar, ouro, espaços livres e consulta do banco, da Brigada e das bolsas dos outros personagens. O banco de guilda não entra. Desliga sozinho com outro addon de mesma função ativo.
 - DR da arena: mostra os diminishing returns dos inimigos sobre as placas deles e, se você ligar, em barras de alvo e foco, com ½ ou imune, contagem e o trinket na placa. Meus DRs mostra o controle aplicado em você. Aba DR da arena, com botão de teste. Os dados dos inimigos vêm dos frames de arena do próprio jogo, que precisam ficar ligados.
-- Modo de edição (/mvsm unlock): arraste os elementos do addon pela tela, com grade. Retratos, barras de ação, grupo, minimapa e outros elementos do jogo também se movem: a posição é gravada em um layout MVSM-PVP do Modo de Edição, copiado do atual (botão Layout original do jogo volta ao anterior). Tamanho desses elementos continua em Esc > Modo de Edição.
+- Modo de edição (/mvsm unlock): arraste os elementos do addon pela tela, com grade. Retratos, barras de ação, grupo, minimapa e outros elementos do jogo também se movem: a posição é gravada em um layout MVSM-PVP-FOREVER do Modo de Edição, copiado do atual (botão Layout original do jogo volta ao anterior). Tamanho desses elementos continua em Esc > Modo de Edição.
 - Lista de amigos do jogo separada pelos grupos (abre e fecha cada um), com o personagem atual na cor da classe, nível, ícones de classe e facção, servidor, status, zona, raça e anotação. Clique num amigo para sussurrar, convidar ou editar os grupos. O botão Filtrar mostra só quem está online e ordena por nome, status ou jogo.
 - Atributos do personagem: painel ao lado da janela, escolha do que aparece, casas decimais, índice, e nível, durabilidade, barra e custo de reparo em cada peça. Desliga sozinho com outro addon de mesma função ativo. A tecla C abre a tela do próprio jogo, sem os ornamentos e com os títulos na cor de destaque; o botão » na barra de título abre o painel lateral. Itens de incomum para cima ganham um brilho na cor da raridade, também na janela de bolsas (opção na tela Interface moderna).
 - Retratos do jogo: cor de classe na vida, textura, moldura escura, ícone de classe, escala, esconder enfeites e tempo nas barras de cast. Desliga sozinho com outro addon de mesma função ativo.
@@ -62,7 +62,7 @@ O botão Interface moderna, no topo da janela do addon, deixa escuras e lisas as
 
 ## Como instalar
 
-1. Copie a pasta MVSM-PVP para _forever_\Interface\AddOns\ do World of Warcraft.
+1. Copie a pasta MVSM-PVP-FOREVER para _forever_\Interface\AddOns\ do World of Warcraft.
 2. Os sons já vêm na pasta Sounds\. Só rode powershell -File gerar-sons.ps1 (com a pasta Sounds\ existente) se mudar a lista de nomes no Voice.lua.
 3. Feche e abra o jogo (um /reload não basta para arquivos novos).
 

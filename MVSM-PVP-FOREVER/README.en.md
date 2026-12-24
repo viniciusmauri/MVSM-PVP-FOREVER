@@ -1,4 +1,4 @@
-# MVSM-PVP
+# MVSM-PVP-FOREVER
 
 Addon for WoW Forever (1.60.1, Interface 16001). It announces enemy arena buffs by voice, shows when your group healer is out of range, opens a rating and MMR panel for your characters, shows frames for the three arena enemies, and restricts the Tab key to players in PvP.
 
@@ -8,7 +8,7 @@ Author: Mauri. Version: 1.0.0.
 
 ## About this project
 
-This is the WoW Forever version of MVSM-PVP, kept separately from the Retail one. No arena is announced for Forever, so voice alerts, healer range, arena frames, DR and the arena combat log start turned off, and Mastery and Versatility are hidden. It has not been tested in-game yet. The arena features described below only apply if arenas reach Forever.
+This is the WoW Forever version of MVSM-PVP-FOREVER, kept separately from the Retail one. No arena is announced for Forever, so voice alerts, healer range, arena frames, DR and the arena combat log start turned off, and Mastery and Versatility are hidden. It has not been tested in-game yet. The arena features described below only apply if arenas reach Forever.
 
 ## Companion folders
 
@@ -36,7 +36,7 @@ This is the WoW Forever version of MVSM-PVP, kept separately from the Retail one
 - Big debuffs: crowd control as a large icon on you, your party and the arena frames, plus the enemy's big defensive. Off while another addon with the same job is enabled.
 - Bags: search items and gold across characters, tooltip counts and a switch for the game's combined bags. It has a single bag window (opens whenever the bags would, or with /mvsm bags) with search, sort, gold, free slots, and offline views of the bank, Warband bank and other characters. No guild bank. Off while another addon with the same job is enabled.
 - Arena DR: shows enemy diminishing returns on their nameplates and, if you turn them on, in target and focus bars, with ½ or immune, countdown and the trinket on the plate. My DRs shows the crowd control applied to you. Arena DR tab, with a test button. Enemy data comes from the game's own arena frames, which must stay on.
-- Edit mode (/mvsm unlock): drag the addon elements on a grid. Unit frames, action bars, party, minimap and other game elements move too: positions are saved into an MVSM-PVP Edit Mode layout copied from your current one (the original layout button switches back). Resize them in Esc > Edit Mode.
+- Edit mode (/mvsm unlock): drag the addon elements on a grid. Unit frames, action bars, party, minimap and other game elements move too: positions are saved into an MVSM-PVP-FOREVER Edit Mode layout copied from your current one (the original layout button switches back). Resize them in Esc > Edit Mode.
 - The game's friends list is split into your groups (collapsible), showing each friend's current character in class colour, level, class and faction icons, realm, status, zone, race and note. Click a friend to whisper, invite or edit groups. The Filter button shows only online friends and sorts by name, status or game.
 - Character stats: a side panel, pick which stats show, decimals, ratings, and item level, durability, bar and repair cost on each slot. Off while another addon with the same job is enabled. The C key opens the game's own screen, without the ornaments and with titles in the accent color; the » button in the title bar opens the side panel. Uncommon or better items get a glow in the rarity color, also in the bag window (option on the Modern interface screen).
 - Game unit frames: class-coloured health, texture, dark borders, class portraits, scale, hiding decorations and cast bar timers. Off while another addon with the same job is enabled.
@@ -62,7 +62,7 @@ The Modern interface button at the top of the addon window gives the Character, 
 
 ## How to install
 
-1. Copy the MVSM-PVP folder to Interface\AddOns\ in World of Warcraft.
+1. Copy the MVSM-PVP-FOREVER folder to Interface\AddOns\ in World of Warcraft.
 2. The sounds are already in the Sounds\ folder. Run powershell -File gerar-sons.ps1 (with the Sounds\ folder present) only if you change the list of names in Voice.lua.
 3. Close and reopen the game (a /reload is not enough for new files).
 

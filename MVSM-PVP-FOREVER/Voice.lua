@@ -71,7 +71,7 @@ ns.modules.voice = M
 --- Caminho do áudio de um nome.
 local function File(name)
 	local folder = ns.db.voiceLang == "pt" and "pt\\" or ""
-	return "Interface\\AddOns\\MVSM-PVP\\Sounds\\" .. folder .. name:gsub("%A", "") .. ".mp3"
+	return "Interface\\AddOns\\MVSM-PVP-FOREVER\\Sounds\\" .. folder .. name:gsub("%A", "") .. ".mp3"
 end
 
 local handles = {}

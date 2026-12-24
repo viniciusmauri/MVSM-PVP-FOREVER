@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Version: 1.7.7
-## Title: MVSM-PVP Waypoint
-## Group: MVSM-PVP
+## Title: MVSM-PVP-FOREVER Waypoint
+## Group: MVSM-PVP-FOREVER
 ## X-Original: WaypointUI 1.7.7 by AdaptiveX
 ## X-License: GPLv3 (https://www.gnu.org/licenses/gpl-3.0.html)
 ## Notes: An in-world waypoint and pinpoint to show relevant information directly in world-space.

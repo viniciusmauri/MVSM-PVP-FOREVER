@@ -1,6 +1,6 @@
 ## Interface: 120107, 16001, 50504, 20506, 11509
-## Title: MVSM-PVP Battleground
-## Group: MVSM-PVP
+## Title: MVSM-PVP-FOREVER Battleground
+## Group: MVSM-PVP-FOREVER
 ## X-Original: BattleGroundEnemiesFixed 12.1.7.3 by RBGDEV
 ## X-License: GPL (arquivo LICENSE: v2; a página informa GPLv3)
 ## Version: 12.1.7.3

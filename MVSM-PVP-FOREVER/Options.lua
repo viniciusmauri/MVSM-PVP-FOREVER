@@ -8,7 +8,7 @@ ns.modules.options = M
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local ON, OFF = { 0.36, 0.68, 0.34 }, { 0.74, 0.27, 0.22 } -- habilitado e desabilitado
 local BRASS, PARCHMENT, FADED = { 0.74, 0.60, 0.34 }, { 0.93, 0.89, 0.80 }, { 0.64, 0.59, 0.50 }
-local DIAMOND = "Interface\\AddOns\\MVSM-PVP\\Textures\\losango.tga"
+local DIAMOND = "Interface\\AddOns\\MVSM-PVP-FOREVER\\Textures\\losango.tga"
 local TITLE_FONT = "Fonts\\MORPHEUS.TTF" -- a fonte dos títulos de missão do próprio jogo
 local NEUTRAL = { 0, 0, 0 }
 local accent, title = { 1, 1, 1 }, { 1, 1, 1 } -- cor da classe, preenchida ao criar a janela
@@ -997,12 +997,12 @@ local function Build()
 	end
 
 	local logo = panel:CreateTexture(nil, "OVERLAY")
-	logo:SetTexture("Interface\\AddOns\\MVSM-PVP\\Logo.tga")
+	logo:SetTexture("Interface\\AddOns\\MVSM-PVP-FOREVER\\Logo.tga")
 	logo:SetSize(56, 56)
 	logo:SetPoint("TOPLEFT", 10, -6)
-	local name = Text(panel, "GameFontNormalLarge", 72, -18, "MVSM-PVP")
+	local name = Text(panel, "GameFontNormal", 72, -20, "MVSM-PVP-FOREVER")
 	name:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
-	Text(panel, "GameFontDisableSmall", 72, -40, "v" .. (C_AddOns.GetAddOnMetadata("MVSM-PVP", "Version") or "?"))
+	Text(panel, "GameFontDisableSmall", 72, -40, "v" .. (C_AddOns.GetAddOnMetadata("MVSM-PVP-FOREVER", "Version") or "?"))
 
 	local group = Text(panel, "GameFontNormalSmall", 220, -20, "")
 	group:SetTextColor(BRASS[1], BRASS[2], BRASS[3])

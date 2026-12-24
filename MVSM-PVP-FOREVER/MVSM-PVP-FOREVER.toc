@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: MVSM-PVP
+## Title: MVSM-PVP-FOREVER
 ## Notes: Avisos por voz, healer fora de alcance, painel de alts e frames de arena. /mvsm
 ## Author: Mauri
 ## Version: 1.0.0
-## IconTexture: Interface\AddOns\MVSM-PVP\Logo
+## IconTexture: Interface\AddOns\MVSM-PVP-FOREVER\Logo
 ## SavedVariables: MVSMPVPDB
 
 Libs\LibStub.lua
