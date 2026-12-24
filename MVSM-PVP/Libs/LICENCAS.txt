@@ -1,0 +1,4 @@
+Bibliotecas de terceiros, sem alterações, com as licenças dos autores:
+- LibStub: domínio público.
+- CallbackHandler-1.0 (Ace3): licença BSD.
+- LibSharedMedia-3.0 (Elkano): LGPL 2.1.

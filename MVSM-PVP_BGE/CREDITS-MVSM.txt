@@ -1,0 +1,5 @@
+MVSM-PVP_BGE é uma cópia modificada de BattleGroundEnemiesFixed 12.1.7.3, de RBGDEV.
+Original: https://www.curseforge.com/wow/addons/battlegroundenemiesfixed
+Licença: GPL (arquivo LICENSE: v2; a página informa GPLv3).
+Modificado para o pacote MVSM-PVP em 2026-12-24: nome da pasta e do .toc, título, grupo na lista de addons e caminho do ícone.
+O código do addon não foi alterado. Se este pacote for distribuído, mantenha este aviso, a licença e o código-fonte.

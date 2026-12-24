@@ -1,0 +1,5 @@
+MVSM-PVP_Waypoint é uma cópia modificada de WaypointUI 1.7.7, de AdaptiveX.
+Original: https://www.curseforge.com/wow/addons/waypointui
+Licença: GPLv3 (https://www.gnu.org/licenses/gpl-3.0.html).
+Modificado para o pacote MVSM-PVP em 2026-12-24: nome da pasta e do .toc, título, grupo na lista de addons e caminho do ícone.
+O código do addon não foi alterado. Se este pacote for distribuído, mantenha este aviso, a licença e o código-fonte.

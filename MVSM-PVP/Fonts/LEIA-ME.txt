@@ -1,0 +1,2 @@
+Coloque aqui fontes suas com os nomes custom1.ttf, custom2.ttf e custom3.ttf.
+Feche e abra o jogo depois.

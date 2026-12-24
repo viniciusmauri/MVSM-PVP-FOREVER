@@ -1,0 +1,329 @@
+-- Modo de edição (no estilo do "Unlock Mode" do EllesmereUI): arraste os elementos do addon sobre uma grade.
+-- Posições em pixels a partir do centro da tela. Os elementos do jogo (retratos, barras, minimapa) não são
+-- movidos por SetPoint, que contamina o código da Blizzard: a posição vai para um layout "MVSM-PVP" do
+-- Modo de Edição, copiado do atual, que continua intacto.
+local _, ns = ...
+
+local M = {}
+ns.modules.unlock = M
+
+local SNAP = 10
+local LAYOUT = "MVSM-PVP"
+local overlay
+local movers = {}
+local gameMovers, pending = {}, {} -- elementos do jogo e o que foi arrastado neles, ainda sem gravar
+
+-- frame do jogo e nome na caixa; só entra o que existir e for do Modo de Edição
+M.GAME = {
+	{ "PlayerFrame", "Retrato do jogador" }, { "TargetFrame", "Alvo" }, { "FocusFrame", "Foco" },
+	{ "PartyFrame", "Grupo" }, { "CompactRaidFrameContainer", "Raide" }, { "CompactArenaFrame", "Arena do jogo" },
+	{ "MainActionBar", "Barra 1" }, { "MultiBarBottomLeft", "Barra 2" }, { "MultiBarBottomRight", "Barra 3" },
+	{ "MultiBarRight", "Barra 4" }, { "MultiBarLeft", "Barra 5" }, { "PlayerCastingBarFrame", "Barra de cast" },
+	{ "MinimapCluster", "Minimapa" }, { "BuffFrame", "Buffs" }, { "DebuffFrame", "Seus debuffs" },
+	{ "ObjectiveTrackerFrame", "Objetivos" }, { "MainStatusTrackingBarContainer", "Barra de experiência" },
+	{ "SecondaryStatusTrackingBarContainer", "Barra de reputação" }, { "MicroMenuContainer", "Micro menu" },
+	{ "BagsBar", "Barra de bolsas" }, { "StanceBar", "Barra de postura" }, { "PetActionBar", "Barra do pet" },
+	{ "MultiBar5", "Barra 6" }, { "MultiBar6", "Barra 7" }, { "MultiBar7", "Barra 8" },
+}
+
+--- A lista acima e, depois, qualquer outro elemento que o Modo de Edição do jogo conheça.
+local function GameList()
+	local list, seen = {}, {}
+	for _, entry in ipairs(M.GAME) do
+		list[#list + 1] = entry
+		seen[entry[1]] = true
+	end
+	for _, frame in ipairs(EditModeManagerFrame.registeredSystemFrames or {}) do
+		local name = frame:GetName()
+		if name and not seen[name] then
+			list[#list + 1] = { name, frame.systemNameString or name }
+		end
+	end
+	return list
+end
+
+--- Posição salva como { "CENTER", x, y }, com o valor inicial quando ainda não foi movido.
+local function Point(key, x, y)
+	local pos = ns.db[key]
+	if pos and pos[1] == "CENTER" then return pos[2], pos[3] end
+	return x, y
+end
+
+--- Reaplica a posição num frame que já existe.
+local function Place(name, x, y, scale)
+	local frame = _G[name]
+	if not frame or InCombatLockdown() then return end -- os frames de arena são protegidos
+	frame:ClearAllPoints()
+	frame:SetPoint("CENTER", UIParent, "CENTER", x / scale, y / scale)
+end
+
+-- nome, largura, altura, leitura e gravação
+M.ELEMENTS = {
+	{ "Frames de arena", 220, 24,
+		function()
+			local frame, scale = _G.MVSMPVPAnchor, ns.db.scale
+			if frame and frame:GetCenter() then
+				local x, y = frame:GetCenter()
+				local cx, cy = UIParent:GetCenter()
+				return x * scale - cx, y * scale - cy
+			end
+			local x, y = Point("position", 420, 160)
+			return x * scale, y * scale
+		end,
+		function(x, y)
+			ns.db.position = { "CENTER", x / ns.db.scale, y / ns.db.scale }
+			Place("MVSMPVPAnchor", x, y, ns.db.scale)
+		end },
+	{ "Aviso do healer", 260, 30,
+		function() return ns.db.healerX, ns.db.healerY end,
+		function(x, y)
+			ns.db.healerX, ns.db.healerY = x, y
+			ns.modules.healer.Style()
+		end },
+	{ "Aviso de cooldown", 64, 64,
+		function() return ns.db.pulseX, ns.db.pulseY end,
+		function(x, y) ns.db.pulseX, ns.db.pulseY = x, y end },
+	{ "Debuff grande", 64, 64,
+		function() return ns.db.debuffX, ns.db.debuffY end,
+		function(x, y)
+			ns.db.debuffX, ns.db.debuffY = x, y
+			ns.modules.debuffs.Move()
+		end },
+	{ "DR do alvo", 90, 30, function() return ns.db.drTargetX, ns.db.drTargetY end,
+		function(x, y) ns.db.drTargetX, ns.db.drTargetY = x, y ns.modules.dr.Render() end },
+	{ "DR do foco", 90, 30, function() return ns.db.drFocusX, ns.db.drFocusY end,
+		function(x, y) ns.db.drFocusX, ns.db.drFocusY = x, y ns.modules.dr.Render() end },
+	{ "Meus DRs", 90, 30, function() return ns.db.drSelfX, ns.db.drSelfY end,
+		function(x, y) ns.db.drSelfX, ns.db.drSelfY = x, y ns.modules.dr.Render() end },
+	{ "Seta do waypoint", 56, 56,
+		function() return Point("arrowPos", 0, UIParent:GetHeight() / 2 - 168) end,
+		function(x, y)
+			ns.db.arrowPos = { "CENTER", x, y }
+			Place("MVSMPVPArrow", x, y, 1)
+		end },
+	{ "Coordenadas", 100, 20,
+		function() return Point("coordsPos", 0, UIParent:GetHeight() / 2 - 32) end,
+		function(x, y)
+			ns.db.coordsPos = { "CENTER", x, y }
+			Place("MVSMPVPCoords", x, y, 1)
+		end },
+}
+
+--- Layouts do Modo de Edição na ordem do jogo: os dois prontos e depois os seus.
+local function Layouts()
+	local info = C_EditMode.GetLayouts()
+	local all = EditModePresetLayoutManager:GetCopyOfPresetLayouts()
+	local presets = #all
+	for _, layout in ipairs(info.layouts) do all[#all + 1] = layout end
+	info.layouts = all
+	return info, presets
+end
+
+local function Find(layouts, name)
+	for i, layout in ipairs(layouts) do
+		if layout.layoutName == name then return i end
+	end
+end
+
+--- Grava o que foi arrastado no layout MVSM-PVP (cria a partir do atual) e o ativa. true se gravou.
+function M.SaveGame()
+	if InCombatLockdown() or not next(pending) then return end
+	local info, presets = Layouts()
+	local index = Find(info.layouts, LAYOUT)
+	local active = info.layouts[info.activeLayout]
+	if active and active.layoutName ~= LAYOUT then ns.db.uiPrevious = active.layoutName end
+	if not index then
+		local own, last = 0, presets
+		for i, layout in ipairs(info.layouts) do
+			if layout.layoutType == Enum.EditModeLayoutType.Account then own, last = own + 1, i end
+		end
+		if own >= Constants.EditModeConsts.EditModeMaxLayoutsPerType then
+			ns.Print(ns.T("você já tem o máximo de layouts no Modo de Edição; apague um e tente de novo."))
+			return
+		end
+		local layout = CopyTable(active)
+		layout.layoutName, layout.layoutType, index = LAYOUT, Enum.EditModeLayoutType.Account, last + 1
+		table.insert(info.layouts, index, layout)
+	end
+	for name, pos in pairs(pending) do
+		local frame = _G[name]
+		for _, system in ipairs(info.layouts[index].systems) do
+			if system.system == frame.system and system.systemIndex == frame.systemIndex then
+				-- o deslocamento é medido na escala do próprio frame
+				local ratio = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+				system.isInDefaultPosition = false
+				system.anchorInfo = { point = "CENTER", relativeTo = "UIParent", relativePoint = "CENTER",
+					offsetX = pos[1] / ratio, offsetY = pos[2] / ratio }
+			end
+		end
+	end
+	info.activeLayout = index
+	C_EditMode.SaveLayouts(info)
+	C_EditMode.SetActiveLayout(index)
+	wipe(pending)
+	return true
+end
+
+--- Volta para o layout que estava em uso antes do MVSM-PVP (o MVSM-PVP fica guardado).
+function M.OriginalLayout()
+	if InCombatLockdown() or not ns.db.uiPrevious then return end
+	local info = Layouts()
+	local index = Find(info.layouts, ns.db.uiPrevious)
+	if not index then return end
+	C_EditMode.SetActiveLayout(index)
+	return true
+end
+
+--- Posição atual de um frame do jogo, do centro da tela; nil se ele ainda não tem posição.
+local function GameElement(name, label)
+	local frame = _G[name]
+	if not frame or not frame.system or not frame:GetCenter() then return end
+	local ratio = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return { label, math.max(110, (frame:GetWidth() or 0) * ratio), math.max(28, (frame:GetHeight() or 0) * ratio),
+		function()
+			if pending[name] then return pending[name][1], pending[name][2] end
+			local x, y = frame:GetCenter()
+			local cx, cy = UIParent:GetCenter()
+			return x * ratio - cx, y * ratio - cy
+		end,
+		function(x, y) pending[name] = { x, y } end }
+end
+
+--- Põe a caixa de arraste na posição atual do elemento.
+local function Sync(mover)
+	local x, y = mover.element[4]()
+	mover:ClearAllPoints()
+	mover:SetPoint("CENTER", UIParent, "CENTER", x, y)
+	mover.text:SetText(("%s\n%d, %d"):format(ns.T(mover.element[1]), x, y))
+end
+
+--- Ao soltar: encaixa na grade (Shift solta livre) e grava.
+local function Drop(mover)
+	mover:StopMovingOrSizing()
+	local x, y = mover:GetCenter()
+	local cx, cy = UIParent:GetCenter()
+	x, y = x - cx, y - cy
+	if not IsShiftKeyDown() then
+		x = math.floor(x / SNAP + 0.5) * SNAP
+		y = math.floor(y / SNAP + 0.5) * SNAP
+	end
+	mover.element[5](x, y)
+	Sync(mover)
+end
+
+--- Botão da barra de cima.
+local function Button(label, x, onClick)
+	local button = ns.ClassButton(CreateFrame("Button", nil, overlay, "UIPanelButtonTemplate"))
+	button:SetSize(180, 26)
+	button:SetPoint("TOP", x, -60)
+	button:SetText(label)
+	button:SetScript("OnClick", onClick)
+end
+
+--- Monta a grade, as caixas e os botões.
+local function Build()
+	overlay = CreateFrame("Frame", "MVSMPVPUnlock", UIParent)
+	overlay:SetAllPoints()
+	overlay:SetFrameStrata("FULLSCREEN_DIALOG")
+	local shade = overlay:CreateTexture(nil, "BACKGROUND")
+	shade:SetAllPoints()
+	shade:SetColorTexture(0, 0, 0, 0.45)
+	local width, height = UIParent:GetWidth(), UIParent:GetHeight()
+	for _, vertical in ipairs({ true, false }) do
+		local half = (vertical and width or height) / 2
+		for offset = -math.floor(half / 50) * 50, half, 50 do
+			local line = overlay:CreateTexture(nil, "BORDER")
+			line:SetColorTexture(1, 1, 1, offset == 0 and 0.5 or 0.1)
+			line:SetSize(vertical and 1 or width, vertical and height or 1)
+			line:SetPoint("CENTER", vertical and offset or 0, vertical and 0 or offset)
+		end
+	end
+	local elements = {}
+	for i, element in ipairs(M.ELEMENTS) do elements[i] = element end
+	if C_EditMode and EditModeManagerFrame and EditModeManagerFrame.accountSettings then
+		for _, entry in ipairs(GameList()) do
+			local element = GameElement(entry[1], entry[2])
+			if element then
+				element.game = true
+				elements[#elements + 1] = element
+			end
+		end
+	end
+	for i, element in ipairs(elements) do
+		local mover = CreateFrame("Frame", nil, overlay)
+		mover.element = element
+		mover:SetSize(element[2], element[3])
+		mover:SetMovable(true)
+		mover:EnableMouse(true)
+		mover:SetClampedToScreen(true)
+		mover:SetToplevel(true) -- caixas sobrepostas: a clicada vem para a frente
+		mover:RegisterForDrag("LeftButton")
+		mover:SetScript("OnDragStart", mover.StartMoving)
+		mover:SetScript("OnDragStop", Drop)
+		local back = mover:CreateTexture(nil, "ARTWORK")
+		back:SetAllPoints()
+		if element.game then -- laranja: do jogo; azul: do addon
+			back:SetColorTexture(1, 0.55, 0.1, 0.55)
+			gameMovers[#gameMovers + 1] = mover
+		else
+			back:SetColorTexture(0.2, 0.6, 1, 0.6)
+		end
+		mover.text = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		mover.text:SetPoint("CENTER")
+		movers[i] = mover
+	end
+	Button(ns.T("Concluir"), -285, function()
+		overlay:Hide()
+		if M.SaveGame() then C_UI.Reload() end
+	end)
+	Button(ns.T("Layout original do jogo"), 285, function()
+		if M.OriginalLayout() then C_UI.Reload() end
+	end)
+	Button(ns.T("Voltar ao padrão"), -95, function() M.Reset() end)
+	Button(ns.T("Abrir o addon"), 95, function()
+		overlay:Hide()
+		ns.modules.options.Toggle()
+	end)
+	local hint = overlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	hint:SetPoint("TOP", 0, -96)
+	hint:SetText(ns.T("Azul: addon. Laranja: jogo (Concluir grava e recarrega; Esc descarta). Shift solta fora da grade."))
+	overlay:RegisterEvent("PLAYER_REGEN_DISABLED")
+	overlay:SetScript("OnEvent", function() overlay:Hide() end)
+	table.insert(UISpecialFrames, "MVSMPVPUnlock")
+end
+
+--- Devolve todos os elementos às posições iniciais.
+function M.Reset()
+	if InCombatLockdown() then return end
+	wipe(pending)
+	for _, mover in ipairs(gameMovers) do Sync(mover) end
+	local scale = ns.db.scale
+	local height = UIParent:GetHeight()
+	local defaults = { { 420, 160 }, { 0, 140 }, { 0, 60 }, { 0, 60 }, { -240, -60 }, { -240, 0 }, { 0, -150 }, -- as três barras de DR
+		{ 0, height / 2 - 168 }, { 0, height / 2 - 32 } }
+	for i, element in ipairs(M.ELEMENTS) do
+		local x, y = defaults[i][1], defaults[i][2]
+		if i == 1 then x, y = x * scale, y * scale end
+		element[5](x, y)
+		if movers[i] then
+			movers[i]:ClearAllPoints()
+			movers[i]:SetPoint("CENTER", UIParent, "CENTER", x, y)
+			movers[i].text:SetText(("%s\n%d, %d"):format(ns.T(element[1]), x, y))
+		end
+	end
+end
+
+--- Entra no modo de edição (fora de combate).
+function M.Open()
+	if InCombatLockdown() then
+		ns.Print(ns.T("saia do combate para editar."))
+		return
+	end
+	wipe(pending)
+	if not overlay then Build() end
+	for _, mover in ipairs(movers) do Sync(mover) end
+	overlay:Show()
+end
+
+--- Nada no login.
+function M.Init() end

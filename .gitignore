@@ -1,0 +1,8 @@
+# o repositório é só o MVSM-PVP e os dois complementos; os outros addons desta pasta ficam fora
+/*
+!/.gitignore
+!/README.md
+!/README.en.md
+!/MVSM-PVP/
+!/MVSM-PVP_BGE/
+!/MVSM-PVP_Waypoint/

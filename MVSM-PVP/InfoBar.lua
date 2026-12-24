@@ -1,0 +1,165 @@
+-- Barra de informações no topo ou no rodapé (ideia do Titan Panel): ouro, bolsas, durabilidade, local,
+-- desempenho, experiência e relógio. Clique num item para abrir a tela do jogo ligada a ele.
+local _, ns = ...
+
+local M = {}
+ns.modules.infobar = M
+
+local HONOR, CONQUEST = 1792, 1602 -- identificadores das moedas no jogo
+local bar
+local buttons = {}
+
+--- Espaços livres e totais nas bolsas.
+local function Slots()
+	local free, total = 0, 0
+	for bag = 0, 4 do
+		total = total + C_Container.GetContainerNumSlots(bag)
+		free = free + (C_Container.GetContainerNumFreeSlots(bag) or 0)
+	end
+	return free, total
+end
+
+--- Ícone e quantidade de uma moeda do jogo; vazio se ela não existir.
+local function Currency(id)
+	local info = C_CurrencyInfo.GetCurrencyInfo(id)
+	if not info then return "" end
+	return ("|T%s:14|t %s"):format(info.iconFileID, BreakUpLargeNumbers(info.quantity)), info
+end
+
+local function CurrencyTooltip(id)
+	return function(tooltip)
+		local _, info = Currency(id)
+		if not info then return end
+		tooltip:AddLine(info.name)
+		if info.maxQuantity and info.maxQuantity > 0 then
+			-- o limite do Conquest conta o que já foi ganho na temporada, não o que sobrou
+			local earned = info.useTotalEarnedForMaxQty and info.totalEarned or info.quantity
+			tooltip:AddDoubleLine(ns.T("Limite"), ("%d / %d"):format(earned, info.maxQuantity), 1, 1, 1, 1, 1, 1)
+		end
+		if id == HONOR then tooltip:AddDoubleLine(ns.T("Nível de honra"), UnitHonorLevel("player"), 1, 1, 1, 1, 1, 1) end
+	end
+end
+
+local function OpenCurrencies() ToggleCharacter("TokenFrame") end
+
+--- Moedas marcadas pelo jogador em "Mostrar na mochila", na janela de moedas do jogo.
+local function Tracked()
+	local parts = {}
+	for i = 1, 10 do
+		local info = C_CurrencyInfo.GetBackpackCurrencyInfo(i)
+		if not info then break end
+		if info.currencyTypesID ~= HONOR and info.currencyTypesID ~= CONQUEST then
+			parts[#parts + 1] = ("|T%s:14|t %s"):format(info.iconFileID, BreakUpLargeNumbers(info.quantity))
+		end
+	end
+	return table.concat(parts, "  ")
+end
+
+-- chave, nome na janela, texto, clique, linhas do tooltip
+M.ITEMS = {
+	{ "gold", "Ouro", function() return GetMoneyString(GetMoney()) end,
+		function() ns.modules.bagwindow.Toggle() end,
+		function(tooltip)
+			local total = 0
+			for name, data in pairs(ns.db.inventory) do
+				total = total + (data.money or 0)
+				tooltip:AddDoubleLine(name, GetMoneyString(data.money or 0), 1, 1, 1, 1, 1, 1)
+			end
+			tooltip:AddDoubleLine(ns.T("Total"), GetMoneyString(total))
+		end },
+	{ "honor", "Honor", function() return (Currency(HONOR)) end, OpenCurrencies, CurrencyTooltip(HONOR) },
+	{ "conquest", "Conquest", function() return (Currency(CONQUEST)) end, OpenCurrencies, CurrencyTooltip(CONQUEST) },
+	{ "currencies", "Moedas marcadas na mochila", Tracked, OpenCurrencies },
+	{ "bags", "Espaço nas bolsas", function()
+		local free, total = Slots()
+		return ("%s: %d/%d"):format(ns.T("Bolsas"), free, total)
+	end, function() ToggleAllBags() end },
+	{ "durability", "Durabilidade e reparo", function()
+		local percent = ns.modules.character.Repair()
+		return ("%s: %d%%"):format(ns.T("Durabilidade"), percent)
+	end, function() ToggleCharacter("PaperDollFrame") end,
+		function(tooltip)
+			local _, cost = ns.modules.character.Repair()
+			tooltip:AddDoubleLine(ns.T("Custo de reparo"), GetMoneyString(cost), 1, 1, 1, 1, 1, 1)
+		end },
+	{ "location", "Local e coordenadas", function()
+		local map = C_Map.GetBestMapForUnit("player")
+		local position = map and C_Map.GetPlayerMapPosition(map, "player") -- nil em instâncias
+		if not position then return GetZoneText() end
+		local x, y = position:GetXY()
+		return ("%s %.1f, %.1f"):format(GetZoneText(), x * 100, y * 100)
+	end, function() ToggleWorldMap() end },
+	{ "performance", "FPS e latência", function()
+		local _, _, home, world = GetNetStats()
+		return ("%d fps  %d/%d ms"):format(GetFramerate(), home, world)
+	end },
+	{ "xp", "Experiência", function()
+		local maximum = UnitXPMax("player")
+		if maximum == 0 or UnitLevel("player") >= GetMaxLevelForPlayerExpansion() then return "" end
+		return ("XP %d%% (+%d%%)"):format(UnitXP("player") / maximum * 100, (GetXPExhaustion() or 0) / maximum * 100)
+	end },
+	{ "clock", "Relógio", function() return date("%H:%M") end, function() ToggleCalendar() end },
+}
+
+--- Atualiza os textos e coloca os itens em fila, a partir da esquerda ou no meio da barra.
+function M.Refresh()
+	if not bar then return end
+	local db = ns.db
+	bar:ClearAllPoints()
+	local edge = db.infoBottom and "BOTTOM" or "TOP"
+	bar:SetPoint(edge .. "LEFT")
+	bar:SetPoint(edge .. "RIGHT")
+	bar:SetShown(db.infobar)
+	local shown, total = {}, -14 -- o último item não tem espaço depois
+	for i, item in ipairs(M.ITEMS) do
+		local button = buttons[i]
+		local ok, text = pcall(item[3])
+		text = ok and not db.infoHidden[item[1]] and text or ""
+		button.text:SetText(text)
+		button:SetShown(text ~= "")
+		if text ~= "" then
+			local width = button.text:GetStringWidth() + 6
+			button:SetWidth(width)
+			shown[#shown + 1] = { button, width }
+			total = total + width + 14
+		end
+	end
+	local x = db.infoCenter and math.max(0, (bar:GetWidth() - total) / 2) or 12
+	for _, entry in ipairs(shown) do
+		entry[1]:SetPoint("LEFT", bar, "LEFT", x, 0)
+		x = x + entry[2] + 14
+	end
+end
+
+--- Cria a barra e a atualiza uma vez por segundo.
+function M.Init()
+	if not ns.Enabled("infobar") then return end
+	bar = CreateFrame("Frame", "MVSMPVPInfoBar", UIParent)
+	bar:SetHeight(20)
+	bar:SetFrameStrata("MEDIUM")
+	local back = bar:CreateTexture(nil, "BACKGROUND")
+	back:SetAllPoints()
+	back:SetColorTexture(0.03, 0.03, 0.04, 0.85)
+	for i, item in ipairs(M.ITEMS) do
+		local button = CreateFrame("Button", nil, bar)
+		button:SetHeight(20)
+		button.text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		button.text:SetPoint("LEFT")
+		if item[4] then
+			button:SetScript("OnClick", function()
+				if not InCombatLockdown() then item[4]() end
+			end)
+		end
+		if item[5] then
+			button:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, ns.db.infoBottom and "ANCHOR_TOP" or "ANCHOR_BOTTOM")
+				item[5](GameTooltip)
+				GameTooltip:Show()
+			end)
+			button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		end
+		buttons[i] = button
+	end
+	C_Timer.NewTicker(1, M.Refresh)
+	M.Refresh()
+end

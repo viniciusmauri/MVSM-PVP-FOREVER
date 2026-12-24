@@ -1,0 +1,35 @@
+## Interface: 120107, 120200
+## Version: 1.7.7
+## Title: MVSM-PVP Waypoint
+## Group: MVSM-PVP
+## X-Original: WaypointUI 1.7.7 by AdaptiveX
+## X-License: GPLv3 (https://www.gnu.org/licenses/gpl-3.0.html)
+## Notes: An in-world waypoint and pinpoint to show relevant information directly in world-space.
+## Notes-zhCN: 魔兽世界中的路径点和标记点，用于在虚拟空间中直接显示相关信息。
+## Author: AdaptiveX
+## Category-deDE: Karte
+## IconTexture: Interface\AddOns\MVSM-PVP_Waypoint\Art\Icons\Logo-White
+## SavedVariables: WaypointDB_Global, WaypointDB_Global_Persistent
+## SavedVariablesPerCharacter: WaypointDB_Local, WaypointDB_Local_Persistent
+## AddonCompartmentFunc: WaypointUIAPI_OpenSettingsUI
+
+
+packages\packages.xml
+libs\libs.xml
+
+Fonts.lua
+Preload.lua
+Locales\Locales.xml
+
+Code\SharedUtil.lua
+Code\SharedUI.lua
+Code\UIWidgets.lua
+Code\MapPin\MapPin.xml
+Code\Waypoint\Waypoint.xml
+Code\MapPinFrame\MapPinFrame.xml
+Code\Navigation\Navigation.xml
+Code\Settings\Settings.xml
+Code\SupportedAddons\SupportedAddons.xml
+Code\Map\Map.xml
+
+API.lua

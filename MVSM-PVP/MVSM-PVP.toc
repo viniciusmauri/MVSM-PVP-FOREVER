@@ -1,0 +1,41 @@
+## Interface: 16001
+## Title: MVSM-PVP
+## Notes: Avisos por voz, healer fora de alcance, painel de alts e frames de arena. /mvsm
+## Author: Mauri
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\MVSM-PVP\Logo
+## SavedVariables: MVSMPVPDB
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibSharedMedia-3.0.lua
+Core.lua
+Locale.lua
+Bugs.lua
+Voice.lua
+Healer.lua
+Stats.lua
+Frames.lua
+Tab.lua
+Bars.lua
+Plates.lua
+Waypoints.lua
+Pulse.lua
+Messages.lua
+Friends.lua
+Debuffs.lua
+DR.lua
+Bags.lua
+Unlock.lua
+BagWindow.lua
+Character.lua
+GameFrames.lua
+InfoBar.lua
+Style.lua
+Media.lua
+CombatText.lua
+AddonList.lua
+Wardrobe.lua
+Minimap.lua
+Options.lua
+Install.lua
