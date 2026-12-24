@@ -27,7 +27,7 @@ Não há arena nem PvP ranqueado no Forever, por isso este projeto não tem avis
 
 | Pasta | O que é | Licença |
 |---|---|---|
-| `MVSM-UI_BGE` | cópia do BattleGroundEnemiesFixed, de RBGDEV (`/bge`) | GPL (`LICENSE` e `CREDITS-MVSM.txt`) |
+| `MVSM-UI_BGE` | cópia do BattleGroundEnemiesFixed, de RBGDEV (`/bge`), com os textos em português do Brasil completados | GPL (`LICENSE` e `CREDITS-MVSM.txt`) |
 | `MVSM-UI_Waypoint` | cópia do WaypointUI, de AdaptiveX | GPLv3 (`CREDITS-MVSM.txt`) |
 
 Bibliotecas de terceiros: ver `Libs/LICENCAS.txt` na pasta do addon.

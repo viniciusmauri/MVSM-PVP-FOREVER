@@ -27,7 +27,7 @@ Forever has no arena or rated PvP, so this project has no voice alerts, healer r
 
 | Folder | What it is | License |
 |---|---|---|
-| `MVSM-UI_BGE` | copy of BattleGroundEnemiesFixed, by RBGDEV (`/bge`) | GPL (`LICENSE` and `CREDITS-MVSM.txt`) |
+| `MVSM-UI_BGE` | copy of BattleGroundEnemiesFixed, by RBGDEV (`/bge`), with the Brazilian Portuguese texts completed | GPL (`LICENSE` and `CREDITS-MVSM.txt`) |
 | `MVSM-UI_Waypoint` | copy of WaypointUI, by AdaptiveX | GPLv3 (`CREDITS-MVSM.txt`) |
 
 Third-party libraries: see `Libs/LICENCAS.txt` in the addon folder.
