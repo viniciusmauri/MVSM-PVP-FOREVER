@@ -5,7 +5,7 @@ local _, ns = ...
 local M = {}
 ns.modules.infobar = M
 
-local HONOR, CONQUEST = 1792, 1602 -- identificadores das moedas no jogo
+local HONOR = 1792 -- identificador da moeda no jogo
 local bar
 local buttons = {}
 
@@ -32,7 +32,6 @@ local function CurrencyTooltip(id)
 		if not info then return end
 		tooltip:AddLine(info.name)
 		if info.maxQuantity and info.maxQuantity > 0 then
-			-- o limite do Conquest conta o que já foi ganho na temporada, não o que sobrou
 			local earned = info.useTotalEarnedForMaxQty and info.totalEarned or info.quantity
 			tooltip:AddDoubleLine(ns.T("Limite"), ("%d / %d"):format(earned, info.maxQuantity), 1, 1, 1, 1, 1, 1)
 		end
@@ -48,7 +47,7 @@ local function Tracked()
 	for i = 1, 10 do
 		local info = C_CurrencyInfo.GetBackpackCurrencyInfo(i)
 		if not info then break end
-		if info.currencyTypesID ~= HONOR and info.currencyTypesID ~= CONQUEST then
+		if info.currencyTypesID ~= HONOR then
 			parts[#parts + 1] = ("|T%s:14|t %s"):format(info.iconFileID, BreakUpLargeNumbers(info.quantity))
 		end
 	end
@@ -63,7 +62,7 @@ M.ITEMS = {
 			local total = 0
 			for name, data in pairs(ns.db.inventory) do
 				total = total + (data.money or 0)
-				tooltip:AddDoubleLine(name, GetMoneyString(data.money or 0), 1, 1, 1, 1, 1, 1)
+				tooltip:AddDoubleLine(ns.Short(name), GetMoneyString(data.money or 0), 1, 1, 1, 1, 1, 1)
 			end
 			tooltip:AddDoubleLine(ns.T("Total"), GetMoneyString(total))
 		end },
@@ -101,13 +100,25 @@ M.ITEMS = {
 }
 
 --- Atualiza os textos e coloca os itens em fila, a partir da esquerda ou no meio da barra.
+--- Quanto a barra do topo recua para não cobrir o nome da área e o relógio do minimapa.
+local function MinimapGap()
+	local map = MinimapCluster
+	if ns.db.infoBottom or not (map and map:IsShown()) then return 0 end
+	local left, top = map:GetLeft(), map:GetTop()
+	if not left or not top then return 0 end
+	local scale = map:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	-- só quando o minimapa está no canto de cima à direita
+	if top * scale < UIParent:GetHeight() - 20 or left * scale < UIParent:GetWidth() / 2 then return 0 end
+	return UIParent:GetWidth() - left * scale
+end
+
 function M.Refresh()
 	if not bar then return end
 	local db = ns.db
 	bar:ClearAllPoints()
 	local edge = db.infoBottom and "BOTTOM" or "TOP"
 	bar:SetPoint(edge .. "LEFT")
-	bar:SetPoint(edge .. "RIGHT")
+	bar:SetPoint(edge .. "RIGHT", -MinimapGap(), 0)
 	bar:SetShown(db.infobar)
 	local shown, total = {}, -14 -- o último item não tem espaço depois
 	for i, item in ipairs(M.ITEMS) do

@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: MVSM UI Forever
-## Notes: Interface e utilidades de PvP para o WoW Forever. /mvsm
+## Notes: Interface modular para o WoW Forever: PvP em BG, frames de cura, bolsas, leilões, guia, mapa e mais. /mvsm
 ## Author: Mauri
-## Version: 1.0.0
+## Version: 1.1.0
 ## IconTexture: Interface\AddOns\MVSM-UI-FOREVER\Logo
 ## SavedVariables: MVSMPVPDB
 
@@ -21,16 +21,57 @@ Messages.lua
 Friends.lua
 Debuffs.lua
 Bags.lua
+Reagents.lua
 Unlock.lua
 BagWindow.lua
 Character.lua
 GameFrames.lua
 InfoBar.lua
+Themes.lua
 Style.lua
+Windows.lua
+MoveWindows.lua
+OwnWindows.lua
+BgeMenu.lua
+Collections.lua
 Media.lua
 CombatText.lua
 AddonList.lua
 Wardrobe.lua
+AuctionPrices.lua
+Auction.lua
+AuctionBatch.lua
+AuctionCraft.lua
+Convenience.lua
+Dialogue.lua
+Upgrade.lua
+UpgradeUI.lua
+Queue.lua
+Talents.lua
+Meter.lua
+ChatBox.lua
+GroupFilter.lua
+PartyOrder.lua
+HealFrames.lua
+PlatesExtra.lua
+PlateAuras.lua
+TrinketGlow.lua
+CastBars.lua
+Gold.lua
+GoldItems.lua
+GoldMinimap.lua
+Guide.lua
+GuideUI.lua
+ListWindow.lua
+Travel.lua
+Reputation.lua
+Profiles.lua
+Graphics.lua
+Weekly.lua
+GoldBank.lua
 Minimap.lua
 Options.lua
+OptionsExtra.lua
+OptionsPvE.lua
+OptionsWindows.lua
 Install.lua

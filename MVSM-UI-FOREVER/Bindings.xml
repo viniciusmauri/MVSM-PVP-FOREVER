@@ -1,0 +1,7 @@
+<Bindings>
+	<Binding name="CLICK MVSMPVPAlly1:LeftButton" category="MVSM UI"/>
+	<Binding name="CLICK MVSMPVPAlly2:LeftButton" category="MVSM UI"/>
+	<Binding name="CLICK MVSMPVPAlly3:LeftButton" category="MVSM UI"/>
+	<Binding name="CLICK MVSMPVPAlly4:LeftButton" category="MVSM UI"/>
+	<Binding name="CLICK MVSMPVPAlly5:LeftButton" category="MVSM UI"/>
+</Bindings>

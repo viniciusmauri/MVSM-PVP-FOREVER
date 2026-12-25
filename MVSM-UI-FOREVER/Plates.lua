@@ -39,7 +39,7 @@ end
 --- Cria os textos e marcas sobre uma barra de vida (usado nas placas e na amostra da janela).
 function M.Decorate(bar)
 	local set = { bar = bar }
-	for key, point in pairs({ text = { "CENTER", "CENTER", 0 }, number = { "RIGHT", "LEFT", -6 },
+	for key, point in pairs({ text = { "CENTER", "CENTER", 0 },
 		left = { "RIGHT", "LEFT", -22 }, right = { "LEFT", "RIGHT", 6 } }) do
 		local label = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		label:SetPoint(point[1], bar, point[2], point[3], 0)
@@ -52,6 +52,7 @@ end
 -- A classe pode ser secreta, então a cor vai direto para a barra, sem comparar nada.
 function M.Paint(set)
 	local db = ns.db
+	if set.color then return set.bar:SetStatusBarColor(set.color[1], set.color[2], set.color[3]) end
 	if set.enemy == false or db.lifeColor == "game" then return end
 	if db.lifeColor == "custom" then
 		set.bar:SetStatusBarColor(db.healthColor[1], db.healthColor[2], db.healthColor[3])
@@ -74,7 +75,7 @@ function M.Style(set, mark)
 	local path = ns.modules.media.Path(db.styleTexture)
 	if path then set.bar:SetStatusBarTexture(path) end
 	M.Paint(set)
-	for _, key in ipairs({ "text", "number", "left", "right" }) do
+	for _, key in ipairs({ "text", "left", "right" }) do
 		set[key]:SetFont(STANDARD_TEXT_FONT, key == "text" and db.plateFontSize or db.plateFontSize + 4, "OUTLINE")
 	end
 	local shown = (mark == "target" and db.plateTargetMark) or (mark == "focus" and db.plateFocusMark)
@@ -116,8 +117,11 @@ local function Update(unit)
 	set.enemy, set.unit = enemy, unit
 	local mark = plate == C_NamePlate.GetNamePlateForUnit("target") and "target"
 		or plate == C_NamePlate.GetNamePlateForUnit("focus") and "focus" or nil
+	set.color = mark == "focus" and ns.db.plateFocusColor and ns.db.plateFocusTint or nil
 	M.Style(set, mark)
 	Health(set, unit)
+	ns.modules.platesextra.Update(plate.UnitFrame, unit, enemy)
+	ns.modules.plateauras.Update(plate.UnitFrame, unit, enemy)
 end
 
 --- Redesenha todas as placas visíveis.
@@ -150,6 +154,14 @@ function M.Init()
 			end
 		end
 	end)
+	-- UnitName devolve o reino à parte: o primeiro retorno já é o nome sem ele, secreto ou não
+	if CompactUnitFrame_UpdateName then
+		hooksecurefunc("CompactUnitFrame_UpdateName", function(frame)
+			if ns.db.plateNoRealm and extras[frame] and frame.name and frame.unit then
+				frame.name:SetText((UnitName(frame.unit)))
+			end
+		end)
+	end
 	-- o jogo repinta a barra quando quer; o hook também dispara em frames de grupo, que não estão na tabela
 	hooksecurefunc("CompactUnitFrame_UpdateHealthColor", function(frame)
 		local set = extras[frame]

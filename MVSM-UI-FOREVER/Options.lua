@@ -1,5 +1,5 @@
 -- Janela do /mvsm: menu lateral por grupos (layout inspirado no EllesmereUI) e uma página por módulo.
--- Arena de pedra e latão: fundo tingido pela cor da classe, moldura de latão e o losango como marca.
+-- Visual plano: cinza neutro, borda preta de 1 pixel e a cor da classe só nos destaques.
 local _, ns = ...
 
 local M = {}
@@ -7,10 +7,9 @@ ns.modules.options = M
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local ON, OFF = { 0.36, 0.68, 0.34 }, { 0.74, 0.27, 0.22 } -- habilitado e desabilitado
-local BRASS, PARCHMENT, FADED = { 0.74, 0.60, 0.34 }, { 0.93, 0.89, 0.80 }, { 0.64, 0.59, 0.50 }
-local DIAMOND = "Interface\\AddOns\\MVSM-UI-FOREVER\\Textures\\losango.tga"
-local TITLE_FONT = "Fonts\\MORPHEUS.TTF" -- a fonte dos títulos de missão do próprio jogo
+local BRASS, PARCHMENT, FADED = { 1, 1, 1 }, { 0.90, 0.90, 0.91 }, { 0.58, 0.58, 0.61 }
 local NEUTRAL = { 0, 0, 0 }
+local CHIP, LINE = { 0.17, 0.17, 0.19 }, { 0.38, 0.38, 0.42 } -- fundo e contorno do que se clica
 local accent, title = { 1, 1, 1 }, { 1, 1, 1 } -- cor da classe, preenchida ao criar a janela
 local TEXT_COLOR = { GameFontHighlight = PARCHMENT, GameFontDisable = FADED, GameFontDisableSmall = FADED,
 	GameFontNormal = title, GameFontNormalSmall = title }
@@ -34,45 +33,134 @@ local function Text(parent, font, x, y, value)
 	text:SetPoint("TOPLEFT", x, y)
 	text:SetJustifyH("LEFT")
 	text:SetText(value)
+	ns.Font(text)
 	local color = TEXT_COLOR[font]
 	if color then text:SetTextColor(color[1], color[2], color[3]) end
 	return text
 end
 
---- Losango, a marca do addon: estado dos módulos, seções e divisórias.
-local function Diamond(parent, size, color)
+--- Quadradinho de estado do módulo.
+local function Mark(parent, size)
 	local mark = parent:CreateTexture(nil, "ARTWORK")
-	mark:SetTexture(DIAMOND)
+	mark:SetTexture(WHITE)
 	mark:SetSize(size, size)
-	if color then mark:SetVertexColor(color[1], color[2], color[3], 1) end
 	return mark
 end
 
---- Contorno de 1 pixel.
-local function Edge(parent, r, g, b, a)
-	for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" },
+--- Contorno de 1 pixel; na camada HIGHLIGHT ele só aparece com o mouse em cima.
+local function Edge(parent, layer, r, g, b)
+	local lines = {}
+	for i, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" },
 		{ "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-		local line = Fill(parent, "BORDER", r, g, b, a)
+		local line = Fill(parent, layer, r, g, b)
 		line:SetPoint(side[1])
 		line:SetPoint(side[2])
 		if side[1]:sub(1, 3) == side[2]:sub(1, 3) then line:SetHeight(1) else line:SetWidth(1) end
+		lines[i] = line
 	end
+	return lines
+end
+
+--- Fundo e contorno do que se clica: visíveis parados, na cor de destaque com o mouse em cima.
+local function Chip(button)
+	button.bg = Fill(button, "BACKGROUND", 0.17, 0.17, 0.19)
+	button.bg:SetAllPoints()
+	button.edge = Edge(button, "BORDER", 0.38, 0.38, 0.42)
+	local look = ns.modules.themes.Get()
+	if look then
+		ns.modules.themes.Chip(button.bg)
+		for i, line in ipairs(button.edge) do
+			line:SetVertexColor(look.ink[1], look.ink[2], look.ink[3], 1)
+			if i <= 2 then line:SetHeight(look.weight[i]) else line:SetWidth(look.weight[i]) end
+		end
+	end
+	Fill(button, "HIGHLIGHT", 1, 1, 1, 0.1):SetAllPoints()
+	Edge(button, "HIGHLIGHT", BRASS[1], BRASS[2], BRASS[3])
+end
+
+--- Marca a aba ou escolha aberta: fundo tingido, contorno e faixa na cor de destaque (ou em color), texto aceso.
+local function Choose(tab, on, color)
+	color = color or accent
+	local r, g, b = color[1], color[2], color[3]
+	local look = ns.modules.themes.Get()
+	local chip, edge = look and look.chip or CHIP, look and look.ink or LINE
+	if on then
+		tab.bg:SetVertexColor(0.1 + r * 0.25, 0.1 + g * 0.25, 0.1 + b * 0.25, 1)
+	else
+		tab.bg:SetVertexColor(chip[1], chip[2], chip[3], 1)
+	end
+	for _, line in ipairs(tab.edge) do
+		if on then line:SetVertexColor(r, g, b, 1) else line:SetVertexColor(edge[1], edge[2], edge[3], 1) end
+	end
+	if tab.line then tab.line:SetShown(on) end
+	tab.text:SetAlpha(on and 1 or 0.8)
 end
 
 --- Botão plano com destaque ao passar o mouse.
 local function Button(parent, label, width, onClick)
 	local button = CreateFrame("Button", nil, parent)
 	button:SetSize(width, 24)
-	button.bg = Fill(button, "BACKGROUND", 0.06 + BRASS[1] * 0.14, 0.06 + BRASS[2] * 0.14, 0.06 + BRASS[3] * 0.14, 0.9)
-	button.bg:SetAllPoints()
-	Edge(button, BRASS[1], BRASS[2], BRASS[3], 0.55)
-	local hover = Fill(button, "HIGHLIGHT", BRASS[1], BRASS[2], BRASS[3], 0.18)
-	hover:SetAllPoints()
+	Chip(button)
 	button.text = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	button.text:SetPoint("CENTER")
 	button.text:SetText(label)
+	ns.Font(button.text)
 	button.text:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
 	button:SetScript("OnClick", onClick)
+	return button
+end
+
+--- Chave de ligar: trilho com contorno, pino que corre de lado e ON/OFF escrito, para não depender só da cor.
+local function Switch(parent, width, height)
+	local box = CreateFrame("Frame", nil, parent)
+	box:SetSize(width, height)
+	local bg = Fill(box, "BACKGROUND", 1, 1, 1)
+	bg:SetAllPoints()
+	local shade = Fill(box, "BORDER", 0, 0, 0, 0.22) -- metade de baixo mais escura, para dar volume
+	shade:SetPoint("BOTTOMLEFT")
+	shade:SetPoint("BOTTOMRIGHT")
+	shade:SetHeight(height / 2)
+	box.edge = Edge(box, "ARTWORK", 1, 1, 1)
+	local pin = Fill(box, "ARTWORK", 1, 1, 1)
+	pin:SetSize(height - 6, height - 6)
+	local foot = Fill(box, "OVERLAY", 0, 0, 0, 0.3)
+	foot:SetPoint("BOTTOMLEFT", pin)
+	foot:SetPoint("BOTTOMRIGHT", pin)
+	foot:SetHeight(2)
+	local text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	ns.Font(text, math.floor(height * 0.55 + 0.5))
+	function box.Paint(on, blocked)
+		local color = blocked and { 0.45, 0.45, 0.48 } or on and ON or OFF
+		local r, g, b = color[1], color[2], color[3]
+		bg:SetVertexColor(r * (on and 0.75 or 0.35), g * (on and 0.75 or 0.35), b * (on and 0.75 or 0.35), 1)
+		for _, line in ipairs(box.edge) do line:SetVertexColor(r * 1.15, g * 1.15, b * 1.15, 1) end
+		local light = on and not blocked and 1 or 0.68
+		pin:SetVertexColor(light, light, light, 1)
+		pin:ClearAllPoints()
+		pin:SetPoint(on and "RIGHT" or "LEFT", on and -3 or 3, 0)
+		text:ClearAllPoints()
+		text:SetPoint(on and "LEFT" or "RIGHT", on and 5 or -4, 0)
+		text:SetText(on and "ON" or "OFF")
+		text:SetTextColor(1, 1, 1, light)
+	end
+	return box
+end
+
+--- Linha de ligar: botão com o nome à esquerda e a chave à direita. get diz o estado; flip troca.
+local function Switcher(parent, label, width, get, flip)
+	local button, switch
+	button = Button(parent, label, width, function()
+		flip()
+		switch.Paint(get())
+	end)
+	switch = Switch(button, 36, 16)
+	switch:SetPoint("RIGHT", -5, 0)
+	switch.Paint(get())
+	button.text:ClearAllPoints()
+	button.text:SetPoint("LEFT", 9, 0)
+	button.text:SetPoint("RIGHT", switch, "LEFT", -6, 0)
+	button.text:SetJustifyH("LEFT")
+	button.text:SetWordWrap(false)
 	return button
 end
 
@@ -88,26 +176,23 @@ local function Toggle(parent, key, x, y, label, description, onChange)
 	local button = CreateFrame("Button", nil, parent)
 	button:SetSize(260, 34)
 	button:SetPoint("TOPLEFT", x, y)
-	local track = Fill(button, "BACKGROUND", 0.3, 0.3, 0.33)
-	track:SetSize(34, 16)
-	track:SetPoint("LEFT", 0, 0)
-	local knob = Fill(button, "ARTWORK", 1, 1, 1)
-	knob:SetSize(12, 12)
+	local switch = Switch(button, 42, 20)
+	switch:SetPoint("LEFT", 0, 0)
 	local off = ns.Blocked(key)
 	local hint = off and ns.T("desligado: %s ativo"):format(off) or description
-	Text(button, "GameFontHighlight", 44, hint and -3 or -11, label)
+	Text(button, "GameFontHighlight", 52, hint and -3 or -11, label)
 	if hint then
-		local small = Text(button, "GameFontDisableSmall", 44, -19, hint)
+		local small = Text(button, "GameFontDisableSmall", 52, -19, hint)
 		if off then small:SetTextColor(1, 0.6, 0.2) end
 	end
 	local function Paint()
-		local on = ns.db[key]
-		local color = (on and not off) and ON or OFF
-		track:SetVertexColor(color[1], color[2], color[3], 1)
-		knob:ClearAllPoints()
-		knob:SetPoint("LEFT", track, "LEFT", on and 20 or 2, 0)
+		switch.Paint(ns.db[key] and true or false, off)
 		PaintDot(key)
 	end
+	button:SetScript("OnEnter", function()
+		for _, line in ipairs(switch.edge) do line:SetVertexColor(1, 1, 1, 1) end
+	end)
+	button:SetScript("OnLeave", Paint)
 	button:SetScript("OnClick", function()
 		ns.db[key] = not ns.db[key]
 		Paint()
@@ -134,6 +219,7 @@ local function Dropdown(parent, x, y, width, choices, get, set)
 	local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
 	dropdown:SetPoint("TOPLEFT", x, y)
 	dropdown:SetWidth(width)
+	ns.Flat(dropdown, "dropdown")
 	dropdown:SetupMenu(function(_, root)
 		if #choices > 12 and root.SetScrollMode then root:SetScrollMode(360) end
 		for _, choice in ipairs(choices) do
@@ -158,8 +244,7 @@ end
 
 --- Título de seção, com o losango na frente.
 local function Section(parent, x, y, label)
-	Diamond(parent, 9, BRASS):SetPoint("TOPLEFT", x, y - 1)
-	Text(parent, "GameFontNormalSmall", x + 14, y, label):SetTextColor(BRASS[1], BRASS[2], BRASS[3])
+	Text(parent, "GameFontNormalSmall", x, y, label):SetTextColor(BRASS[1], BRASS[2], BRASS[3])
 end
 
 --- Texto explicativo com quebra de linha.
@@ -190,9 +275,34 @@ local function BuildWardrobe(page)
 	local T = ns.T
 	Module(page, "wardrobe", T("Conjuntos de transmog"), T("Botão em Coleções e no transmog"), T("Abrir conjuntos"),
 		function() ns.modules.wardrobe.Open() end)
-	Note(page, 0, -60, T("Lista os conjuntos do jogo por classe, com filtro de PvP, busca, favoritos e lista de coleta."))
+	Toggle(page, "wardrobeTab", 0, -50, T("Abrir no lugar da aba Aparências"), T("Um botão volta às aparências do jogo"))
+	Note(page, 0, -100, T("Lista os conjuntos do jogo por classe, com filtro de PvP, busca, favoritos e lista de coleta."))
+	Note(page, 0, -140, T("Cada peça mostra de onde vem: chefe, instância e dificuldade, ou vendedor, missão e profissão, quando o jogo informa."))
 end
 
+--- Aba das Coleções: montarias e brinquedos.
+local function BuildCollections(page)
+	local T = ns.T
+	Module(page, "collections", T("Coleções"), T("Montarias de PvP e brinquedos favoritos"))
+	Toggle(page, "toyFavorites", 0, -50, T("Brinquedos favoritos primeiro"), T("Em combate vale a ordem do jogo"))
+	Note(page, 0, -100, T("Em Montarias, a lista PvP mostra só as de honra e as de Alterac que você já tem. Vale junto com a busca e o Filtrar do jogo."))
+	Note(page, 0, -146, T("O visual liga e desliga em Janelas > Coleções e transmog."))
+end
+
+--- Aba da casa de leilões.
+local function BuildAuction(page)
+	local T = ns.T
+	Module(page, "auction", T("Casa de leilões"), T("Listas, venda e preços no tooltip"), T("Testar"),
+		function() ns.modules.auction.Test() end)
+	Toggle(page, "auctionTooltip", 0, -44, T("Último preço visto no tooltip"))
+	Toggle(page, "auctionCraft", 0, -84, T("Custo e lucro nas receitas e pedidos"), T("Clicar na linha cria a lista de compras"))
+	Toggle(page, "auctionAutoScan", 0, -124, T("Busca completa ao abrir"), T("Só com preços de mais de 6 horas"))
+	Toggle(page, "auctionSkin", 0, -164, T("Visual do addon no Auctionator"))
+	Note(page, 0, -212, T("O painel abre ao lado da casa de leilões. Comprar usa a tela do jogo; nada é postado ou cancelado sem o seu clique."))
+	Note(page, 0, -250, T("A busca completa lê a casa de leilões por páginas, no ritmo que o jogo libera. Ficam guardados até 30 mil itens por reino, em 3 reinos."))
+	Note(page, 0, -288, T("Na busca, um nome entre aspas procura o nome exato. Clique direito num item mostra o histórico: o menor preço de até 14 dias."))
+	Note(page, 0, -326, T("No lote, o jogo exige um clique para cada postagem: o botão fica no mesmo lugar até acabar."))
+end
 
 --- Botão que abre o seletor de cores do jogo para uma opção.
 local function ColorButton(page, x, y, label, key, onChange)
@@ -220,34 +330,62 @@ end
 local function BuildBars(page)
 	local T = ns.T
 	local bars = ns.modules.bars
+	Module(page, "bars", T("Barras de habilidade"), T("Visibilidade e textos"), T("Qual barra é qual?"), bars.Test)
+
+	Section(page, 0, -46, T("Atalhos"))
+	local keys = Button(page, T("Colocar atalhos nas barras"), 230, function()
+		if bars.Keys() then panel:Hide() end
+	end)
+	keys:SetPoint("TOPLEFT", 0, -64)
+	keys:SetHeight(28)
+	Choose(keys, true)
+	Text(page, "GameFontDisable", 244, -65, T("Passe o mouse num botão da barra e aperte a tecla. Esc tira a tecla.")):SetWidth(280)
+
 	-- verde visível, vermelho invisível
-	local MODES = { { "show", "|cff40d060" .. T("Visível") .. "|r" }, { "mouse", T("Só no mouse") },
-		{ "hidden", "|cffff5050" .. T("Invisível") .. "|r" } }
-	Module(page, "bars", T("Barras de habilidade"), T("Visibilidade e textos"), nil, function() bars.Test() end)
-	Section(page, 0, -50, T("Barras"))
+	local MODES = { { "show", T("Visível"), ON }, { "mouse", T("Só no mouse"), accent }, { "hidden", T("Invisível"), OFF } }
+	Section(page, 0, -106, T("Quando cada barra aparece"))
+	local names = {}
 	for i, entry in ipairs(bars.LIST) do
-		local key = entry[1]
-		local y = -68 - (i - 1) * 27
-		Text(page, "GameFontHighlight", 0, y - 6, T(entry[3]))
-		Dropdown(page, 90, y, 140, MODES, function() return ns.db.barModes[key] or "show" end,
-			function(mode) ns.db.barModes[key] = mode end)
+		local key, y = entry[1], -124 - (i - 1) * 27
+		names[i] = Text(page, "GameFontHighlight", 0, y - 6, "")
+		local choices = {}
+		local function Paint()
+			for n, mode in ipairs(MODES) do Choose(choices[n], (ns.db.barModes[key] or "show") == mode[1], mode[3]) end
+		end
+		for n, mode in ipairs(MODES) do
+			choices[n] = Button(page, mode[2], 116, function()
+				ns.db.barModes[key] = mode[1]
+				Paint()
+			end)
+			choices[n]:SetPoint("TOPLEFT", 164 + (n - 1) * 120, y)
+		end
+		Paint()
+	end
+	-- as barras 2 a 8 podem estar desligadas no próprio jogo
+	function page.Refresh()
+		local shown = { GetActionBarToggles() }
+		for i, entry in ipairs(bars.LIST) do
+			local off = i >= 2 and i <= 8 and not shown[i - 1]
+			names[i]:SetText(off and T("%s (desligada)"):format(T(entry[3])) or T(entry[3]))
+			names[i]:SetAlpha(off and 0.55 or 1)
+		end
 	end
 
-	Section(page, 260, -50, T("Ajustes"))
-	Text(page, "GameFontHighlight", 260, -74, T("Opacidade"))
-	local opacity = Text(page, "GameFontNormal", 436, -74, "")
+	Section(page, 0, -400, T("Aparência"))
+	Text(page, "GameFontHighlight", 0, -426, T("Opacidade"))
+	local opacity = Text(page, "GameFontNormal", 176, -426, "")
 	local function Opacity(direction)
 		ns.db.barAlpha = math.min(1, math.max(0.2, ns.db.barAlpha + direction * 0.1))
 		opacity:SetText(("%d%%"):format(ns.db.barAlpha * 100 + 0.5))
 	end
 	Opacity(0)
-	Button(page, "-", 24, function() Opacity(-1) end):SetPoint("TOPLEFT", 402, -68)
-	Button(page, "+", 24, function() Opacity(1) end):SetPoint("TOPLEFT", 486, -68)
-	Toggle(page, "barCombat", 260, -102, T("Mostrar em combate"), T("Vale para \"Só no mouse\""))
-	Toggle(page, "hideHotkeys", 260, -142, T("Esconder teclas"), nil, bars.UpdateTexts)
-	Toggle(page, "hideNames", 260, -182, T("Esconder nomes de macro"), nil, bars.UpdateTexts)
-	local note = Text(page, "GameFontDisable", 260, -228, T("Posição, tamanho e linhas das barras: Esc > Modo de Edição."))
-	note:SetWidth(260)
+	Button(page, "-", 24, function() Opacity(-1) end):SetPoint("TOPLEFT", 142, -420)
+	Button(page, "+", 24, function() Opacity(1) end):SetPoint("TOPLEFT", 226, -420)
+	Toggle(page, "barCombat", 270, -416, T("Mostrar em combate"), T("Vale para \"Só no mouse\""))
+	Toggle(page, "hideHotkeys", 0, -456, T("Esconder teclas"), nil, bars.UpdateTexts)
+	Toggle(page, "hideNames", 270, -456, T("Esconder nomes de macro"), nil, bars.UpdateTexts)
+	Toggle(page, "barSkin", 0, -496, T("Visual moderno"), T("Ícones quadrados; recarregue"))
+	Note(page, 0, -536, T("Posição, tamanho e linhas: Esc > Modo de Edição. Ligar barras: Esc > Opções > %s."):format(ACTIONBARS_LABEL))
 end
 
 --- Aba das nameplates: ajustes do jogo à esquerda, aparência e amostra à direita.
@@ -270,19 +408,9 @@ local function BuildPlates(page)
 	for _, entry in ipairs(plates.TOGGLES) do
 		local name, label = entry[1], T(entry[2])
 		if C_CVar.GetCVar(name) ~= nil then
-			local button
-			local function Paint()
-				local on = C_CVar.GetCVar(name) == "1"
-				button.text:SetText(label)
-				local color = on and ON or OFF
-				button.bg:SetVertexColor(color[1], color[2], color[3], 0.8)
-			end
-			button = Button(page, "", 230, function()
+			Switcher(page, label, 230, function() return C_CVar.GetCVar(name) == "1" end, function()
 				plates.SetCVar(name, C_CVar.GetCVar(name) == "1" and 0 or 1)
-				Paint()
-			end)
-			button:SetPoint("TOPLEFT", 0, y)
-			Paint()
+			end):SetPoint("TOPLEFT", 0, y)
 			y = y - 26
 		end
 	end
@@ -290,11 +418,12 @@ local function BuildPlates(page)
 		local name = entry[1]
 		if C_CVar.GetCVar(name) ~= nil then
 			Text(page, "GameFontHighlight", 0, y - 6, T(entry[2]))
-			local value = Text(page, "GameFontNormal", 146, y - 6, C_CVar.GetCVar(name))
+			local function Shown() return ("%.1f"):format(tonumber(C_CVar.GetCVar(name)) or 1) end
+			local value = Text(page, "GameFontNormal", 146, y - 6, Shown())
 			local function Change(direction)
 				local new = (tonumber(C_CVar.GetCVar(name)) or 1) + direction * 0.1
 				plates.SetCVar(name, ("%.1f"):format(math.min(2, math.max(0.5, new))))
-				value:SetText(C_CVar.GetCVar(name))
+				value:SetText(Shown())
 			end
 			Button(page, "-", 24, function() Change(-1) end):SetPoint("TOPLEFT", 112, y)
 			Button(page, "+", 24, function() Change(1) end):SetPoint("TOPLEFT", 196, y)
@@ -407,7 +536,7 @@ end
 
 --- Lista rolável.
 local function Scroll(page, x, y, width, height)
-	local scroll = CreateFrame("ScrollFrame", nil, page, "UIPanelScrollFrameTemplate")
+	local scroll = ns.Flat(CreateFrame("ScrollFrame", nil, page, "UIPanelScrollFrameTemplate"), "scroll")
 	scroll:SetPoint("TOPLEFT", x, y)
 	scroll:SetSize(width, height)
 	local content = CreateFrame("Frame", nil, scroll)
@@ -536,6 +665,11 @@ local function BuildBags(page)
 	end
 	box:SetScript("OnTextChanged", function() page.Refresh() end)
 	Note(page, 0, -386, T("O banco entra na busca depois que cada personagem o abrir uma vez."))
+
+	Section(page, 0, -416, T("Reagentes"))
+	Toggle(page, "reagents", 0, -434, T("Profissões que usam o reagente"), T("Abra cada profissão uma vez"))
+	Text(page, "GameFontHighlight", 270, -446, T("Mostrar no tooltip"))
+	Choice(page, 400, -440, 130, { { "none", T("Sempre") }, { "shift", "Shift" }, { "ctrl", "Ctrl" }, { "alt", "Alt" } }, "reagentKey")
 end
 
 --- Aba do painel de atributos: o que aparece nas peças e quais atributos entram.
@@ -557,14 +691,9 @@ local function BuildCharacter(page)
 	local i = 0
 	for _, stat in ipairs(character.STATS) do
 		if not stat.group then
-			local key, name = stat[1], T(stat[2])
-			local button
-			local function Label()
-				return (ns.db.statHidden[key] and "|cffff5050" or "|cff40d060") .. name .. "|r"
-			end
-			button = Button(page, Label(), 176, function()
+			local key = stat[1]
+			local button = Switcher(page, T(stat[2]), 176, function() return not ns.db.statHidden[key] end, function()
 				ns.db.statHidden[key] = not ns.db.statHidden[key] or nil
-				button.text:SetText(Label())
 				Refresh()
 			end)
 			button:SetHeight(20)
@@ -595,6 +724,26 @@ local function BuildGameFrames(page)
 	Note(page, 0, -394, T("Cor, textura e moldura: aba Identidade visual."))
 end
 
+--- Extras de combate dos retratos e da tela.
+local function BuildGameExtras(page)
+	local T = ns.T
+	local game = ns.modules.gameframes
+	Toggle(page, "gfAbsorb", 0, -10, T("Valor do escudo na vida"), T("Jogador, alvo e foco"), game.Status)
+	Toggle(page, "gfCombatIcon", 0, -52, T("Espadas em alvo e foco"), T("Quando estão em combate"), game.Status)
+	Toggle(page, "gfTooltipCombat", 0, -94, T("Sem dica do mundo em combate"))
+	Toggle(page, "gfHealer", 270, -10, T("Marca de healer"), T("No alvo e no foco, só do seu grupo"), game.Status)
+	Toggle(page, "gfRacial", 270, -52, T("Ícone da racial"), T("No alvo e no foco"), game.Status)
+	Toggle(page, "gfCastIcon", 270, -94, T("Ícone na sua barra de cast"))
+	Toggle(page, "plateNoRealm", 270, -136, T("Nameplates sem o reino"), nil, ns.modules.plates.Refresh)
+	Toggle(page, "gfBigHealth", 270, -178, T("Vida grande no alvo e foco"), T("Cobre a mana"), game.Refresh)
+	Toggle(page, "gfBigHealthPlayer", 270, -220, T("Vida grande no jogador"), T("Cobre a sua mana"), game.Refresh)
+	Toggle(page, "gfPartyCast", 270, -268, T("Cast do grupo e do pet"), nil, ns.modules.castbars.Refresh)
+	Button(page, T("Testar"), 120, ns.modules.castbars.Test):SetPoint("TOPLEFT", 270, -310)
+	Section(page, 0, -150, T("Barras"))
+	Toggle(page, "trinketglow", 0, -168, T("Brilho no trinket pronto"), T("No botão da barra de habilidade"), ns.modules.trinketglow.Update)
+	Toggle(page, "trinketGlowCombat", 0, -210, T("Brilho só em combate"), nil, ns.modules.trinketglow.Update)
+end
+
 --- Aba da barra de informações.
 local function BuildInfoBar(page)
 	local T = ns.T
@@ -606,17 +755,11 @@ local function BuildInfoBar(page)
 	Choice(page, 100, -80, 160, { { false, T("Esquerda") }, { true, T("Centro") } }, "infoCenter", infobar.Refresh)
 	Section(page, 0, -124, T("ITENS (clique para mostrar ou esconder)"))
 	for i, item in ipairs(infobar.ITEMS) do
-		local key, name = item[1], T(item[2])
-		local button
-		local function Label()
-			return (ns.db.infoHidden[key] and "|cffff5050" or "|cff40d060") .. name .. "|r"
-		end
-		button = Button(page, Label(), 260, function()
+		local key = item[1]
+		Switcher(page, T(item[2]), 260, function() return not ns.db.infoHidden[key] end, function()
 			ns.db.infoHidden[key] = not ns.db.infoHidden[key] or nil
-			button.text:SetText(Label())
 			infobar.Refresh()
-		end)
-		button:SetPoint("TOPLEFT", (i - 1) % 2 * 270, -142 - math.floor((i - 1) / 2) * 28)
+		end):SetPoint("TOPLEFT", (i - 1) % 2 * 270, -142 - math.floor((i - 1) / 2) * 28)
 	end
 	Note(page, 0, -296, T("O ouro dos outros personagens aparece ao passar o mouse, depois que cada um logar uma vez."))
 	Note(page, 0, -334, T("Para ver outras moedas, marque Mostrar na mochila na janela de moedas do jogo."))
@@ -638,6 +781,11 @@ local function BuildStyle(page)
 	local T = ns.T
 	local style = ns.modules.style
 	Module(page, "style", T("Identidade visual"), T("Vale para a interface toda"))
+	local themes, choices = ns.modules.themes, {}
+	for i, theme in ipairs(themes.LIST) do choices[i] = { theme[1], T(theme[2]) } end
+	Text(page, "GameFontHighlight", 290, -6, T("Tema"))
+	Dropdown(page, 340, 0, 190, choices, function() return ns.db.theme end, themes.Set)
+	Text(page, "GameFontDisableSmall", 340, -28, T("Vale depois de Aplicar (recarregar)"))
 	local function Label(y, value) Text(page, "GameFontHighlight", 0, y - 6, value) end
 	Section(page, 0, -46, T("ESTILOS PRONTOS (aplica em tudo)"))
 	for i, preset in ipairs(style.PRESETS) do
@@ -662,6 +810,9 @@ local function BuildStyle(page)
 	ColorButton(page, 240, -306, T("Escolher a cor própria"), "healthColor", style.Bars)
 	Note(page, 0, -346, T("A volta à fonte, textura ou cor do jogo pede Aplicar (recarregar)."))
 	Note(page, 0, -384, T("Nomes e escala ficam na aba de cada item; posições, em Editar UI."))
+	Section(page, 0, -424, T("Tema Quadrinhos"))
+	Toggle(page, "comicPop", 0, -442, T("Estouro a cada abate com honra"), T("POW! ao lado do personagem, por 1 segundo"))
+	Button(page, T("Testar"), 150, themes.Pop):SetPoint("TOPLEFT", 380, -446)
 end
 
 --- Página da interface moderna, aberta pelo botão no topo da janela.
@@ -669,8 +820,9 @@ local function BuildModern(page)
 	local T = ns.T
 	local style = ns.modules.style
 	Module(page, "modern", T("Interface moderna"), T("Visual escuro e liso, com a cor de destaque"))
-	Toggle(page, "modernWindows", 0, -52, T("Janelas do jogo"), T("Personagem, Grupo e PvP, Coleções, Amigos, Talentos e Comércio"), style.Modern)
+	Note(page, 0, -58, T("As janelas do jogo têm aba própria: Geral > Janelas."))
 	Toggle(page, "modernMicro", 0, -96, T("Menu do jogo"), T("Ícones em uma cor só, sobre fundo escuro"), style.Modern)
+	Toggle(page, "modernMenu", 280, -96, T("Menu do Esc"), T("Fundo e botões lisos"))
 	Text(page, "GameFontHighlight", 0, -150, T("Fundo"))
 	Choice(page, 150, -144, 200, { { 80, T("Transparente") }, { 94, T("Padrão") }, { 100, T("Sólido") } }, "modernAlpha", style.Modern)
 	Text(page, "GameFontHighlight", 0, -182, T("Cor de destaque"))
@@ -680,7 +832,7 @@ local function BuildModern(page)
 		ns.modules.character.Refresh()
 		ns.modules.bagwindow.Refresh()
 	end)
-	Note(page, 0, -252, T("Para ligar ou desligar o visual, use Aplicar (recarregar) depois."))
+	Note(page, 0, -296, T("Para ligar ou desligar o visual, use Aplicar (recarregar) depois."))
 end
 
 --- Aba do texto de combate.
@@ -718,15 +870,9 @@ local function BuildCombatText(page)
 	for _, entry in ipairs(combat.TOGGLES) do
 		local name, label = entry[1], T(entry[2])
 		if combat.CVar(name) then
-			local button
-			local function Label()
-				return (combat.Get(name) == "1" and "|cff40d060" or "|cffff5050") .. label .. "|r"
-			end
-			button = Button(page, Label(), 260, function()
+			Switcher(page, label, 260, function() return combat.Get(name) == "1" end, function()
 				combat.Set(name, combat.Get(name) == "1" and "0" or "1")
-				button.text:SetText(Label())
-			end)
-			button:SetPoint("TOPLEFT", shown % 2 * 270, y - math.floor(shown / 2) * 25)
+			end):SetPoint("TOPLEFT", shown % 2 * 270, y - math.floor(shown / 2) * 25)
 			shown = shown + 1
 		end
 	end
@@ -768,22 +914,24 @@ local function BuildMinimap(page)
 	Button(page, T("Voltar o ícone ao lugar"), 200, function() minimap.Reset() end):SetPoint("TOPLEFT", 0, -148)
 end
 
---- Linha do menu lateral: nome à esquerda, destaque em degradê na aba aberta.
+-- peças usadas pelas abas da OptionsExtra.lua e pelo filtro de grupos
+M.kit = { Text = Text, Button = Button, Toggle = Toggle, Stepper = Stepper, Dropdown = Dropdown, Choice = Choice,
+	Section = Section, Note = Note, Module = Module, ColorButton = ColorButton, Switcher = Switcher, Input = Input }
+
+--- Botão do menu lateral: nome à esquerda e faixa de destaque quando aberto.
 local function Tab(parent, label, y, onClick)
 	local tab = CreateFrame("Button", nil, parent)
-	tab:SetSize(194, 22)
-	tab:SetPoint("TOPLEFT", 3, y)
-	Fill(tab, "HIGHLIGHT", 1, 1, 1, 0.07):SetAllPoints()
-	tab.glow = Fill(tab, "BACKGROUND", 1, 1, 1)
-	tab.glow:SetAllPoints()
-	tab.glow:SetVertexColor(accent[1], accent[2], accent[3], 0.16)
+	tab:SetSize(180, 28)
+	tab:SetPoint("TOPLEFT", 10, y)
+	Chip(tab)
 	tab.line = Fill(tab, "ARTWORK", accent[1], accent[2], accent[3])
 	tab.line:SetPoint("TOPLEFT")
 	tab.line:SetPoint("BOTTOMLEFT")
 	tab.line:SetWidth(3)
 	tab.text = tab:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	tab.text:SetPoint("LEFT", 24, 0)
+	tab.text:SetPoint("LEFT", 12, 0)
 	tab.text:SetText(label)
+	ns.Font(tab.text)
 	tab.text:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
 	tab:SetScript("OnClick", onClick)
 	return tab
@@ -794,20 +942,14 @@ local function Palette()
 	local c = ns.modules.style.Accent()
 	BRASS[1], BRASS[2], BRASS[3] = c.r * 0.85, c.g * 0.85, c.b * 0.85
 	title[1], title[2], title[3] = ns.modules.style.Light()
+	-- o fundo dos temas é mais claro ou mais neutro: a cor de destaque escura não se lê em letra pequena
+	if ns.modules.themes.Get() then BRASS[1], BRASS[2], BRASS[3] = title[1], title[2], title[3] end
 end
 
 --- Moldura comum das janelas do addon: fundo e borda na cor da classe.
 function ns.Skin(frame)
 	Palette()
-	if ns.Enabled("modern") then return ns.modules.style.Theme(frame) end
-	local c = ns.modules.style.Accent()
-	local back = Fill(frame, "BACKGROUND", 0.065 + c.r * 0.05, 0.055 + c.g * 0.05, 0.045 + c.b * 0.05, 0.98)
-	back:SetPoint("TOPLEFT", 3, -3)
-	back:SetPoint("BOTTOMRIGHT", -3, 3)
-	local edge = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-	edge:SetAllPoints()
-	edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16 })
-	edge:SetBackdropBorderColor(BRASS[1], BRASS[2], BRASS[3], 1)
+	ns.modules.style.Theme(frame)
 end
 
 --- Cria a janela: menu lateral com logo e grupos, cabeçalho com o nome da página e rodapé.
@@ -818,45 +960,34 @@ local function Build()
 	accent = { c.r, c.g, c.b }
 
 	panel = CreateFrame("Frame", "MVSMPVPPanel", UIParent)
-	panel:SetSize(772, 718)
-	panel:SetPoint("CENTER")
+	panel:SetSize(772, 746) -- 28 a mais: a faixa de abas não encolhe as páginas
 	panel:SetFrameStrata("HIGH")
-	panel:SetClampedToScreen(true)
-	panel:EnableMouse(true)
-	panel:SetMovable(true)
-	panel:RegisterForDrag("LeftButton")
-	panel:SetScript("OnDragStart", panel.StartMoving)
-	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
 
 	ns.Skin(panel)
-	local side = panel:CreateTexture(nil, "BORDER")
-	side:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
-	side:SetHorizTile(true)
-	side:SetVertTile(true)
-	side:SetVertexColor(0.22 + c.r * 0.35, 0.22 + c.g * 0.35, 0.22 + c.b * 0.35, 1)
-	side:SetPoint("TOPLEFT", 4, -4)
-	side:SetPoint("BOTTOMLEFT", 4, 4)
-	side:SetWidth(196)
-	-- divisórias de latão com um losango no meio
+	local look = ns.modules.themes.Get()
+	local tone = look and look.side or { 0.09, 0.09, 0.1 }
+	local side = Fill(panel, "BORDER", tone[1], tone[2], tone[3])
+	side:SetPoint("TOPLEFT", 1, -1)
+	side:SetPoint("BOTTOMLEFT", 1, 1)
+	side:SetWidth(199)
 	for _, line in ipairs({ { "TOPLEFT", -80 }, { "BOTTOMLEFT", 48 } }) do
-		local rule = Fill(panel, "ARTWORK", BRASS[1], BRASS[2], BRASS[3], 0.35)
+		local rule = Fill(panel, "ARTWORK", 0, 0, 0)
 		rule:SetPoint(line[1], 220, line[2])
 		rule:SetSize(532, 1)
-		Diamond(panel, 11, BRASS):SetPoint("CENTER", rule, "CENTER")
 	end
 
 	local logo = panel:CreateTexture(nil, "OVERLAY")
 	logo:SetTexture("Interface\\AddOns\\MVSM-UI-FOREVER\\Logo.tga")
 	logo:SetSize(56, 56)
 	logo:SetPoint("TOPLEFT", 10, -6)
-	local name = Text(panel, "GameFontNormal", 72, -20, "MVSM UI Forever")
+	local name = Text(panel, "GameFontNormalLarge", 72, -18, "MVSM UI")
 	name:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
 	Text(panel, "GameFontDisableSmall", 72, -40, "v" .. (C_AddOns.GetAddOnMetadata("MVSM-UI-FOREVER", "Version") or "?"))
 
 	local group = Text(panel, "GameFontNormalSmall", 220, -20, "")
 	group:SetTextColor(BRASS[1], BRASS[2], BRASS[3])
 	local heading = Text(panel, "GameFontNormalHuge", 220, -40, "")
-	heading:SetFont(TITLE_FONT, 28, "")
+	ns.Font(heading, 24)
 	heading:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
 
 	Button(panel, "X", 26, function() panel:Hide() end):SetPoint("TOPRIGHT", -10, -10)
@@ -864,73 +995,118 @@ local function Build()
 		if InCombatLockdown() then return end
 		panel:Hide()
 		ns.modules.unlock.Open()
-	end):SetPoint("TOPRIGHT", -42, -10)
+	end):SetPoint("TOPRIGHT", -68, -10)
 	Button(panel, T("Aplicar (recarregar)"), 170, function() C_UI.Reload() end):SetPoint("BOTTOMLEFT", 220, 12)
 	Button(panel, T("Fechar"), 120, function() panel:Hide() end):SetPoint("BOTTOMRIGHT", -18, 12)
 
-	local tabs, pages, names, groups = {}, {}, {}, {}
-	local function Show(index)
-		for i = 1, #pages do
-			pages[i]:SetShown(i == index)
-			if tabs[i] then -- a página da interface moderna não tem item na lista
-				tabs[i].line:SetShown(i == index)
-				tabs[i].glow:SetShown(i == index)
+	-- Menu lateral curto (sem rolagem): cada linha é um grupo, e as páginas dele viram abas no topo.
+	local hubs, pages = {}, {}
+	local function Show(hub, index)
+		index = index or hub.last or 1
+		hub.last = index
+		for _, page in ipairs(pages) do page:SetShown(page == hub.pages[index]) end
+		for _, other in ipairs(hubs) do
+			local on = other == hub
+			Choose(other.tab, on)
+			for i, sub in ipairs(other.subs) do
+				sub:SetShown(on)
+				Choose(sub, i == index)
 			end
 		end
-		heading:SetText(names[index])
-		group:SetText(groups[index])
-		if pages[index].Refresh then pages[index].Refresh() end
+		local page = hub.pages[index]
+		heading:SetText(page.title)
+		group:SetText(hub.group)
+		if page.Refresh then page.Refresh() end
 	end
 
-	-- grupo e as suas abas: nome, construtor, chave do módulo (para o losango de estado)
-	local y = -66
+	local function Page(entry)
+		local page = CreateFrame("Frame", nil, panel)
+		page:SetPoint("TOPLEFT", 220, -124)
+		page:SetPoint("BOTTOMRIGHT", -18, 56)
+		page.title, page.key = entry[1], entry[3]
+		entry[2](page)
+		pages[#pages + 1] = page
+		return page
+	end
+
+	--- Aba no topo da página, com o losango de estado do módulo.
+	local function Sub(hub, i, entry, width)
+		local sub = CreateFrame("Button", nil, panel)
+		sub:SetSize(width - 4, 26)
+		sub:SetPoint("TOPLEFT", 220 + (i - 1) * width, -88)
+		Chip(sub)
+		sub.line = Fill(sub, "ARTWORK", accent[1], accent[2], accent[3])
+		sub.line:SetPoint("BOTTOMLEFT")
+		sub.line:SetPoint("BOTTOMRIGHT")
+		sub.line:SetHeight(2)
+		sub.text = sub:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		sub.text:SetPoint("LEFT", 5, 0)
+		sub.text:SetPoint("RIGHT", entry[3] and -13 or -5, 0)
+		sub.text:SetWordWrap(false)
+		sub.text:SetText(entry[1])
+		sub:SetScript("OnClick", function()
+			Show(hub, i)
+			-- só no clique; em combate o jogo não deixa abrir essas telas
+			if SCREENS[entry[3]] and not InCombatLockdown() then SCREENS[entry[3]]() end
+		end)
+		if entry[3] then
+			dots[entry[3]] = Mark(sub, 5)
+			dots[entry[3]]:SetPoint("RIGHT", -6, 0)
+			PaintDot(entry[3])
+		end
+		return sub
+	end
+
+	local extra = M.Extra()
+	local y = -72
 	for _, section in ipairs({
-		{ T("Geral"), { { T("Geral"), BuildGeneral }, { T("Identidade visual"), BuildStyle, "style" }, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Erros"), BuildBugs, "bugs" } } },
-		{ T("PvP"), { { T("Retratos do jogo"), BuildGameFrames, "gameframes" }, { T("Debuffs"), BuildDebuffs, "debuffs" }, { T("Tab"), BuildTab, "tab" } } },
-		{ T("Interface"), { { T("Barras de ação"), BuildBars, "bars" }, { T("Nameplates"), BuildPlates, "plates" },
-			{ T("Cooldowns"), BuildPulse, "pulse" }, { T("Texto de combate"), BuildCombatText, "combattext" }, { T("Waypoints"), BuildWay, "way" }, { T("Personagem"), BuildCharacter, "character" }, { T("Barra de info"), BuildInfoBar, "infobar" } } },
-		{ T("Social e itens"), { { T("Mensagens"), BuildChat, "chat" }, { T("Amigos"), BuildFriends, "friends" },
-			{ T("Bolsas"), BuildBags, "bags" }, { T("Conjuntos"), BuildWardrobe, "wardrobe" } } },
+		{ T("Geral"), {
+			{ T("Addon"), { { T("Geral"), BuildGeneral }, extra.profiles, extra.graphics, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Erros"), BuildBugs, "bugs" } } },
+			{ T("Janelas"), { { T("Visual das janelas"), M.BuildWindows }, { T("Mover janelas"), M.BuildMove, "move" } } } } },
+		{ "PvP", {
+			{ T("Campo de batalha"), { extra.queue, extra.talents, { T("Debuffs"), BuildDebuffs, "debuffs" }, { T("Tab"), BuildTab, "tab" } } } } },
+		{ "PvE", {
+			{ T("Guia"), { extra.guide, extra.travel, extra.reputation } } } },
+		{ T("Na tela"), {
+			{ T("Interface"), { { T("Visual"), BuildStyle, "style" }, { T("Retratos"), BuildGameFrames, "gameframes" }, { T("Extras"), BuildGameExtras, "gameframes" }, { T("Barras"), BuildBars, "bars" }, { T("Cooldowns"), BuildPulse, "pulse" }, { T("Combate"), BuildCombatText, "combattext" } } },
+			{ T("Aliados"), { extra.healframes, extra.party } },
+			{ "Nameplates", { { T("Texto e alvo"), BuildPlates, "plates" }, extra.plates, extra.plateauras } },
+			{ T("Painéis"), { { T("Barra de info"), BuildInfoBar, "infobar" }, extra.meter, { T("Personagem"), BuildCharacter, "character" }, extra.upgrade, extra.weekly } },
+			{ T("Mapa"), { { T("Waypoints"), BuildWay, "way" }, extra.gold, extra.goldbank } } } },
+		{ T("Social e itens"), {
+			{ T("Conversa e grupos"), { extra.chatbox, { T("Mensagens"), BuildChat, "chat" }, { T("Amigos"), BuildFriends, "friends" }, extra.lfg } },
+			{ T("Itens"), { { T("Bolsas"), BuildBags, "bags" }, { T("Coleções"), BuildCollections, "collections" }, { T("Conjuntos"), BuildWardrobe, "wardrobe" }, { T("Leilões"), BuildAuction, "auction" }, extra.conv, extra.dialogue } } } },
 	}) do
 		Text(panel, "GameFontNormalSmall", 14, y - 8, section[1]):SetTextColor(BRASS[1], BRASS[2], BRASS[3])
-		y = y - 24
-		for _, tab in ipairs(section[2]) do
-			local i = #tabs + 1
-			tabs[i] = Tab(panel, tab[1], y, function()
-				Show(i)
-				-- só no clique da lista; em combate o jogo não deixa abrir essas telas
-				if SCREENS[tab[3]] and not InCombatLockdown() then SCREENS[tab[3]]() end
-			end)
-			names[i], groups[i] = tab[1], section[1]
-			y = y - 22
-			if tab[3] then
-				dots[tab[3]] = Diamond(tabs[i], 10)
-				dots[tab[3]]:SetPoint("RIGHT", -12, 0)
-				PaintDot(tab[3])
+		y = y - 26
+		for _, entry in ipairs(section[2]) do
+			local hub = { group = section[1], pages = {}, subs = {} }
+			hubs[#hubs + 1] = hub
+			hub.tab = Tab(panel, entry[1], y, function() Show(hub) end)
+			y = y - 32
+			local width = math.min(180, math.floor(532 / #entry[2]))
+			for i, page in ipairs(entry[2]) do
+				hub.pages[i] = Page(page)
+				hub.subs[i] = Sub(hub, i, page, width)
 			end
-			pages[i] = CreateFrame("Frame", nil, panel)
-			pages[i]:SetPoint("TOPLEFT", 220, -96)
-			pages[i]:SetPoint("BOTTOMRIGHT", -18, 56)
-			pages[i].key = tab[3]
-			tab[2](pages[i])
 		end
 	end
-	local modern = #pages + 1
-	pages[modern] = CreateFrame("Frame", nil, panel)
-	pages[modern]:SetPoint("TOPLEFT", 220, -96)
-	pages[modern]:SetPoint("BOTTOMRIGHT", -18, 56)
-	pages[modern].key = "modern"
-	names[modern], groups[modern] = T("Interface moderna"), T("Geral")
-	BuildModern(pages[modern])
-	Button(panel, T("Interface moderna"), 140, function() Show(modern) end):SetPoint("TOPRIGHT", -148, -10)
-	panel.ShowFirst = function() Show(1) end
+	-- a interface moderna abre pelo botão do topo, fora do menu lateral
+	local modern = { group = T("Geral"), pages = { Page({ T("Interface moderna"), BuildModern, "modern" }) }, subs = {} }
+	hubs[#hubs + 1] = modern
+	modern.tab = Button(panel, T("Interface moderna"), 140, function() Show(modern) end)
+	modern.tab:SetPoint("TOPRIGHT", -174, -10)
+	panel.ShowFirst = function() Show(hubs[1], 1) end
 	panel.ShowKey = function(key)
-		for i = 1, #pages do
-			if pages[i].key == key then Show(i) end
+		for _, hub in ipairs(hubs) do
+			for i, page in ipairs(hub.pages) do
+				if page.key == key then Show(hub, i) end
+			end
 		end
 	end
 	table.insert(UISpecialFrames, "MVSMPVPPanel") -- fecha com Esc
 	panel:Hide()
+	ns.modules.own.Add(panel, { lock = { -42, -13 }, home = function() panel:SetPoint("CENTER") end })
 end
 
 --- Abre a janela direto numa aba de módulo.
@@ -941,6 +1117,25 @@ function M.Open(key)
 end
 
 --- Abre ou fecha a janela.
+--- Entrada na aba AddOns das Opções do jogo, com o botão que abre o painel.
+function M.Init()
+	if not (Settings and Settings.RegisterCanvasLayoutCategory) then return end
+	local page = CreateFrame("Frame")
+	page:Hide()
+	local title = page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	title:SetPoint("TOPLEFT", 16, -16)
+	title:SetText("MVSM UI")
+	local open = ns.Flat(CreateFrame("Button", nil, page, "UIPanelButtonTemplate"), "button")
+	open:SetSize(200, 26)
+	open:SetPoint("TOPLEFT", 16, -48)
+	open:SetText(ns.T("Abrir o MVSM UI (/mvsm)"))
+	open:SetScript("OnClick", function()
+		HideUIPanel(SettingsPanel)
+		if not (panel and panel:IsShown()) then M.Toggle() end
+	end)
+	Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, "MVSM UI"))
+end
+
 function M.Toggle()
 	if not panel then
 		Build()

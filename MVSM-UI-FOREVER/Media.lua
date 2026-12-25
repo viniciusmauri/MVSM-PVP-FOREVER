@@ -1,4 +1,4 @@
--- Texturas de barra e fontes: as do jogo, as próprias do MVSM UI Forever e as que outros addons registram na
+-- Texturas de barra e fontes: as do jogo, as próprias do MVSM UI e as que outros addons registram na
 -- LibSharedMedia (a mesma biblioteca usada por BetterBlizzFrames e EllesmereUI).
 local _, ns = ...
 
@@ -11,6 +11,7 @@ local ROOT = "Interface\\AddOns\\MVSM-UI-FOREVER\\"
 M.MINE = {
 	{ "MVSM Degradê", "degrade" }, { "MVSM Brilho", "brilho" }, { "MVSM Vidro", "vidro" }, { "MVSM Listras", "listras" },
 	{ "MVSM Escovado", "escovado" }, { "MVSM Suave", "suave" }, { "MVSM Relevo", "relevo" }, { "MVSM Pontos", "pontos" },
+	{ "MVSM Retícula", "reticula" },
 }
 
 local mine = {}
@@ -32,6 +33,8 @@ M.MY_FONTS = {
 	{ "MVSM Audiowide", "Audiowide.ttf" },
 	{ "MVSM Caesar", "Caesar.ttf" },
 	{ "MVSM Barriecito", "Barriecito.ttf" },
+	{ "MVSM Comic Neue", "ComicNeue-Bold.ttf" },
+	{ "MVSM Bangers", "Bangers-Regular.ttf" },
 }
 if LSM then
 	for _, entry in ipairs(M.MY_FONTS) do LSM:Register("font", entry[1], ROOT .. "Fonts\\" .. entry[2]) end

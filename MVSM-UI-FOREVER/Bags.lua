@@ -73,7 +73,7 @@ function M.Search(term)
 		local total = 0
 		for name, data in pairs(ns.db.inventory) do
 			total = total + (data.money or 0)
-			lines[#lines + 1] = ("%s: %d g"):format(name, (data.money or 0) / 10000)
+			lines[#lines + 1] = ("%s: %d g"):format(ns.Short(name), (data.money or 0) / 10000)
 		end
 		table.sort(lines)
 		lines[#lines + 1] = ns.T("Total: %d g"):format(total / 10000)
@@ -105,8 +105,10 @@ end
 --- Passa a guardar o inventário e a mostrar a contagem no tooltip.
 function M.Init()
 	if not ns.Enabled("bags") then return end
-	local name, realm = UnitFullName("player")
-	me = name .. "-" .. (realm or GetNormalizedRealmName())
+	me = ns.Me()
+	-- até a 1.0 a chave saía sem o reino, porque o Forever não diz o nome dele
+	local old = UnitNameUnmodified("player") .. "-"
+	if ns.db.inventory[old] then ns.db.inventory[me], ns.db.inventory[old] = ns.db.inventory[old], nil end
 	local events = CreateFrame("Frame")
 	for _, event in ipairs({ "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
 		"PLAYER_ENTERING_WORLD" }) do

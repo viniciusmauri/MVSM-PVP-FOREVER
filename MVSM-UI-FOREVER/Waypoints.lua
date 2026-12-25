@@ -1,5 +1,6 @@
 -- Ideia do TomTom: /way com coordenadas, lista de locais salvos e seta com a distância.
--- O pino no mapa e o marcador no mundo são os do próprio jogo; a seta segue esse pino.
+-- O pino no mapa e o marcador no mundo são os do próprio jogo; a seta segue esse pino e, sem pino, a missão marcada
+-- (a do Guia ou a que você clicou). Há uma seta só: com o pacote Waypoint ligado, vale a dele, que segue os mesmos destinos.
 local _, ns = ...
 
 local M = {}
@@ -79,9 +80,35 @@ local function Update()
 	arrow:Show()
 end
 
---- Lê o pino atual do jogo (pode ter sido posto pelo mapa).
+--- Onde fica a missão marcada no jogo: o próximo ponto do caminho, o lugar dela no mapa ou quem a oferece.
+local function QuestPoint()
+	local mapID = C_Map.GetBestMapForUnit("player")
+	local kind, offer = C_SuperTrack.GetSuperTrackedMapPin()
+	if kind == Enum.SuperTrackingMapPinType.QuestOffer then
+		local zone = ns.modules.guide.Zone()
+		for _, line in ipairs(zone and C_QuestLine.GetAvailableQuestLines(zone.mapID) or {}) do
+			if line.questID == offer then return zone.mapID, line.x, line.y end
+		end
+		return
+	end
+	local questID = C_SuperTrack.GetSuperTrackedQuestID()
+	if not questID or questID == 0 then return end
+	local map, x, y = C_QuestLog.GetNextWaypoint(questID)
+	if map then return map, x, y end
+	if not mapID then return end
+	x, y = C_TaskQuest.GetQuestLocation(questID, mapID)
+	if x then return mapID, x, y end
+	for _, quest in ipairs(C_QuestLog.GetQuestsOnMap(mapID) or {}) do
+		if quest.questID == questID then return mapID, quest.x, quest.y end
+	end
+end
+
+--- Lê o destino: o pino do jogo (pode ter sido posto pelo mapa) ou a missão marcada.
 local function ReadPin()
 	target = C_Map.GetUserWaypoint()
+	if companion or target and not C_SuperTrack.IsSuperTrackingQuest() and not C_SuperTrack.IsSuperTrackingMapPin() then return end
+	local map, x, y = QuestPoint()
+	if map then target = { uiMapID = map, position = CreateVector2D(x, y) } end
 end
 
 --- Põe o pino do jogo num local salvo.
@@ -179,7 +206,21 @@ function M.Init()
 	coords:Hide()
 	local events = CreateFrame("Frame")
 	events:RegisterEvent("USER_WAYPOINT_UPDATED")
-	events:SetScript("OnEvent", ReadPin)
+	if not companion then
+		for _, event in ipairs({ "SUPER_TRACKING_CHANGED", "SUPER_TRACKING_PATH_UPDATED", "ZONE_CHANGED_NEW_AREA", "QUEST_LOG_UPDATE" }) do
+			events:RegisterEvent(event)
+		end
+	end
+	local waiting -- os avisos de missão chegam em rajada: uma leitura só por vez
+	events:SetScript("OnEvent", function(_, event)
+		if event == "USER_WAYPOINT_UPDATED" then return ReadPin() end
+		if waiting then return end
+		waiting = true
+		C_Timer.After(0.5, function()
+			waiting = nil
+			ReadPin()
+		end)
+	end)
 	ReadPin()
 	C_Timer.NewTicker(0.1, Update)
 end

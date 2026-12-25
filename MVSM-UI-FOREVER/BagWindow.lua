@@ -14,7 +14,9 @@ local owner, place = nil, "bags" -- personagem e lugar em exibição
 local function Filter(button, link)
 	local term = strtrim(search:GetText() or ""):lower()
 	local name = link and link:match("%[(.-)%]")
-	button:SetAlpha((term == "" or (name and name:lower():find(term, 1, true))) and 1 or 0.2)
+	local match = term == "" or (name and name:lower():find(term, 1, true))
+	if ns.Enabled("upgrade") then ns.modules.upgrade.Mark(button, link) end
+	button:SetAlpha(match and 1 or 0.2)
 end
 
 local function Position(button, i, columns)
@@ -118,7 +120,7 @@ end
 
 --- Menu de escolha do próprio jogo.
 local function Dropdown(x, width, choices, get, set)
-	local dropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
+	local dropdown = ns.Flat(CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate"), "dropdown")
 	dropdown:SetPoint("TOPLEFT", x, -34)
 	dropdown:SetWidth(width)
 	dropdown:SetupMenu(function(_, root)
@@ -129,48 +131,36 @@ local function Dropdown(x, width, choices, get, set)
 			end, choice[1])
 		end
 	end)
+	return dropdown
 end
 
 local function Build()
 	local T = ns.T
 	frame = CreateFrame("Frame", "MVSMPVPBags", UIParent)
-	frame:SetPoint("BOTTOMRIGHT", -80, 120)
 	frame:SetFrameStrata("HIGH")
-	frame:SetClampedToScreen(true)
-	frame:SetMovable(true)
-	frame:EnableMouse(true)
-	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", frame.StartMoving)
-	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-	if ns.Enabled("modern") then
-		ns.modules.style.Theme(frame)
-	else
-		local back = frame:CreateTexture(nil, "BACKGROUND")
-		back:SetAllPoints()
-		back:SetColorTexture(0.04, 0.05, 0.06, 0.96)
-	end
+	ns.Skin(frame)
 	local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	ns.ClassText(title)
 	title:SetPoint("TOPLEFT", 12, -10)
 	title:SetText(T("Bolsas"))
 	Dropdown(12, 170, function()
 		local choices = {}
-		for name in pairs(ns.db.inventory) do choices[#choices + 1] = { name, name } end
+		for name in pairs(ns.db.inventory) do choices[#choices + 1] = { name, ns.Short(name) } end
 		table.sort(choices, function(a, b) return a[1] < b[1] end)
 		return choices
 	end, function() return owner end, function(value) owner = value end)
 	Dropdown(190, 110, function()
 		return { { "bags", T("Bolsas") }, { "bank", T("Banco") }, { "warband", T("Brigada") } }
 	end, function() return place end, function(value) place = value end)
-	search = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
+	search = ns.Flat(CreateFrame("EditBox", nil, frame, "InputBoxTemplate"), "input")
 	search:SetSize(130, 22)
 	search:SetPoint("TOPLEFT", 312, -35)
 	search:SetAutoFocus(false)
 	search:SetScript("OnTextChanged", function() M.Refresh() end)
 	search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
-	local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+	local close = ns.Flat(CreateFrame("Button", nil, frame, "UIPanelCloseButton"), "close")
 	close:SetPoint("TOPRIGHT", -2, -2)
-	local sort = ns.ClassButton(CreateFrame("Button", nil, frame, "UIPanelButtonTemplate"))
+	local sort = ns.Flat(CreateFrame("Button", nil, frame, "UIPanelButtonTemplate"), "button")
 	sort:SetSize(100, 22)
 	sort:SetPoint("BOTTOMRIGHT", -10, 8)
 	sort:SetText(T("Organizar"))
@@ -186,11 +176,12 @@ local function Build()
 	end
 	frame:SetScript("OnEvent", M.Refresh)
 	-- fechar pelo X ou Esc fecha também as do jogo, senão a próxima tecla só "fecharia" o que já sumiu
-	frame:SetScript("OnHide", function()
+	frame:HookScript("OnHide", function()
 		if M.hooked and IsAnyBagOpen() then CloseAllBags() end
 	end)
 	table.insert(UISpecialFrames, "MVSMPVPBags")
 	frame:Hide()
+	ns.modules.own.Add(frame, { lock = { -32, -7 }, home = function() frame:SetPoint("BOTTOMRIGHT", -80, 120) end })
 end
 
 --- Abre ou fecha a janela, sempre começando nas bolsas do personagem atual.
