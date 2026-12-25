@@ -2,12 +2,14 @@
 -- esquerda (ícone, progresso, variantes) e, à direita, o personagem em 3D vestindo o conjunto,
 -- com as peças. Filtros (inclusive PvP), busca, favoritos, lista de coleta com aviso e, no
 -- transmogrificador, carregar o conjunto. As listas extras do autor não entram.
+-- Nas Coleções abre dentro da própria janela, no lugar da aba Aparências, com botão para voltar à do jogo.
 local _, ns = ...
 
 local M = {}
 ns.modules.wardrobe = M
 
 local ROWS, HEIGHT, PIECES = 11, 44, 9
+local rows = ROWS -- linhas que cabem: dentro das Coleções a janela é um pouco mais baixa
 local STAR = "|TInterface\\Common\\FavoritesIcon:18:18|t"
 local panel, class, offset, query = nil, nil, 0, ""
 local groups, selected, shown = {}, nil, nil -- shown: conjunto no modelo (base ou variante)
@@ -111,6 +113,21 @@ local function Progress(setID)
 	return have, total
 end
 
+--- De onde vem uma peça, só com o que o jogo informa: lista de textos (um por chefe) ou nil.
+function M.Origin(sourceID)
+	local info = C_TransmogCollection.GetSourceInfo(sourceID)
+	local kind = info and info.sourceType
+	local lines = {}
+	for _, drop in ipairs((not kind or kind == TRANSMOG_SOURCE_BOSS_DROP) and C_TransmogCollection.GetAppearanceSourceDrops(sourceID) or {}) do
+		local text = drop.encounter .. ", " .. drop.instance
+		if #drop.difficulties > 0 then text = ("%s (%s)"):format(text, table.concat(drop.difficulties, ", ")) end
+		lines[#lines + 1] = text
+	end
+	-- sem o chefe, fica o tipo: vendedor, missão, profissão, queda no mundo...
+	if #lines == 0 and kind then lines[1] = _G["TRANSMOG_SOURCE_" .. kind] end
+	return lines[1] and lines
+end
+
 local function Sources(setID)
 	local ids = {}
 	for _, piece in ipairs(Pieces(setID)) do ids[#ids + 1] = piece.appearanceID end
@@ -152,6 +169,33 @@ local function LoadModel()
 	view.model:SetUnit("player", false, PlayerUtil.ShouldUseNativeFormInModelScene())
 end
 
+--- Lista de peças com nome e origem; as que faltam ficam em destaque.
+local function PieceRows()
+	local view = panel.detail
+	local pieces = Pieces(shown.setID)
+	local c = ns.modules.style.Accent()
+	for i, row in ipairs(view.pieces) do
+		local piece = pieces[i]
+		row.piece = piece
+		row:SetShown(piece ~= nil)
+		if piece then
+			local info = C_TransmogCollection.GetSourceInfo(piece.appearanceID)
+			local origin = M.Origin(piece.appearanceID)
+			local text = origin and origin[1] or ns.T("origem não informada pelo jogo")
+			if origin and #origin > 1 then text = ("%s +%d"):format(text, #origin - 1) end
+			row.icon:SetTexture(C_TransmogCollection.GetSourceIcon(piece.appearanceID))
+			row.icon:SetDesaturated(not piece.collected)
+			row.name:SetText(info and info.name or "...")
+			row.origin:SetText(text)
+			row.mark:SetColorTexture(c.r, c.g, c.b, piece.collected and 0 or 1)
+			row.back:SetColorTexture(1, 1, 1, piece.collected and 0.02 or 0.08)
+			if piece.collected then row.name:SetTextColor(0.36, 0.68, 0.34) else row.name:SetTextColor(1, 1, 1) end
+			local shade = piece.collected and 0.45 or 0.8
+			row.origin:SetTextColor(shade, shade, shade)
+		end
+	end
+end
+
 --- Personagem vestindo o conjunto escolhido, nome, temporada, peças e variantes.
 local function Detail()
 	local set = shown
@@ -162,19 +206,7 @@ local function Detail()
 	view.label:SetText(set.label or "")
 	local have, total = Progress(set.setID)
 	view.count:SetText(("%d/%d"):format(have, total))
-	local pieces = Pieces(set.setID)
-	for i, button in ipairs(view.pieces) do
-		local piece = pieces[i]
-		button.piece = piece
-		button:SetShown(piece ~= nil)
-		if piece then
-			button:ClearAllPoints()
-			button:SetPoint("TOP", view, "TOP", (i - (#pieces + 1) / 2) * 36, -84)
-			button.icon:SetTexture(C_TransmogCollection.GetSourceIcon(piece.appearanceID))
-			button.icon:SetDesaturated(not piece.collected)
-			button.icon:SetAlpha(piece.collected and 1 or 0.45)
-		end
-	end
+	PieceRows()
 	Dress(view, set.setID)
 	view.variants:SetShown(selected ~= nil and #selected.variants > 0)
 	view.variants:GenerateMenu()
@@ -182,10 +214,10 @@ end
 
 --- Redesenha a lista.
 local function List()
-	offset = math.max(0, math.min(offset, #groups - ROWS))
+	offset = math.max(0, math.min(offset, #groups - rows))
 	panel.empty:SetShown(#groups == 0)
 	for i, row in ipairs(panel.rows) do
-		local group = groups[offset + i]
+		local group = i <= rows and groups[offset + i] or nil
 		row.group = group
 		row:SetShown(group ~= nil)
 		if group then
@@ -340,7 +372,7 @@ local function Menu(_, root)
 end
 
 local function Button(parent, label, width, onClick)
-	local button = ns.ClassButton(CreateFrame("Button", nil, parent, "UIPanelButtonTemplate"))
+	local button = ns.Flat(CreateFrame("Button", nil, parent, "UIPanelButtonTemplate"), "button")
 	button:SetSize(width, 22)
 	button:SetText(label)
 	button:SetScript("OnClick", onClick)
@@ -361,12 +393,11 @@ local function Row(i)
 	row:SetSize(268, HEIGHT - 2)
 	row:SetPoint("TOPLEFT", 12, -96 - (i - 1) * HEIGHT)
 	row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-	local back = row:CreateTexture(nil, "BACKGROUND")
-	back:SetAllPoints()
-	back:SetColorTexture(0, 0, 0, 0.35)
+	ns.modules.lines.Add(row, nil, 0, 0, 0, 0)
 	row.selected = row:CreateTexture(nil, "BORDER")
 	row.selected:SetAllPoints()
-	row.selected:SetColorTexture(0.74, 0.60, 0.34, 0.25)
+	local c = ns.modules.style.Accent()
+	row.selected:SetColorTexture(c.r, c.g, c.b, 0.3)
 	row.icon = row:CreateTexture(nil, "ARTWORK")
 	row.icon:SetSize(36, 36)
 	row.icon:SetPoint("LEFT", 3, 0)
@@ -387,12 +418,30 @@ local function Row(i)
 	return row
 end
 
---- Ícone de uma peça: dica com o nome do item e se já foi coletado.
-local function Piece(view)
+--- Uma peça: ícone, nome e origem. A dica traz todas as origens, sem corte.
+local function Piece(view, i)
 	local button = CreateFrame("Button", nil, view)
-	button:SetSize(32, 32)
+	button:SetSize(224, 40)
+	button:SetPoint("TOPLEFT", 8, -84 - (i - 1) * 42)
+	ns.modules.lines.Add(button, nil, 0, 0, 0, 0)
+	button.back = button:CreateTexture(nil, "BACKGROUND")
+	button.back:SetAllPoints()
+	button.mark = button:CreateTexture(nil, "BORDER")
+	button.mark:SetPoint("TOPLEFT")
+	button.mark:SetPoint("BOTTOMLEFT")
+	button.mark:SetWidth(3)
 	button.icon = button:CreateTexture(nil, "ARTWORK")
-	button.icon:SetAllPoints()
+	button.icon:SetSize(34, 34)
+	button.icon:SetPoint("LEFT", 6, 0)
+	button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	button.name = Label(button, "GameFontHighlightSmall", 176)
+	button.name:SetPoint("TOPLEFT", 45, -2)
+	button.origin = Label(button, "GameFontHighlightSmall", 176)
+	button.origin:SetPoint("TOPLEFT", 45, -14)
+	button.origin:SetHeight(25)
+	button.origin:SetJustifyV("TOP")
+	button.origin:SetWordWrap(true)
+	ns.Font(button.origin, 10)
 	button:SetScript("OnEnter", function(self)
 		local piece = self.piece
 		if not piece then return end
@@ -401,6 +450,9 @@ local function Piece(view)
 		GameTooltip:SetText(info and info.name or "...")
 		GameTooltip:AddLine(ns.T(piece.collected and "Coletado" or "Falta coletar"),
 			piece.collected and 0.3 or 0.9, piece.collected and 0.9 or 0.3, 0.3)
+		for _, line in ipairs(M.Origin(piece.appearanceID) or { ns.T("origem não informada pelo jogo") }) do
+			GameTooltip:AddLine(line, 0.8, 0.8, 0.8, true)
+		end
 		GameTooltip:Show()
 	end)
 	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -416,7 +468,7 @@ local function CreateDetail()
 	back:SetAllPoints()
 	back:SetColorTexture(0, 0, 0, 0.45)
 
-	view.variants = CreateFrame("DropdownButton", nil, view, "WowStyle1DropdownTemplate")
+	view.variants = ns.Flat(CreateFrame("DropdownButton", nil, view, "WowStyle1DropdownTemplate"), "dropdown")
 	view.variants:SetPoint("TOPRIGHT", -6, -6)
 	view.variants:SetWidth(150)
 	view.variants:SetupMenu(function(_, root)
@@ -434,15 +486,15 @@ local function CreateDetail()
 	view.name:SetPoint("TOP", 0, -40)
 	view.name:SetWidth(370)
 	view.name:SetWordWrap(false)
-	view.name:SetFont("Fonts\\MORPHEUS.TTF", 20, "")
+	ns.Font(view.name, 18)
 	view.label = view:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	view.label:SetPoint("TOP", 0, -64)
 
 	view.pieces = {}
-	for i = 1, PIECES do view.pieces[i] = Piece(view) end
+	for i = 1, PIECES do view.pieces[i] = Piece(view, i) end
 
 	local model = CreateFrame("DressUpModel", nil, view)
-	model:SetPoint("TOPLEFT", 4, -124)
+	model:SetPoint("TOPLEFT", 236, -84)
 	model:SetPoint("BOTTOMRIGHT", -4, 40)
 	model:EnableMouse(true)
 	model:SetAutoDress(false)
@@ -475,15 +527,9 @@ end
 local function Create()
 	panel = CreateFrame("Frame", "MVSMPVPWardrobe", UIParent)
 	ns.Skin(panel)
-	CreateFrame("Button", nil, panel, "UIPanelCloseButton"):SetPoint("TOPRIGHT", -4, -4)
-	panel:SetSize(700, 108 + ROWS * HEIGHT)
-	panel:SetClampedToScreen(true)
-	panel:SetFrameStrata("FULLSCREEN_DIALOG")
-	panel:SetMovable(true)
-	panel:EnableMouse(true)
-	panel:RegisterForDrag("LeftButton")
-	panel:SetScript("OnDragStart", panel.StartMoving)
-	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
+	ns.modules.style.done[panel] = true -- já nasce no visual do addon: o das janelas do jogo não passa por aqui
+	panel.close = ns.Flat(CreateFrame("Button", nil, panel, "UIPanelCloseButton"), "close")
+	panel.close:SetPoint("TOPRIGHT", -4, -4)
 	panel:EnableMouseWheel(true)
 	panel:SetScript("OnMouseWheel", function(_, delta)
 		offset = offset - delta * 3
@@ -491,15 +537,23 @@ local function Create()
 	end)
 	panel:Hide()
 	table.insert(UISpecialFrames, "MVSMPVPWardrobe")
+	ns.modules.own.Add(panel, { lock = { -32, -8 }, fixed = function() return panel.docked end, home = function()
+		-- Ao lado da janela do jogo que estiver aberta, para não cobrir o botão de aplicar.
+		local host = (AtVendor() and TransmogFrame) or (CollectionsJournal and CollectionsJournal:IsShown() and CollectionsJournal)
+		if host then panel:SetPoint("TOPLEFT", host, "TOPRIGHT", 4, 0) else panel:SetPoint("CENTER") end
+	end })
 
 	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	ns.ClassText(title)
 	title:SetPoint("TOPLEFT", 16, -12)
-	title:SetFont("Fonts\\MORPHEUS.TTF", 20, "")
+	ns.Font(title, 18)
 	title:SetText(ns.T("Conjuntos"))
+	panel.title = title
+	panel.back = Button(panel, ns.T("Aparências do jogo"), 160, function() M.Native() end)
+	panel.back:SetPoint("TOPLEFT", 64, -8)
 
-	local classes = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
-	classes:SetPoint("TOPRIGHT", -36, -7)
+	local classes = ns.Flat(CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate"), "dropdown")
+	panel.classes = classes
 	classes:SetWidth(150)
 	classes:SetupMenu(function(_, root)
 		for i = 1, 13 do -- ids com buracos no Forever; o if abaixo pula
@@ -526,7 +580,7 @@ local function Create()
 	total.text:SetPoint("CENTER")
 	panel.total = total
 
-	local search = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+	local search = ns.Flat(CreateFrame("EditBox", nil, panel, "InputBoxTemplate"), "input")
 	search:SetSize(146, 20)
 	search:SetPoint("TOPLEFT", 20, -62)
 	search:SetAutoFocus(false)
@@ -535,7 +589,7 @@ local function Create()
 		Refresh()
 	end)
 	search:SetScript("OnEscapePressed", search.ClearFocus)
-	local filters = CreateFrame("DropdownButton", nil, panel, "WowStyle1FilterDropdownTemplate")
+	local filters = ns.Flat(CreateFrame("DropdownButton", nil, panel, "WowStyle1FilterDropdownTemplate"), "dropdown")
 	filters:SetPoint("TOPLEFT", 176, -60)
 	filters:SetWidth(104)
 	filters:SetupMenu(Menu)
@@ -551,24 +605,103 @@ local function Create()
 	local events = CreateFrame("Frame")
 	events:RegisterEvent("TRANSMOG_COLLECTION_UPDATED")
 	events:RegisterEvent("TRANSMOG_SETS_UPDATE_FAVORITE")
-	events:SetScript("OnEvent", function()
+	events:RegisterEvent("TRANSMOG_COLLECTION_ITEM_UPDATE") -- nome e origem chegam depois do pedido
+	local waiting
+	events:SetScript("OnEvent", function(_, event)
+		if event == "TRANSMOG_COLLECTION_ITEM_UPDATE" then
+			if waiting or not panel:IsShown() then return end
+			waiting = true
+			C_Timer.After(0.2, function() -- chega um aviso por item
+				waiting = nil
+				if shown and panel:IsShown() then PieceRows() end
+			end)
+			return
+		end
 		shown = shown and C_TransmogSets.GetSetInfo(shown.setID) or shown
 		Refresh()
 	end)
 end
 
---- Abre ou fecha o painel, começando na classe do personagem.
-function M.Toggle()
-	if not panel then
-		class = select(3, UnitClass("player")) or 1
-		Create()
+--- Cria o painel no primeiro uso, começando na classe do personagem.
+local function Ready()
+	if panel then return end
+	class = select(3, UnitClass("player")) or 1
+	Create()
+end
+
+--- Encaixa o painel dentro das Coleções ou o deixa solto.
+local function Dock(journal)
+	panel.docked = journal ~= nil
+	panel:SetParent(journal or UIParent)
+	panel:ClearAllPoints()
+	panel.title:SetShown(not journal)
+	panel.close:SetShown(not journal)
+	panel.lock:SetShown(not journal)
+	panel.classes:SetPoint("TOPRIGHT", journal and -36 or -60, -7)
+	panel.back:SetShown(journal ~= nil)
+	if journal then
+		panel:SetFrameStrata(journal:GetFrameStrata())
+		panel:SetFrameLevel(journal:GetFrameLevel() + 20)
+		panel:SetPoint("TOPLEFT", 3, -24)
+		panel:SetSize(697, 579) -- a janela do jogo menos o título e a borda
+		rows = 10
+	else
+		panel:SetFrameStrata("FULLSCREEN_DIALOG")
+		panel:SetSize(700, 108 + ROWS * HEIGHT)
+		rows = ROWS
 	end
-	panel:SetShown(not panel:IsShown())
-	if panel:IsShown() then
-		-- Ao lado da janela do jogo que estiver aberta, para não cobrir o botão de aplicar.
-		local host = (AtVendor() and TransmogFrame) or (CollectionsJournal and CollectionsJournal:IsShown() and CollectionsJournal)
-		panel:ClearAllPoints()
-		if host then panel:SetPoint("TOPLEFT", host, "TOPRIGHT", 4, 0) else panel:SetPoint("CENTER") end
+end
+
+local native = false -- você pediu as aparências do jogo; vale até trocar de aba ou fechar
+
+--- Nossa tela no lugar das aparências do jogo.
+local function Embed()
+	Ready()
+	Dock(CollectionsJournal)
+	WardrobeCollectionFrame:Hide()
+	panel:Show()
+	LoadModel()
+	Refresh()
+end
+
+--- Volta às aparências do jogo (itens soltos e busca), na mesma aba.
+function M.Native()
+	native = true
+	panel:Hide()
+	WardrobeCollectionFrame:Show()
+end
+
+--- A cada troca de aba das Coleções, e ao abrir a janela.
+local function OnTab()
+	if not WardrobeCollectionFrame:IsShown() then
+		native = false
+		if panel and panel.docked then panel:Hide() end
+	elseif ns.db.wardrobeTab and not native then
+		Embed()
+	end
+end
+
+--- Aba Aparências: só ganchos depois do jogo. Links de um item ou conjunto continuam indo para a tela dele.
+local function HookTab()
+	hooksecurefunc("CollectionsJournal_UpdateSelectedTab", OnTab)
+	CollectionsJournal:HookScript("OnHide", function() native = false end)
+	for _, name in ipairs({ "OpenTransmogLink", "GoToItem", "GoToSet" }) do
+		hooksecurefunc(WardrobeCollectionFrame, name, function(self, target)
+			if not (panel and panel.docked and panel:IsShown()) then return end
+			M.Native()
+			self[name](self, target) -- a tela estava escondida na primeira vez
+		end)
+	end
+end
+
+--- Abre ou fecha o painel.
+function M.Toggle()
+	Ready()
+	local open = not (panel:IsVisible() and not panel.docked)
+	panel:SetShown(open)
+	if open then
+		Dock()
+		ns.modules.own.Place(panel)
 		LoadModel()
 		Refresh()
 	end
@@ -576,7 +709,7 @@ end
 
 --- Abre o painel se estiver fechado (clique no menu do addon).
 function M.Open()
-	if not (panel and panel:IsShown()) then M.Toggle() end
+	if not (panel and panel:IsVisible()) then M.Toggle() end
 end
 
 -- Telas do jogo que ganham o botão "Conjuntos" quando carregam (são addons sob demanda).
@@ -591,7 +724,12 @@ local function Attach(addon)
 	local host, point, x, y = hosts[addon]()
 	if not host then return end
 	attached[addon] = true
-	local button = Button(host, ns.T("Conjuntos MVSM"), 130, M.Toggle)
+	local inside = addon == "Blizzard_Collections"
+	if inside then HookTab() end
+	local button = Button(host, ns.T("Conjuntos MVSM"), 130, function()
+		if inside and ns.db.wardrobeTab then return Embed() end
+		M.Toggle()
+	end)
 	button:SetPoint(point, host, point, x, y)
 	button:SetFrameStrata("HIGH")
 end

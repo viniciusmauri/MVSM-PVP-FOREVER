@@ -53,11 +53,11 @@ local function Collect()
 	for _, button in ipairs(collected) do
 		if button:IsShown() then
 			button:ClearAllPoints()
-			button:SetPoint("TOPLEFT", bag, "TOPLEFT", 8 + (shown % perRow) * CELL, -8 - math.floor(shown / perRow) * CELL)
+			button:SetPoint("TOPLEFT", bag, "TOPLEFT", 8 + (shown % perRow) * CELL, -26 - math.floor(shown / perRow) * CELL)
 			shown = shown + 1
 		end
 	end
-	bag:SetSize(16 + math.max(1, math.min(shown, perRow)) * CELL, 16 + math.max(1, math.ceil(shown / perRow)) * CELL)
+	bag:SetSize(16 + math.max(1, math.min(shown, perRow)) * CELL, 34 + math.max(1, math.ceil(shown / perRow)) * CELL) -- 18 a mais: a faixa do cadeado
 end
 
 --- Abre ou fecha a bolsa.
@@ -96,7 +96,7 @@ function M.Init()
 		end)
 		icon:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-			GameTooltip:AddLine("MVSM UI Forever")
+			GameTooltip:AddLine("MVSM UI")
 			GameTooltip:AddLine(ns.T("Clique: abrir o addon"), 1, 1, 1)
 			if bag then GameTooltip:AddLine(ns.T("Botão direito: botões dos addons"), 1, 1, 1) end
 			GameTooltip:Show()
@@ -107,14 +107,13 @@ function M.Init()
 	-- Sem o ícone não há como abrir a bolsa, então os botões ficam no minimapa.
 	if not (icon and ns.Enabled("bag")) then return end
 	bag = CreateFrame("Frame", "MVSMPVPBag", UIParent)
-	bag:SetPoint("TOPRIGHT", icon, "BOTTOMLEFT", 0, 0)
 	bag:SetFrameStrata("FULLSCREEN_DIALOG")
-	bag:SetClampedToScreen(true)
 	local back = bag:CreateTexture(nil, "BACKGROUND")
 	back:SetAllPoints()
 	back:SetColorTexture(0.07, 0.08, 0.1, 0.95)
 	bag:Hide()
 	table.insert(UISpecialFrames, "MVSMPVPBag")
+	ns.modules.own.Add(bag, { lock = { -8, -4 }, home = function() bag:SetPoint("TOPRIGHT", icon, "BOTTOMLEFT", 0, 0) end })
 	-- Os outros addons criam os botões no login: espera um pouco antes de juntar.
 	C_Timer.After(3, Collect)
 end

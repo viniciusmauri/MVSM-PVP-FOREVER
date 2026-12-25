@@ -1,6 +1,6 @@
 -- Modo de edição (no estilo do "Unlock Mode" do EllesmereUI): arraste os elementos do addon sobre uma grade.
 -- Posições em pixels a partir do centro da tela. Os elementos do jogo (retratos, barras, minimapa) não são
--- movidos por SetPoint, que contamina o código da Blizzard: a posição vai para um layout "MVSM UI Forever" do
+-- movidos por SetPoint, que contamina o código da Blizzard: a posição vai para um layout "MVSM UI" do
 -- Modo de Edição, copiado do atual, que continua intacto.
 local _, ns = ...
 
@@ -8,7 +8,7 @@ local M = {}
 ns.modules.unlock = M
 
 local SNAP = 10
-local LAYOUT = "MVSM UI Forever"
+local LAYOUT = "MVSM UI"
 local overlay
 local movers = {}
 local gameMovers, pending = {}, {} -- elementos do jogo e o que foi arrastado neles, ainda sem gravar
@@ -68,6 +68,10 @@ M.ELEMENTS = {
 			ns.db.debuffX, ns.db.debuffY = x, y
 			ns.modules.debuffs.Move()
 		end },
+	{ "Tempo da fila", 220, 30, function() return ns.db.queueX, ns.db.queueY end,
+		function(x, y) ns.db.queueX, ns.db.queueY = x, y ns.modules.queue.Move() end },
+	{ "Sessão de farm", 210, 150, function() return ns.db.goldX, ns.db.goldY end,
+		function(x, y) ns.db.goldX, ns.db.goldY = x, y ns.modules.gold.Move() end },
 	{ "Seta do waypoint", 56, 56,
 		function() return Point("arrowPos", 0, UIParent:GetHeight() / 2 - 168) end,
 		function(x, y)
@@ -98,7 +102,7 @@ local function Find(layouts, name)
 	end
 end
 
---- Grava o que foi arrastado no layout MVSM UI Forever (cria a partir do atual) e o ativa. true se gravou.
+--- Grava o que foi arrastado no layout MVSM UI (cria a partir do atual) e o ativa. true se gravou.
 function M.SaveGame()
 	if InCombatLockdown() or not next(pending) then return end
 	local info, presets = Layouts()
@@ -137,7 +141,7 @@ function M.SaveGame()
 	return true
 end
 
---- Volta para o layout que estava em uso antes do MVSM UI Forever (o MVSM UI Forever fica guardado).
+--- Volta para o layout que estava em uso antes do MVSM UI (o MVSM UI fica guardado).
 function M.OriginalLayout()
 	if InCombatLockdown() or not ns.db.uiPrevious then return end
 	local info = Layouts()
@@ -186,11 +190,38 @@ end
 
 --- Botão da barra de cima.
 local function Button(label, x, onClick)
-	local button = ns.ClassButton(CreateFrame("Button", nil, overlay, "UIPanelButtonTemplate"))
+	local button = ns.Flat(CreateFrame("Button", nil, overlay, "UIPanelButtonTemplate"), "button")
 	button:SetSize(180, 26)
 	button:SetPoint("TOP", x, -60)
 	button:SetText(label)
 	button:SetScript("OnClick", onClick)
+end
+
+local ask
+
+--- Pede o recarregar num clique só dele: junto com a gravação do layout o jogo bloqueia o Reload.
+local function AskReload()
+	if not ask then
+		ask = CreateFrame("Frame", "MVSMPVPReload", UIParent)
+		ask:SetSize(360, 100)
+		ask:SetFrameStrata("FULLSCREEN_DIALOG")
+		ns.Skin(ask)
+		local text = ask:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		text:SetPoint("TOP", 0, -18)
+		text:SetWidth(300)
+		text:SetText(ns.T("Layout aplicado. Recarregue a interface para terminar."))
+		local function Add(label, x, onClick)
+			local button = ns.Flat(CreateFrame("Button", nil, ask, "UIPanelButtonTemplate"), "button")
+			button:SetSize(150, 26)
+			button:SetPoint("BOTTOM", x, 14)
+			button:SetText(label)
+			button:SetScript("OnClick", onClick)
+		end
+		Add(ns.T("Recarregar agora"), -80, function() C_UI.Reload() end)
+		Add(ns.T("Depois"), 80, function() ask:Hide() end)
+		ns.modules.own.Add(ask, { lock = { -6, -6 }, home = function() ask:SetPoint("TOP", 0, -140) end })
+	end
+	ask:Show()
 end
 
 --- Monta a grade, as caixas e os botões.
@@ -247,10 +278,10 @@ local function Build()
 	end
 	Button(ns.T("Concluir"), -285, function()
 		overlay:Hide()
-		if M.SaveGame() then C_UI.Reload() end
+		if M.SaveGame() then AskReload() end
 	end)
 	Button(ns.T("Layout original do jogo"), 285, function()
-		if M.OriginalLayout() then C_UI.Reload() end
+		if M.OriginalLayout() then AskReload() end
 	end)
 	Button(ns.T("Voltar ao padrão"), -95, function() M.Reset() end)
 	Button(ns.T("Abrir o addon"), 95, function()
@@ -270,13 +301,12 @@ function M.Reset()
 	if InCombatLockdown() then return end
 	wipe(pending)
 	for _, mover in ipairs(gameMovers) do Sync(mover) end
-	local scale = ns.db.scale
 	local height = UIParent:GetHeight()
-	local defaults = { { 420, 160 }, { 0, 140 }, { 0, 60 }, { 0, 60 }, { -240, -60 }, { -240, 0 }, { 0, -150 }, -- as três barras de DR
+	local defaults = { { 0, 60 }, { 0, 60 }, { 0, 330 }, { -420, 180 }, -- cooldown, debuff, fila e sessão de farm
 		{ 0, height / 2 - 168 }, { 0, height / 2 - 32 } }
 	for i, element in ipairs(M.ELEMENTS) do
-		local x, y = defaults[i][1], defaults[i][2]
-		if i == 1 then x, y = x * scale, y * scale end
+		local start = element[6] or defaults[i] -- quem se registra de fora traz a posição inicial no 6º campo
+		local x, y = start[1], start[2]
 		element[5](x, y)
 		if movers[i] then
 			movers[i]:ClearAllPoints()

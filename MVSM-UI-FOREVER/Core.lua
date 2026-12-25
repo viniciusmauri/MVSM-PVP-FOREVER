@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.modules = {}
 
-local DEFAULTS = { tab = true, 
+local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	lifeColor = "game", healthColor = { 0.2, 0.7, 0.2 },
 	plates = true, plateText = "percent",
 	plateFontSize = 10, plateTargetMark = true, plateFocusMark = true, cvarBackup = {},
@@ -12,24 +12,55 @@ local DEFAULTS = { tab = true,
 	gameframes = true, gfPortrait = "game", gfCastTimer = false,
 	gfScalePlayer = 100, gfScaleTarget = 100, gfScaleFocus = 100, gfHidePvp = false, gfHideLevel = false, gfHideName = false,
 	gfHideLeader = false, gfHideGroup = false, gfHideRole = false, gfHideGlow = false, gfHideHits = false, gfHideReputation = false,
+	gfTooltipCombat = false, gfAbsorb = false, gfCombatIcon = false,
+	gfNoPortrait = false, gfHealer = false, gfRacial = false, gfCastIcon = false, gfPartyCast = false, castX = -330, castY = -130, gfBigHealth = false, gfBigHealthPlayer = false, plateNoRealm = true, plateAuraWatch = "", plateAuraHide = "",
 	infobar = true, infoBottom = false, infoCenter = false, infoHidden = {},
 	bugs = true, bugLog = {}, bugSound = true, bugChat = true, bugPopup = false, bugSession = 0,
-	style = true, styleFont = 0, styleTexture = 0, styleDark = 0, styleAccent = "class", styleColor = { 0.1, 0.8, 0.6 },
+	theme = "mvsm", comicPop = true, style = true, styleFont = 0, styleTexture = 0, styleDark = 0, styleAccent = "class", styleColor = { 0.1, 0.8, 0.6 },
 	combattext = true, ctFont = 0, addonlist = true, addonHideDeps = false,
-	modern = true, modernWindows = true, modernMicro = true, modernAlpha = 94,
-	wardrobe = true, wardrobeFilters = {}, wardrobeKind = "all", wardrobeOwned = "all", wardrobeList = {}, wardrobeSort = "new",
+	modern = true, modernWindows = true, modernMicro = true, modernMenu = true, modernAlpha = 94, windowArt = "bars", windowArtAlpha = 22, windowBorder = "none", portraitBorder = "none", borderColor = "own",
+	wardrobe = true, wardrobeTab = true, wardrobeFilters = {}, wardrobeKind = "all", wardrobeOwned = "all", wardrobeList = {}, wardrobeSort = "new",
+	collections = true, toyFavorites = true,
 	character = true, statPanel = false, statHidden = {}, statDecimals = 2, statRating = true, statRelevant = true,
 	statClassColor = true, itemGlow = true, slotLevel = true, slotDurability = true, slotBar = true, slotRepair = false,
 	debuffs = true, debuffSelf = true, debuffParty = false, debuffSize = 64, debuffY = 60,
 	debuffX = 0,
+	auction = true, auctionTooltip = true, auctionSkin = true, auctionLists = {}, auctionListIndex = 1, auctionHistory = {}, auctionDuration = 2, auctionCraft = true, auctionAutoScan = false,
+	auctionScan = {}, prices = {}, auctionDays = {}, auctionPosts = {}, auctionBatch = {},
+	upgrade = true, upAlert = true, upTooltip = true, upBags = true, upRole = {}, upWeights = {}, upX = 0, upY = -230,
 	bags = true, bagTooltip = true, bagWindow = true, inventory = {}, warband = {},
-	bars = true, barAlpha = 1, barModes = {}, barCombat = true, hideHotkeys = false, hideNames = false,
-	minimap = true, minimapAngle = 200, bag = true, bagRow = 6, tabAlways = false, scale = 1 }
+	reagents = true, reagentKey = "none", reagentUses = {}, reagentBuild = {},
+	guide = true, guideAuto = true, guideStory = true, guideTab = "level", guideX = -420, guideY = -60,
+	dialogue = true, dialogueKeys = true, dialogueKey = "space", dialogueSize = 16, dialogueRewards = true,
+	windowsOff = {}, windowsQuest = true,
+	travel = true, travelTab = "home", reputation = true, repTab = "factions", repDone = false,
+	move = true, moveSave = true, moveShift = false, moveSpots = {}, windowSpots = {}, windowLocks = {},
+	bars = true, barSkin = true, barAlpha = 1, barModes = {}, barCombat = true, hideHotkeys = false, hideNames = false,
+	minimap = true, minimapAngle = 200, bag = true, bagRow = 6, tabAlways = false, scale = 1,
+	conv = true, convJunk = true, convRepair = true, convGuild = false, convLoot = true, convQuest = false, convDuel = false, convRelease = false,
+	queue = true, queueTime = true, queueSound = true, queueX = 0, queueY = 330,
+	talents = true, talentRemind = true, builds = {},
+	meter = true, meterFlat = true,
+	chatbox = true, chatUrl = true, chatCopy = true, chatClean = true, chatNoFade = false, chatLong = true, chatTop = false, chatShort = false, chatFont = 0,
+	lfg = true, lfgAge = 0, lfgGroups = false, lfgRole = false, lfgHealer = false, lfgTank = false, lfgClass = false, lfgHide = false,
+	party = true, partyPlace = "game",
+	healframes = true, healWidth = 150, healHeight = 52, healGap = 4, healSide = false, healIcon = 18, healText = "percent", healFade = 40,
+	healHots = true, healDispel = true, healHideGame = true, healAnySpec = false, healX = -330, healFrameY = 80,
+	plateTotems = true, plateClassIcon = true, platePointer = false, platePartyIcon = false, plateCast = true, plateCastColor = { 1, 0.6, 0.1 },
+	plateFocusColor = false, plateFocusTint = { 0.6, 0.3, 0.9 }, plateIconSize = 22, plateMinor = 60,
+	gold = true, goldMap = true, goldMini = true, goldItems = false, goldNodes = {}, goldLog = {}, goldX = -420, goldY = 180,
+	graphics = true, gfxPlaces = {},
+	weekly = true, weeklyX = 0, weeklyY = 60,
+	goldbank = true, goldTargets = {}, goldTargetAll = false, goldbankMode = "both",
+	trinketglow = true, trinketGlowCombat = true }
 -- Idioma do primeiro uso segue o do cliente.
 DEFAULTS.lang = GetLocale() == "ptBR" and "pt" or "en"
-DEFAULTS.voiceLang = DEFAULTS.lang
 -- Original que faz a mesma coisa: com ele carregado, o módulo daqui fica desligado.
-local ORIGINAL = { tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plates = "BetterBlizzPlates", way = "TomTom", pulse = "Doom_CooldownPulse", chat = "WhisperMessenger", friends = "FriendGroups", debuffs = "BigDebuffs", bags = "Bagnon", character = "DejaCharacterStats", gameframes = "BetterBlizzFrames", infobar = "Titan", bugs = "!BugGrabber", style = "EllesmereUI", combattext = "FontMagic", addonlist = "BetterBlizzAddons", wardrobe = "BetterWardrobe", modern = "W2UI" }
+local ORIGINAL = { auction = "Auctionator", trinketglow = "MiniTrinketGlow", tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plates = "BetterBlizzPlates", way = "TomTom", pulse = "Doom_CooldownPulse", chat = "WhisperMessenger", friends = "FriendGroups", debuffs = "BigDebuffs", bags = "Bagnon", character = "DejaCharacterStats", gameframes = "BetterBlizzFrames", infobar = "Titan", bugs = "!BugGrabber", style = "EllesmereUI", combattext = "FontMagic", addonlist = "BetterBlizzAddons", wardrobe = "BetterWardrobe", modern = "W2UI", 
+	guide = "ZygorGuidesViewer", dialogue = "DialogueUI", upgrade = "Pawn", healframes = "DandersFrames", move = "BlizzMove", collections = "MountJournalEnhanced", 
+	conv = "Leatrix_Plus", queue = "BetterBlizzQueue", meter = "BetterDamageMeter",
+	chatbox = "Chattynator", lfg = "PremadeGroupsFilter", party = "FrameSort", gold = "MoneyLooter",
+	graphics = "PeaversPerformance", weekly = "WarbandNexus", goldbank = "WarbandNexus", travel = "TeleportMenu" }
 
 --- Escreve uma linha no chat com o prefixo do addon.
 function ns.Print(msg)
@@ -50,6 +81,31 @@ function ns.Enabled(name)
 	return ns.db[name] and not (original and C_AddOns.IsAddOnLoaded(original))
 end
 
+--- Reino do personagem. O Forever pode não dizer o nome: aí vale o número do servidor, tirado do GUID.
+function ns.Realm()
+	local realm = GetRealmName()
+	if realm and realm ~= "" then return realm end
+	return UnitGUID("player"):match("^Player%-(%d+)") or "Forever"
+end
+
+--- "Nome-Reino" do personagem logado: a chave de tudo que é guardado por personagem.
+function ns.Me()
+	return UnitNameUnmodified("player") .. "-" .. ns.Realm()
+end
+
+--- A chave de um personagem do jeito que vai para a tela: sem o número do servidor.
+function ns.Short(key)
+	return (key:gsub("%-%d*$", ""))
+end
+
+--- Registro do personagem logado.
+function ns.Char()
+	local char = ns.db.chars[ns.Me()] or {}
+	ns.db.chars[ns.Me()] = char
+	char.class = select(2, UnitClass("player"))
+	return char
+end
+
 --- Trata o comando /mvsm.
 local function Command(input)
 	local cmd = strtrim(input or ""):lower()
@@ -66,11 +122,22 @@ local function Command(input)
 		ns.modules.install.Open()
 	elseif cmd == "bugs" then
 		ns.modules.bugs.Toggle()
+	elseif cmd == "farm" then
+		ns.modules.gold.Toggle()
+	elseif cmd == "guide" or cmd == "guia" then
+		ns.modules.guide.Toggle()
+	elseif cmd == "viagem" or cmd == "travel" then
+		ns.modules.travel.Toggle()
+	elseif cmd == "rep" then
+		ns.modules.reputation.Toggle()
+	elseif cmd == "chars" or cmd == "personagens" then
+		ns.modules.weekly.Toggle()
 	elseif DEFAULTS[cmd] == true then
 		ns.db[cmd] = not ns.db[cmd]
 		ns.Print(cmd .. (ns.db[cmd] and ns.T(" ligado") or ns.T(" desligado")) .. ns.T(". Use /reload para aplicar."))
 	else
-		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm bags, /mvsm bugs, /mvsm way x y nome, /mvsm bars|plates|tab|way|pulse|chat|friends|debuffs|bags|character|gameframes|infobar"))
+		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm bags, /mvsm bugs, /mvsm way x y nome, /mvsm farm, /mvsm guide, /mvsm viagem, /mvsm rep, /mvsm chars"))
+		ns.Print(ns.T("Liga e desliga: /mvsm %s"):format("healframes, bars, plates, tab, way, pulse, chat, friends, debuffs, upgrade, character, gameframes, infobar, auction, conv, queue, talents, meter, chatbox, lfg, party, gold, move, collections, reagents, dialogue, graphics, goldbank"))
 	end
 end
 
@@ -108,6 +175,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
 			for key, value in pairs(DEFAULTS) do
 				if MVSMPVPDB[key] == nil then MVSMPVPDB[key] = value end
 			end
+			ns.modules.themes.Migrate(MVSMPVPDB)
+			ns.modules.backdrop.Migrate(MVSMPVPDB)
 			ns.db = MVSMPVPDB
 		end
 	elseif event == "PLAYER_LOGIN" then

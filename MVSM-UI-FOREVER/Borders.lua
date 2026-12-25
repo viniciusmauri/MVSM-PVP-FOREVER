@@ -1,0 +1,107 @@
+-- Molduras: uma das molduras do MVSM UI em volta das janelas que a Style.lua e a Windows.lua vestem, e um anel em volta
+-- dos retratos do jogador, do alvo e do foco. Desenho próprio. Sem moldura escolhida nada é criado; vale na hora.
+local _, ns = ...
+
+local M = {}
+ns.modules.borders = M
+
+local ROOT = "Interface\\AddOns\\MVSM-UI-FOREVER\\Textures\\moldura-"
+
+-- chave (também o arquivo) e nome; o terceiro diz que é um desenho branco, sempre na cor de destaque
+M.LIST = {
+	{ "none", "Sem moldura" }, { "tinta", "Tinta" }, { "gibi", "Quadrinho" }, { "metal", "Metal" }, { "ouro", "Ouro" },
+	{ "pedra", "Pedra" }, { "neon", "Neon", true }, { "cantos", "Cantos" }, { "espinhos", "Espinhos" },
+}
+
+local byKey = {}
+for i = 2, #M.LIST do byKey[M.LIST[i][1]] = M.LIST[i] end
+
+local OUT = 12 -- quanto a moldura passa da janela
+local MARGIN = 36 -- canto que não estica, dentro da textura de 128
+local RING = 0.25 -- quanto o anel passa do retrato de cada lado, em relação ao tamanho dele
+local WIDE, TALL = 120, 90 -- menor que isto os cantos se encostam
+
+local windows = setmetatable({}, { __mode = "k" }) -- janela -> { textura, só depois da primeira escolha }
+local rings = setmetatable({}, { __mode = "k" }) -- retrato -> { textura, à mostra? }
+
+--- Pinta uma textura com uma das molduras; portrait escolhe o anel.
+function M.Paint(texture, entry, portrait)
+	texture:SetTexture(ROOT .. entry[1] .. (portrait and "-retrato.tga" or ".tga"))
+	local tinted = entry[3] or ns.db.borderColor == "accent"
+	texture:SetDesaturated(tinted)
+	if tinted then
+		local c = ns.modules.style.Accent()
+		texture:SetVertexColor(c.r, c.g, c.b)
+	else
+		texture:SetVertexColor(1, 1, 1)
+	end
+end
+
+local function Fits(frame)
+	local width, height = frame:GetSize()
+	if issecretvalue(width) or issecretvalue(height) then return true end
+	-- sem tamanho ainda: a janela o ganha ao abrir
+	return (width <= 0 or width >= WIDE) and (height <= 0 or height >= TALL)
+end
+
+local function Draw(frame, window)
+	local entry = not window.gone and Fits(frame) and byKey[ns.db.windowBorder] or nil
+	if entry then
+		if not window.art then
+			local art = frame:CreateTexture(nil, "BORDER", nil, 7)
+			art.ignoreInLayout = true
+			art:SetPoint("TOPLEFT", window.back, -OUT, OUT)
+			art:SetPoint("BOTTOMRIGHT", window.back, OUT, -OUT)
+			art:SetTextureSliceMargins(MARGIN, MARGIN, MARGIN, MARGIN)
+			art:SetTextureSliceMode(Enum.UITextureSliceMode.Tiled)
+			window.art = art
+		end
+		M.Paint(window.art, entry)
+	end
+	if window.art then window.art:SetShown(entry ~= nil) end
+	ns.modules.themes.Rim(frame, entry == nil) -- o contorno do tema fica no mesmo lugar
+end
+
+local function DrawRing(portrait, ring)
+	local entry = ring.on and byKey[ns.db.portraitBorder] or nil
+	if entry then
+		if not ring.art then
+			local out = portrait:GetWidth() * RING
+			-- acima da arte do jogo e abaixo do nível e do nome
+			ring.art = portrait:GetParent():CreateTexture(nil, "ARTWORK", nil, 3)
+			ring.art:SetPoint("TOPLEFT", portrait, -out, out)
+			ring.art:SetPoint("BOTTOMRIGHT", portrait, out, -out)
+		end
+		M.Paint(ring.art, entry, true)
+	end
+	if ring.art then ring.art:SetShown(entry ~= nil) end
+end
+
+--- Moldura de uma janela; back é o fundo dela.
+function M.Add(frame, back)
+	local window = windows[frame] or { back = back }
+	windows[frame], window.gone = window, nil
+	Draw(frame, window)
+end
+
+--- Tira a moldura de uma janela que deixou de ser nossa.
+function M.Remove(frame)
+	local window = windows[frame]
+	if not window then return end
+	window.gone = true
+	Draw(frame, window)
+end
+
+--- Anel de um retrato; on é falso no layout sem retrato.
+function M.Portrait(portrait, on)
+	local ring = rings[portrait] or {}
+	rings[portrait] = ring
+	ring.on = on
+	DrawRing(portrait, ring)
+end
+
+--- Aplica a escolha nova na hora, inclusive nas janelas abertas.
+function M.Refresh()
+	for frame, window in pairs(windows) do Draw(frame, window) end
+	for portrait, ring in pairs(rings) do DrawRing(portrait, ring) end
+end

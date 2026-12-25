@@ -9,7 +9,7 @@ local panel, content
 local lines, overlays = {}, {}
 
 local SLOTS = { "Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet",
-	"Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand" }
+	"Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand", "Ranged" }
 
 local function Percent(value)
 	return ("%." .. ns.db.statDecimals .. "f%%"):format(value)
@@ -34,7 +34,7 @@ end
 --- Durabilidade média (%) e custo total de reparo das peças equipadas.
 function M.Repair()
 	local current, maximum, cost = 0, 0, 0
-	for slot = 1, 17 do
+	for slot = 1, 18 do
 		local has, full = GetInventoryItemDurability(slot)
 		if has and full then
 			current, maximum = current + has, maximum + full
@@ -130,13 +130,20 @@ local function Value(stat)
 	return text
 end
 
+local STEP = 19 -- altura de cada linha do painel
+
 local function Line(i)
 	if not lines[i] then
-		local name = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		local value = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		name:SetPoint("TOPLEFT", 6, -(i - 1) * 15)
-		value:SetPoint("TOPRIGHT", -4, -(i - 1) * 15)
-		lines[i] = { name, value }
+		local row = CreateFrame("Frame", nil, content)
+		row:SetPoint("TOPLEFT", 0, -(i - 1) * STEP)
+		row:SetPoint("RIGHT")
+		row:SetHeight(STEP)
+		local name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		local value = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		name:SetPoint("LEFT", 6, 0)
+		value:SetPoint("RIGHT", -6, 0)
+		lines[i] = { name, value, row }
+		ns.modules.lines.Add(row)
 	end
 	return lines[i]
 end
@@ -157,8 +164,8 @@ local function RefreshStats()
 		else
 			line[1]:SetTextColor(0.85, 0.85, 0.85)
 		end
-		line[1]:Show()
-		line[2]:Show()
+		ns.modules.lines.Choose(line[3], header)
+		line[3]:Show()
 	end
 	for _, stat in ipairs(M.STATS) do
 		if stat.group then
@@ -175,10 +182,9 @@ local function RefreshStats()
 		end
 	end
 	for i = count + 1, #lines do
-		lines[i][1]:Hide()
-		lines[i][2]:Hide()
+		lines[i][3]:Hide()
 	end
-	content:SetHeight(math.max(1, count * 15))
+	content:SetHeight(math.max(1, count * STEP))
 end
 
 --- Nível, durabilidade, barra e custo de reparo sobre cada peça.
@@ -248,19 +254,16 @@ function M.Init()
 	if ns.db.characterModern ~= nil then ns.db.statPanel, ns.db.characterModern = false, nil end
 	if not ns.Enabled("character") or not PaperDollFrame then return end
 	panel = CreateFrame("Frame", "MVSMPVPStats", PaperDollFrame)
-	panel:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0)
-	panel:SetPoint("BOTTOMLEFT", CharacterFrame, "BOTTOMRIGHT", 4, 0)
-	panel:SetWidth(240)
-	local back = panel:CreateTexture(nil, "BACKGROUND")
-	back:SetAllPoints()
-	back:SetColorTexture(0.04, 0.05, 0.06, 0.94)
-	local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 4, -8)
+	panel:SetSize(240, 424)
+	ns.Skin(panel)
+	ns.modules.own.Add(panel, { lock = { -6, -5 }, home = function() panel:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 4, 0) end })
+	local scroll = ns.Flat(CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate"), "scroll")
+	scroll:SetPoint("TOPLEFT", 4, -28) -- a faixa de cima é do cadeado
 	scroll:SetPoint("BOTTOMRIGHT", -26, 8)
 	content = CreateFrame("Frame", nil, scroll)
 	content:SetSize(208, 1)
 	scroll:SetScrollChild(content)
-	arrow = ns.ClassButton(CreateFrame("Button", nil, PaperDollFrame, "UIPanelButtonTemplate"))
+	arrow = ns.Flat(CreateFrame("Button", nil, PaperDollFrame, "UIPanelButtonTemplate"), "button")
 	arrow:SetSize(26, 20)
 	arrow:SetPoint("TOPRIGHT", CharacterFrame, "TOPRIGHT", -26, -1) -- na barra de título, ao lado do X
 	arrow:SetFrameStrata("HIGH")
@@ -269,7 +272,11 @@ function M.Init()
 		ns.db.statPanel = not ns.db.statPanel
 		M.Refresh()
 	end)
-	PaperDollFrame:HookScript("OnShow", M.Refresh)
+	PaperDollFrame:HookScript("OnShow", function()
+		panel:SetHeight(CharacterFrame:GetHeight())
+		ns.modules.own.Place(panel)
+		M.Refresh()
+	end)
 	local events = CreateFrame("Frame")
 	for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "UPDATE_INVENTORY_DURABILITY", "UNIT_STATS",
 		"COMBAT_RATING_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "UNIT_MAXHEALTH", "PLAYER_REGEN_ENABLED" }) do

@@ -11,7 +11,7 @@ local owner
 local function Apply()
 	if InCombatLockdown() then return end -- PLAYER_REGEN_ENABLED refaz
 	local _, instanceType = IsInInstance()
-	local suffix = (ns.db.tabAlways or instanceType == "arena" or instanceType == "pvp" or C_PvP.GetZonePVPInfo() == "combat")
+	local suffix = (ns.db.tabAlways or instanceType == "pvp" or C_PvP.GetZonePVPInfo() == "combat")
 		and "PLAYER" or ""
 	ClearOverrideBindings(owner)
 	for _, binding in ipairs({ { "TARGETNEARESTENEMY", "TAB" }, { "TARGETPREVIOUSENEMY", "SHIFT-TAB" } }) do

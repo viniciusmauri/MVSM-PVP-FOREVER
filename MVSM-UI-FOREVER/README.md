@@ -1,27 +1,73 @@
 # MVSM UI Forever
 
-Addon tudo em um de interface e utilidades de PvP para o WoW Forever (1.60.1, Interface 16001): Tab em jogadores, debuffs grandes, retratos e nameplates, visual na cor da classe, bolsas, amigos, mensagens e waypoints. Ainda não foi testado dentro do jogo.
+Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface 16001): PvP em campo de batalha, frames de cura, bolsas, casa de leilões, guia, farm, mapa e visual único em todas as janelas.
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.0.0.
+Autor: Mauri. Versão: 1.2.0.
+
+**Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
 ## O que faz
 
+### PvP
+
 - Tab só em jogadores em campos de batalha e em combate PvP no mundo.
+- Fila: tempo de espera na tela, contagem para aceitar e som ao abrir e perto do fim.
 - Debuffs grandes: controle (CC) em ícone grande em você e no grupo.
-- Retratos do jogo: cor de classe, textura, moldura escura, ícone de classe e escala.
-- Nameplates: textura, cor, vida e marca de alvo e foco.
-- Barras de ação, modo de edição da interface (`/mvsm unlock`) e identidade visual na cor da classe.
-- Interface moderna nas janelas do jogo.
+- Frames de cura para grupos de até 5, na função de healer: vida, cura a caminho, escudo, seus HoTs, o que você dissipa e alcance. Para curar com o clique, use o Click Casting do próprio jogo.
+- Ordem do grupo: você em cima, no meio ou embaixo, com teclas para mirar cada posição.
+- Talentos: escolhe qual conjunto (principal ou secundário) usar em campo de batalha, dungeon e mundo, lembra ao entrar no lugar e troca com um clique.
+- Nameplates: textura, cor, vida, marca de alvo e foco, ícone de classe, totens importantes, cast colorido e debuffs por ID da magia.
+- Brilho no trinket pronto.
+
+### PvE e farm
+
+- Guia (`/mvsm guide`): ordem das missões da zona, receitas que ainda sobem a profissão e onde você já coletou cada material. Tudo vem dos dados do jogo, sem roteiro pronto.
+- Farm de gold (`/mvsm farm`): sessão com ouro, saque e valor por hora, pontos de plantas e minérios no mapa e no minimapa e rota da zona.
+- Viagem rápida (`/mvsm viagem`): pedra de regresso, aparelhos de engenharia e teleportes e portais de mago, xamã e druida, com a recarga.
+- Reputação (`/mvsm rep`): quanto falta em cada facção e no posto de PvP, e as missões diárias e semanais em aberto.
+- Conversa e missões: respostas numeradas, uma tecla para aceitar e entregar, letra maior e recompensas comparadas.
+- Filtro de grupos, ao lado da lista do Group Finder: idade, vaga para você, healer, tank, classe e jogador sozinho.
+
+### Itens e personagem
+
+- Melhoria de itens: compara a peça com a que você usa, para a função escolhida, com os atributos do Forever e o espaço de arma à distância. Avisa ao coletar e marca nas bolsas e no tooltip. Os pesos iniciais são estimativa e podem ser mudados ou colados.
+- Bolsas em janela única, com busca e itens dos outros personagens.
+- Reagentes: mostra no tooltip as profissões que usam o item. Abra cada profissão uma vez para ele aprender.
+- Casa de leilões: busca completa, histórico de preço, listas de compras, venda, venda em lote, meus leilões e custo das receitas.
+- Personagens (`/mvsm chars`): nível, nível de item, posto de PvP, Honor e ouro de cada um.
 - Personagem: atributos, nível e durabilidade em cada peça e brilho na cor da raridade.
-- Conjuntos de transmog, bolsas em janela única, amigos em grupos e mensagens de sussurro.
-- Waypoints (`/way x y nome`), aviso de cooldown pronto, texto de combate e barra de informações.
-- Erros de addons, ícone no minimapa e lista de addons ordenada.
+- Ouro alvo: ao abrir o banco, guarda o que passa do valor escolhido e saca o que falta, quando o jogo libera o banco da conta.
+- Conveniências: vende o lixo, repara, saque rápido, missões e duelos.
+- Coleções e conjuntos de transmog: montarias de PvP, brinquedos favoritos primeiro, filtros e lista de coleta.
 
-Cada módulo desliga sozinho quando há outro addon ativo com a mesma função.
+### Interface
 
-Não há arena nem PvP ranqueado no Forever, por isso este projeto não tem avisos por voz, healer fora de alcance, frames de arena, DR, combat log de arena nem painel de rating.
+- Visual moderno em todas as janelas do jogo, com cor de destaque, fonte e textura à escolha. Dá para desligar por grupo de janelas.
+- Temas: MVSM, Quadrinhos (com texturas próprias de gibi) e Pixel.
+- Textura de fundo das janelas, no botão Interface moderna: 20 texturas próprias em miniatura, na cor de destaque e em três intensidades. Vale na hora em todas as janelas que o addon veste, inclusive a do personagem (tecla C). De início acompanha a textura das barras.
+- Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco. Vêm desligadas.
+- Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
+- Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande, tempo de cast e barras de cast do grupo e do pet.
+- Barras de ação, aviso de cooldown pronto, texto de combate, barra de informações e medidor de dano do jogo com o mesmo visual.
+- Modo de edição (`/mvsm unlock`), mover janelas do jogo e cadeado nas janelas do addon.
+- Chat com links clicáveis, cópia e nomes curtos de canal ([2] no lugar de [2. Comércio]; vem desligado), sussurros guardados e amigos em grupos.
+- Waypoints (`/way x y nome`) com seta.
+- Gráficos por local, perfis de um clique, erros de addons (`/mvsm bugs`), ícone no minimapa e lista de addons ordenada.
+
+Cada módulo liga e desliga, e para sozinho quando há outro addon conhecido ativo com a mesma função.
+
+## O que existe no MVSM UI do Retail e não veio
+
+| Módulo | Motivo |
+|---|---|
+| Avisos por voz, healer fora de alcance, frames de arena, DR, burst, kicks e trinket dos aliados, tempo de arena, combat log de arena, painel de rating, `/gg` | O Forever não tem arena nem PvP ranqueado. |
+| Cronômetro de Mítica+, Delves e missões mundiais | Esse conteúdo não existe no Forever. |
+| Great Vault, Conquest, gemas e nível de item de PvP | Esses sistemas não existem no Forever. |
+| Região dos grupos | O Forever não informa o nome do reino. |
+| Builds por código | O Forever usa dois conjuntos de talentos. O módulo foi refeito para isso. |
+| Expansão dos itens | Há uma expansão só. Ficou a parte dos reagentes. |
 
 ## Complementos
 
@@ -30,12 +76,12 @@ Não há arena nem PvP ranqueado no Forever, por isso este projeto não tem avis
 | `MVSM-UI_BGE` | cópia do BattleGroundEnemiesFixed, de RBGDEV (`/bge`), com os textos em português do Brasil completados | GPL (`LICENSE` e `CREDITS-MVSM.txt`) |
 | `MVSM-UI_Waypoint` | cópia do WaypointUI, de AdaptiveX | GPLv3 (`CREDITS-MVSM.txt`) |
 
-Bibliotecas de terceiros: ver `Libs/LICENCAS.txt` na pasta do addon.
+O MVSM UI Forever é de Mauri, sob a GPLv3. Bibliotecas e fontes de terceiros: `Libs/LICENCAS.txt` e `Fonts/LICENCAS.txt` na pasta do addon.
 
 ## Instalação
 
 1. Copie `MVSM-UI-FOREVER`, `MVSM-UI_BGE` e `MVSM-UI_Waypoint` para `World of Warcraft\_forever_\Interface\AddOns`.
-2. Feche e abra o jogo.
+2. Feche e abra o jogo. Um `/reload` não basta para arquivos novos.
 
 ## Comandos
 
@@ -45,5 +91,12 @@ Bibliotecas de terceiros: ver `Libs/LICENCAS.txt` na pasta do addon.
 | `/mvsm install` | Escolhe os módulos. |
 | `/mvsm unlock` | Modo de edição. |
 | `/mvsm bags` | Abre a janela de bolsas. |
+| `/mvsm guide` | Abre o guia de level, profissão e farm. |
+| `/mvsm farm` | Abre a sessão de farm. |
+| `/mvsm viagem` | Abre a viagem rápida. |
+| `/mvsm rep` | Abre a reputação e as diárias. |
+| `/mvsm chars` | Abre o painel de personagens. |
 | `/mvsm bugs` | Abre os erros de addons. |
+| `/mvsm módulo` | Liga ou desliga um módulo; dê `/reload` depois. `/mvsm ajuda` mostra os nomes. |
 | `/way x y nome` | Marca um local. |
+| `/bge` | Abre as opções do MVSM BGE. |
