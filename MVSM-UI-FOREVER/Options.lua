@@ -244,7 +244,7 @@ end
 
 --- Título de seção, com o losango na frente.
 local function Section(parent, x, y, label)
-	Text(parent, "GameFontNormalSmall", x, y, label):SetTextColor(BRASS[1], BRASS[2], BRASS[3])
+	ns.modules.backdrop.Title(Text(parent, "GameFontNormalSmall", x, y, label), 0.85)
 end
 
 --- Texto explicativo com quebra de linha.
@@ -803,7 +803,7 @@ local function BuildStyle(page)
 			style.Refresh()
 			ns.modules.gameframes.Refresh()
 		end)
-	Note(page, 0, -222, T("A cor de destaque fica em Interface moderna, no topo da janela."))
+	Note(page, 0, -222, T("A textura das barras também vai para o fundo das janelas. Para mudar isso ou a cor de destaque: Interface moderna, no topo."))
 	Section(page, 0, -288, T("COR DA VIDA (retratos e nameplates)"))
 	Choice(page, 0, -306, 220, { { "game", T("do jogo") }, { "class", T("Classe (NPC vermelho)") }, { "custom", T("Cor própria") } },
 		"lifeColor", style.Bars)
@@ -815,12 +815,104 @@ local function BuildStyle(page)
 	Button(page, T("Testar"), 150, themes.Pop):SetPoint("TOPLEFT", 380, -446)
 end
 
+--- Grade de miniaturas ligada a uma opção salva. list tem { chave, nome }; plain diz o que escrever nas que não têm
+--- desenho, a função Name e o cinza do fundo; paint desenha as outras. Devolve a função que remarca a escolhida.
+local function Swatches(page, x, y, across, width, height, list, key, name, plain, paint, onChange)
+	local T = ns.T
+	local swatches = {}
+	local function Mark()
+		name:SetText(plain.Name())
+		for _, swatch in ipairs(swatches) do
+			local on = swatch.key == ns.db[key]
+			for _, line in ipairs(swatch.edge) do
+				if on then line:SetVertexColor(accent[1], accent[2], accent[3], 1) else line:SetVertexColor(LINE[1], LINE[2], LINE[3], 1) end
+			end
+			swatch.bar:SetShown(on)
+			if swatch.art then paint(swatch.art, swatch.entry) end
+		end
+	end
+	for i, entry in ipairs(list) do
+		local swatch = CreateFrame("Button", nil, page)
+		swatch.key, swatch.entry = entry[1], entry
+		swatch:SetSize(width, height)
+		swatch:SetPoint("TOPLEFT", x + (i - 1) % across * (width + 6), y - math.floor((i - 1) / across) * (height + 6))
+		local tone = plain.tone or 0.04
+		Fill(swatch, "BACKGROUND", tone, tone, tone + 0.005):SetAllPoints()
+		if plain[entry[1]] then
+			local text = Text(swatch, "GameFontDisableSmall", 0, 0, plain[entry[1]])
+			text:ClearAllPoints()
+			text:SetPoint("CENTER")
+		else
+			swatch.art = swatch:CreateTexture(nil, "BORDER")
+			swatch.art:SetAllPoints()
+		end
+		swatch.edge = Edge(swatch, "ARTWORK", LINE[1], LINE[2], LINE[3])
+		swatch.bar = Fill(swatch, "ARTWORK", accent[1], accent[2], accent[3])
+		swatch.bar:SetPoint("BOTTOMLEFT")
+		swatch.bar:SetPoint("BOTTOMRIGHT")
+		swatch.bar:SetHeight(4)
+		Fill(swatch, "HIGHLIGHT", 1, 1, 1, 0.12):SetAllPoints()
+		swatch:SetScript("OnEnter", function() name:SetText(T(entry[2])) end)
+		swatch:SetScript("OnLeave", Mark)
+		swatch:SetScript("OnClick", function()
+			ns.db[key] = entry[1]
+			onChange()
+			Mark()
+		end)
+		swatches[i] = swatch
+	end
+	Mark()
+	return Mark
+end
+
+--- Escolha da textura de fundo das janelas: um quadradinho com cada uma; vale na hora.
+local function Backdrops(page, top)
+	local T, backdrop = ns.T, ns.modules.backdrop
+	Section(page, 0, top, T("TEXTURA DE FUNDO DAS JANELAS"))
+	local name = Text(page, "GameFontHighlight", 0, top - 24, "")
+	Text(page, "GameFontHighlight", 270, top - 24, T("Intensidade"))
+	Choice(page, 360, top - 18, 170, { { 12, T("Fraca") }, { 22, T("Média") }, { 35, T("Forte") } }, "windowArtAlpha", backdrop.Refresh)
+	page.Refresh = Swatches(page, 0, top - 54, 8, 61, 46, backdrop.LIST, "windowArt", name,
+		{ bars = T("Barras"), none = T("Nenhuma"), Name = backdrop.Name }, function(art, entry) backdrop.Paint(art, entry, 0.7) end, backdrop.Refresh)
+	Note(page, 0, top - 214, T("Vale na hora em todas as janelas, inclusive a do personagem (tecla C). Barras acompanha a textura das barras, em Interface > Visual."))
+end
+
+--- Página das molduras, ao lado da interface moderna.
+local function BuildBorders(page)
+	local T, borders = ns.T, ns.modules.borders
+	local marks = {}
+	local function Refresh()
+		for _, mark in ipairs(marks) do mark() end
+	end
+	local function Grid(top, title, key, portrait)
+		Section(page, 0, top, title)
+		local name = Text(page, "GameFontHighlight", 0, top - 22, "")
+		local function Name()
+			for _, entry in ipairs(borders.LIST) do
+				if entry[1] == ns.db[key] then return T(entry[2]) end
+			end
+		end
+		marks[#marks + 1] = Swatches(page, 0, top - 44, 5, 88, 88, borders.LIST, key, name, { none = T("Nenhuma"), Name = Name, tone = 0.24 }, -- claro o bastante para a moldura preta aparecer
+			function(art, entry) borders.Paint(art, entry, portrait) end, borders.Refresh)
+	end
+	Grid(0, T("MOLDURA DAS JANELAS"), "windowBorder")
+	Grid(-242, T("MOLDURA DOS RETRATOS (jogador, alvo e foco)"), "portraitBorder", true)
+	Text(page, "GameFontHighlight", 0, -492, T("Cor das molduras"))
+	Choice(page, 150, -486, 200, { { "own", T("Original") }, { "accent", T("Cor de destaque") } }, "borderColor", function()
+		borders.Refresh()
+		Refresh()
+	end)
+	Note(page, 0, -522, T("Vale na hora. As janelas pedem a Interface moderna ligada; os retratos, o módulo Retratos do jogo. O Neon usa sempre a cor de destaque."))
+	page.Refresh = Refresh
+end
+
 --- Página da interface moderna, aberta pelo botão no topo da janela.
 local function BuildModern(page)
 	local T = ns.T
 	local style = ns.modules.style
 	Module(page, "modern", T("Interface moderna"), T("Visual escuro e liso, com a cor de destaque"))
-	Note(page, 0, -58, T("As janelas do jogo têm aba própria: Geral > Janelas."))
+	Note(page, 0, -56, T("As janelas do jogo têm aba própria: Geral > Janelas."))
+	Note(page, 0, -72, T("Para ligar ou desligar o visual, use Aplicar (recarregar) depois."))
 	Toggle(page, "modernMicro", 0, -96, T("Menu do jogo"), T("Ícones em uma cor só, sobre fundo escuro"), style.Modern)
 	Toggle(page, "modernMenu", 280, -96, T("Menu do Esc"), T("Fundo e botões lisos"))
 	Text(page, "GameFontHighlight", 0, -150, T("Fundo"))
@@ -832,7 +924,7 @@ local function BuildModern(page)
 		ns.modules.character.Refresh()
 		ns.modules.bagwindow.Refresh()
 	end)
-	Note(page, 0, -296, T("Para ligar ou desligar o visual, use Aplicar (recarregar) depois."))
+	Backdrops(page, -290)
 end
 
 --- Aba do texto de combate.
@@ -970,6 +1062,7 @@ local function Build()
 	side:SetPoint("TOPLEFT", 1, -1)
 	side:SetPoint("BOTTOMLEFT", 1, 1)
 	side:SetWidth(199)
+	ns.modules.backdrop.Cover(side)
 	for _, line in ipairs({ { "TOPLEFT", -80 }, { "BOTTOMLEFT", 48 } }) do
 		local rule = Fill(panel, "ARTWORK", 0, 0, 0)
 		rule:SetPoint(line[1], 220, line[2])
@@ -985,7 +1078,7 @@ local function Build()
 	Text(panel, "GameFontDisableSmall", 72, -40, "v" .. (C_AddOns.GetAddOnMetadata("MVSM-UI-FOREVER", "Version") or "?"))
 
 	local group = Text(panel, "GameFontNormalSmall", 220, -20, "")
-	group:SetTextColor(BRASS[1], BRASS[2], BRASS[3])
+	ns.modules.backdrop.Title(group, 0.85)
 	local heading = Text(panel, "GameFontNormalHuge", 220, -40, "")
 	ns.Font(heading, 24)
 	heading:SetTextColor(PARCHMENT[1], PARCHMENT[2], PARCHMENT[3])
@@ -1077,7 +1170,7 @@ local function Build()
 			{ T("Conversa e grupos"), { extra.chatbox, { T("Mensagens"), BuildChat, "chat" }, { T("Amigos"), BuildFriends, "friends" }, extra.lfg } },
 			{ T("Itens"), { { T("Bolsas"), BuildBags, "bags" }, { T("Coleções"), BuildCollections, "collections" }, { T("Conjuntos"), BuildWardrobe, "wardrobe" }, { T("Leilões"), BuildAuction, "auction" }, extra.conv, extra.dialogue } } } },
 	}) do
-		Text(panel, "GameFontNormalSmall", 14, y - 8, section[1]):SetTextColor(BRASS[1], BRASS[2], BRASS[3])
+		ns.modules.backdrop.Title(Text(panel, "GameFontNormalSmall", 14, y - 8, section[1]), 0.85)
 		y = y - 26
 		for _, entry in ipairs(section[2]) do
 			local hub = { group = section[1], pages = {}, subs = {} }
@@ -1092,8 +1185,12 @@ local function Build()
 		end
 	end
 	-- a interface moderna abre pelo botão do topo, fora do menu lateral
-	local modern = { group = T("Geral"), pages = { Page({ T("Interface moderna"), BuildModern, "modern" }) }, subs = {} }
+	local modern = { group = T("Geral"), pages = {}, subs = {} }
 	hubs[#hubs + 1] = modern
+	for i, entry in ipairs({ { T("Interface moderna"), BuildModern, "modern" }, { T("Molduras"), BuildBorders } }) do
+		modern.pages[i] = Page(entry)
+		modern.subs[i] = Sub(modern, i, entry, 180)
+	end
 	modern.tab = Button(panel, T("Interface moderna"), 140, function() Show(modern) end)
 	modern.tab:SetPoint("TOPRIGHT", -174, -10)
 	panel.ShowFirst = function() Show(hubs[1], 1) end

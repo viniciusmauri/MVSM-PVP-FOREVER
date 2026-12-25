@@ -105,7 +105,9 @@ end
 
 local function Pane(frame, shade)
 	Backdrop(frame)
-	Edge(Box(frame, 0, 0, 0, 0, shade, shade, shade + 0.005), 0.22, 0.22, 0.25)
+	local parts = Box(frame, 0, 0, 0, 0, shade, shade, shade + 0.005)
+	Edge(parts, 0.22, 0.22, 0.25)
+	ns.modules.backdrop.Cover(parts[1])
 end
 
 local function Thumb(slider, width, height)
@@ -224,7 +226,8 @@ function SKIN.Frame(w)
 	for _, region in ipairs({ w.frame:GetRegions() }) do
 		if region:GetObjectType() == "Texture" and region:GetDrawLayer() == "OVERLAY" then Hide(region) end -- placa do título
 	end
-	Box(w.frame, 0, 0, 0, 0, 0.06, 0.06, 0.065, math.max(0.94, ns.db.modernAlpha / 100))
+	ns.modules.backdrop.Add(w.frame, Box(w.frame, 0, 0, 0, 0, 0.06, 0.06, 0.065, math.max(0.94, ns.db.modernAlpha / 100))[1])
+	Undo(function() ns.modules.backdrop.Remove(w.frame) end)
 	Title(w.titletext)
 	local c = style.Accent()
 	local line = Fill("top", w.frame, "ARTWORK")

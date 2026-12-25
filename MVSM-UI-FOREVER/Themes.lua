@@ -18,7 +18,7 @@ M.LOOKS = {
 		ink = { 0.02, 0.02, 0.04 }, weight = { 1, 3, 1, 3 },
 		base = { 0.10, 0.11, 0.17 }, side = { 0.14, 0.15, 0.24 }, chip = { 0.24, 0.27, 0.42 },
 		paper = { 0.96, 0.94, 0.86 }, hover = { 1, 0.84, 0.15, 0.22 }, dots = true, bars = true,
-		heading = ROOT .. "Fonts\\Bangers-Regular.ttf", font = ROOT .. "Fonts\\ComicNeue-Bold.ttf", texture = "MVSM Retícula",
+		heading = ROOT .. "Fonts\\Bangers-Regular.ttf", font = ROOT .. "Fonts\\ComicNeue-Bold.ttf", texture = "MVSM Gibi",
 	},
 	pixel = {
 		ink = { 0, 0, 0 }, weight = { 1, 1, 1, 1 },
@@ -108,7 +108,17 @@ local function Outline(frame, around, layer, gap, color, weight)
 	return lines
 end
 
+local rims = setmetatable({}, { __mode = "k" }) -- janela -> linhas do contorno
+
+--- Mostra ou esconde o contorno do tema numa janela.
+function M.Rim(frame, on)
+	for _, lines in ipairs(rims[frame] or {}) do
+		for _, line in ipairs(lines) do line:SetShown(on) end
+	end
+end
+
 local STRIP = 110 -- altura da faixa de retícula no pé da janela
+local RAYS = 64 -- altura dos raios atrás do título
 
 --- Acabamento de uma janela inteira. O filete e a tinta ficam por fora, para não cobrir nada dela.
 function M.Window(frame, state, accent)
@@ -116,11 +126,11 @@ function M.Window(frame, state, accent)
 	if not state.dressed then
 		state.dressed = true
 		if look.paper then
-			Outline(frame, frame, "BORDER", 0, look.paper, { 2, 2, 2, 2 })
-			Outline(frame, frame, "BORDER", 2, look.ink, { 2, 4, 2, 4 })
+			rims[frame] = { Outline(frame, frame, "BORDER", 0, look.paper, { 2, 2, 2, 2 }),
+				Outline(frame, frame, "BORDER", 2, look.ink, { 2, 4, 2, 4 }) }
 		else
-			Outline(frame, frame, "BORDER", 0, look.rim, { 1, 1, 1, 1 })
-			Outline(frame, frame, "BORDER", 1, look.ink, { 1, 1, 1, 1 })
+			rims[frame] = { Outline(frame, frame, "BORDER", 0, look.rim, { 1, 1, 1, 1 }),
+				Outline(frame, frame, "BORDER", 1, look.ink, { 1, 1, 1, 1 }) }
 		end
 	end
 	if not look.dots or state.over then return end
@@ -132,8 +142,19 @@ function M.Window(frame, state, accent)
 		state.strip:SetHeight(STRIP)
 		state.strip:SetTexture(ROOT .. "Textures\\reticula-faixa.tga", "REPEAT", "CLAMP")
 		state.strip:SetHorizTile(true)
+		state.rays = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+		state.rays.ignoreInLayout = true
+		state.rays:SetPoint("TOPLEFT")
+		state.rays:SetPoint("TOPRIGHT")
+		state.rays:SetHeight(RAYS)
+		state.rays:SetTexture(ROOT .. "Textures\\gibi-raios.tga")
 	end
-	if state.strip then state.strip:SetVertexColor(accent.r, accent.g, accent.b, 0.28) end
+	if state.strip then
+		state.strip:SetVertexColor(accent.r, accent.g, accent.b, 0.28)
+		state.rays:SetVertexColor(accent.r, accent.g, accent.b, 0.3)
+		ns.modules.backdrop.Extra(state.strip)
+		ns.modules.backdrop.Extra(state.rays)
+	end
 end
 
 --- Fonte de título do tema para textos grandes, ou nil.
@@ -148,6 +169,16 @@ function M.Title(text)
 	if not (look and look.heading) or NO_LATIN[GetLocale()] then return end
 	local _, size, flags = text:GetFont()
 	text:SetFont(look.heading, (size or 12) + 3, flags or "")
+end
+
+--- Troca as barras antigas do tema pelas nossas do gibi (uma vez a retícula; sempre os nomes que saíram).
+local GONE = { ["SVUI Halftone"] = "MVSM Gibi", ["SVUI Default"] = "MVSM Gibi liso",
+	["SVUI Gloss"] = "MVSM Gibi brilho", ["SVUI Textured"] = "MVSM Gibi textura" }
+function M.Migrate(db)
+	db.styleTexture = GONE[db.styleTexture] or db.styleTexture
+	if db.comicOriginal then return end
+	db.comicOriginal = true
+	if db.theme == "comic" and db.styleTexture == "MVSM Retícula" then db.styleTexture = M.LOOKS.comic.texture end
 end
 
 --- Troca o tema. Guarda a fonte e a textura de antes e as devolve na volta; o que você mudou no meio fica.
@@ -181,9 +212,14 @@ function M.Pop()
 		burst:SetPoint("CENTER", 300, 110)
 		burst:SetFrameStrata("HIGH")
 		burst:Hide()
-		local art = burst:CreateTexture(nil, "ARTWORK")
-		art:SetAllPoints()
-		art:SetTexture(ROOT .. "Textures\\estouro.tga")
+		local rays = burst:CreateTexture(nil, "BACKGROUND")
+		rays:SetPoint("CENTER")
+		rays:SetSize(250, 250)
+		rays:SetTexture(ROOT .. "Textures\\gibi-estouro.tga")
+		local star = burst:CreateTexture(nil, "ARTWORK")
+		star:SetAllPoints()
+		star:SetTexture(ROOT .. "Textures\\gibi-balao.tga")
+		star:SetVertexColor(1, 0.82, 0.12) -- o miolo é branco; o contorno preto não muda
 		burst.text = burst:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
 		burst.text:SetPoint("CENTER")
 		burst.text:SetFont(M.LOOKS.comic.heading, 34, "OUTLINE")

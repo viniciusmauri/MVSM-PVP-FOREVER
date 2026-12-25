@@ -86,6 +86,47 @@ local function CopyButton(frame)
 	button:SetScript("OnClick", function() M.CopyWindow(frame) end)
 end
 
+-- As letras dos comandos do jogo (/p, /r, /i, /g, /o), iguais em todos os idiomas. L é o líder.
+local SHORT = { PARTY = "P", RAID = "R", INSTANCE_CHAT = "I", GUILD = "G", OFFICER = "O" }
+
+--- Encurta o canal no começo da linha: [2. Comércio - Cidade] vira [2]. O link continua o mesmo.
+function M.Short(text)
+	return (text:gsub("|Hchannel:(.-)|h%[(.-)%]|h", function(target, name)
+		local short = target:match("^channel:(%d+)") or SHORT[target]
+		if not short then return end
+		if SHORT[target] and name == (_G["CHAT_" .. target .. "_LEADER_GET"] or ""):match("%[(.-)%]") then short = short .. "L" end
+		return ("|Hchannel:%s|h[%s]|h"):format(target, short)
+	end, 1))
+end
+
+--- Só o texto desenhado muda. A mensagem guardada pelo jogo fica intacta, e a que ele esconde nem é lida.
+local function Shorten(frame)
+	if not ns.db.chatShort then return end
+	for _, line in ipairs(frame.visibleLines) do
+		local text = line:GetText()
+		if text ~= nil and not issecretvalue(text) and text:find("|Hchannel:", 1, true) then
+			local new = M.Short(text)
+			if new ~= text then line:SetText(new) end
+		end
+	end
+end
+
+--- Liga ou desliga os nomes curtos nas linhas que já estão na tela.
+function M.ShortRefresh()
+	if not M.running then return end
+	for _, name in ipairs(CHAT_FRAMES) do
+		local frame = _G[name]
+		if frame and ns.db.chatShort then
+			Shorten(frame)
+		elseif frame then
+			for _, line in ipairs(frame.visibleLines) do
+				local message = line:IsShown() and line.messageInfo and line.messageInfo.message
+				if message ~= nil and not issecretvalue(message) and message then line:SetText(message) end
+			end
+		end
+	end
+end
+
 --- Aplica os ajustes numa janela de chat.
 local function Style(frame)
 	local db = ns.db
@@ -126,6 +167,10 @@ function M.Init()
 	if not ns.Enabled("chatbox") then return end
 	M.running = true
 	M.Refresh()
+	for _, name in ipairs(CHAT_FRAMES) do
+		if _G[name] then hooksecurefunc(_G[name], "RefreshDisplay", Shorten) end
+	end
+	M.ShortRefresh()
 	if ns.db.chatCopy then
 		for _, name in ipairs(CHAT_FRAMES) do
 			if _G[name] then CopyButton(_G[name]) end

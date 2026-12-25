@@ -929,6 +929,7 @@ local function Create()
 		local row = CreateFrame("Button", nil, panel)
 		row:SetSize(306, HEIGHT)
 		if i > 1 then row:SetPoint("TOPLEFT", rows[i - 1], "BOTTOMLEFT") end
+		ns.modules.lines.Add(row, nil, -4, -1, 4, 1)
 		row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		local light = row:CreateTexture(nil, "HIGHLIGHT")
 		light:SetAllPoints()

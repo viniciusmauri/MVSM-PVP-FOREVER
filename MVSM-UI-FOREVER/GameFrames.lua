@@ -290,6 +290,7 @@ function M.Refresh()
 		Backing(set.health)
 		Backing(set.mana)
 		BigHealth(set)
+		if set.portrait then ns.modules.borders.Portrait(set.portrait, not db.gfNoPortrait) end
 		for key, regions in pairs(set.hide) do
 			for _, region in pairs(regions) do
 				if db[key] then

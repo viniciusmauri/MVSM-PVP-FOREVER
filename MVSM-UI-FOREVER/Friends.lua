@@ -211,6 +211,7 @@ local function Fill(overlay)
 		if not row then
 			row = CreateFrame("Button", nil, overlay.content)
 			row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+			ns.modules.lines.Add(row, nil, 0, 0, 0, 0)
 			row.stripe = row:CreateTexture(nil, "BACKGROUND")
 			row.stripe:SetAllPoints()
 			row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

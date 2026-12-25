@@ -6,7 +6,7 @@ local _, ns = ...
 
 local M = {}
 ns.modules.windows = M
-local style = ns.modules.style
+local style, backdrop, lines = ns.modules.style, ns.modules.backdrop, ns.modules.lines
 
 -- grupo (chave da opção), nome na opção e janelas. O que não está aqui e abre como janela do jogo cai em "other".
 M.GROUPS = {
@@ -61,7 +61,7 @@ function M.Off(name)
 	name = name:match("^[^.]+")
 	if group[name] then return off[group[name]] or false end
 	if name:find("^PVE") then return off.group or false end
-	if name:find("^PaperDoll") or name:find("^Character") then return off.character or false end
+	if name:find("^PaperDoll") or name:find("^Character") or name:find("^Inspect") then return off.character or false end
 	return off[name] or false
 end
 
@@ -216,6 +216,14 @@ local function IsLayout(frame)
 	return frame.GetLayoutChildren ~= nil
 end
 
+local boxed = setmetatable({}, { __mode = "k" }) -- quadro que já ganhou caixa -> o fundo dela
+
+local function Box(frame, ...)
+	local parts = style.Box(frame, ...)
+	boxed[frame] = parts[1]
+	return parts
+end
+
 -- Peças ---------------------------------------------------------------------------------------------
 
 local CORNERS = { "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner", "TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center" }
@@ -228,7 +236,8 @@ local function NineSlice(frame)
 	if IsLayout(frame) then return end
 	local parent = frame:GetParent()
 	local over = parent and frame:GetFrameLevel() > parent:GetFrameLevel() + 1
-	style.Box(frame, 2, -2, -2, 2, 0.06, 0.06, 0.065, over and 0 or ns.db.modernAlpha / 100)
+	local back = Box(frame, 2, -2, -2, 2, 0.06, 0.06, 0.065, over and 0 or ns.db.modernAlpha / 100)[1]
+	if not over then backdrop.Panel(frame, back) end
 end
 
 local FONTS = { GameFontNormal = "GameFontHighlight", GameFontNormalSmall = "GameFontHighlightSmall", GameFontNormalLarge = "GameFontHighlightLarge" }
@@ -249,7 +258,7 @@ end
 local function Button(button)
 	HideKeys(button, "Left", "Middle", "Right", "Center")
 	Hide(button:GetHighlightTexture())
-	style.Box(button, 0, 0, 0, 0)
+	Box(button, 0, 0, 0, 0)
 	style.Hover(button, 1, -1, -1, 1)
 	White(button)
 end
@@ -260,7 +269,7 @@ local STRETCH = { "TopLeft", "TopMiddle", "TopRight", "MiddleLeft", "MiddleMiddl
 --- qual campo espera a tecla, então ali só a cor muda.
 local function Stretch(button)
 	HideKeys(button, unpack(STRETCH))
-	style.Box(button, 1, 0, -1, 0)
+	Box(button, 1, 0, -1, 0)
 	local c = style.Accent()
 	for alpha, glow in pairs({ [0.25] = button:GetHighlightTexture(), [0.45] = button.SelectedHighlight }) do
 		seen[glow] = true
@@ -281,7 +290,7 @@ end
 --- Aba das Opções: texto no meio da caixa (o jogo o cola embaixo) e traço de destaque só na escolhida.
 local function PlainTab(tab)
 	HideKeys(tab, "Left", "Middle", "Right")
-	style.Box(tab, 0, -6, 0, 7)
+	Box(tab, 0, -6, 0, 7)
 	style.Hover(tab, 1, -7, -1, 8)
 	local c = style.Accent()
 	local mark = tab:CreateTexture(nil, "ARTWORK")
@@ -302,26 +311,18 @@ local function PlainTab(tab)
 	Update()
 end
 
---- Linha do menu das Opções: na escolhida, um degrau de cinza e uma barra de destaque, sem o brilho dourado.
+--- Linha do menu das Opções: um botão por linha; a escolhida na cor de destaque, sem o brilho dourado.
 local function MenuRow(row)
-	local art, c = row.Texture, style.Accent()
+	local art = row.Texture
 	local active = art:IsShown() and Art(art) == "options_list_active"
 	seen[art] = true
 	art:SetAlpha(0)
-	local fill = row:CreateTexture(nil, "BACKGROUND")
-	fill:SetAllPoints()
-	local bar = row:CreateTexture(nil, "ARTWORK")
-	bar:SetPoint("TOPRIGHT", row, "TOPLEFT") -- por fora da linha, para não cruzar com o aviso de novidade
-	bar:SetPoint("BOTTOMRIGHT", row, "BOTTOMLEFT")
-	bar:SetWidth(3)
-	bar:SetColorTexture(c.r, c.g, c.b, 1)
+	lines.Add(row, true, 0, 0, 0, 0)
 	local function Update(_, selected)
 		selected = selected and true or false
 		local over = row.over and true or false
-		bar:SetShown(selected)
-		fill:SetShown(selected or over)
-		fill:SetColorTexture(1, 1, 1, selected and 0.1 or 0.05)
-		Tone(row.Label, (selected or over) and 1 or QUIET)
+		lines.Choose(row, selected, over)
+		Tone(row.Label, (selected or over) and 1 or TEXT)
 	end
 	hooksecurefunc(row, "UpdateStateInternal", Update)
 	Update(row, active)
@@ -336,7 +337,7 @@ local function Section(button)
 		if IsTexture(region) and (Art(region) or ""):find("options_listexpand") then Hide(region) end
 	end
 	local bottom = button:GetHeight() > 28 and 5 or 1 -- nas Opções a caixa sobra embaixo do texto
-	style.Box(button, 0, -1, 0, bottom)
+	Box(button, 0, -1, 0, bottom)
 	style.Hover(button, 1, -2, -1, bottom + 1)
 	local sign = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	sign:SetPoint("RIGHT", -10, bottom > 1 and 2 or 0)
@@ -392,7 +393,7 @@ end
 --- Seta ao lado de uma lista suspensa.
 local function Stepper(button)
 	Hide(button.Background)
-	style.Box(button, 0, 0, 0, 0)
+	Box(button, 0, 0, 0, 0)
 	style.Hover(button, 1, -1, -1, 1)
 	button.Icon:SetDesaturated(true)
 end
@@ -419,7 +420,7 @@ end
 --- Aba: o próprio jogo mostra e esconde as peças "Active"; a do meio vira o traço da aba escolhida.
 local function Tab(tab)
 	HideKeys(tab, "Left", "Middle", "Right", "LeftActive", "RightActive", "LeftHighlight", "MiddleHighlight", "RightHighlight")
-	style.Box(tab, 2, -2, -2, 2)
+	Box(tab, 2, -2, -2, 2)
 	style.Hover(tab, 3, -3, -3, 3)
 	local c = style.Accent()
 	local mark = tab.MiddleActive
@@ -434,7 +435,7 @@ end
 local function Check(box)
 	for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture" }) do Hide(box[get](box)) end
 	local inset = math.max(1, math.floor(math.min(box:GetSize()) * 0.2))
-	style.Box(box, inset, -inset, -inset, inset)
+	Box(box, inset, -inset, -inset, inset)
 	style.Hover(box, inset, -inset, -inset, inset)
 	local c = style.Accent()
 	for i, mark in ipairs({ box:GetCheckedTexture() or false, box.GetDisabledCheckedTexture and box:GetDisabledCheckedTexture() or false }) do
@@ -477,7 +478,7 @@ end
 local function Item(button, icon)
 	icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	Hide(button.GetNormalTexture and button:GetNormalTexture())
-	style.Box(button, 0, 0, 0, 0) -- o espaço vazio continua visível
+	Box(button, 0, 0, 0, 0) -- o espaço vazio continua visível
 end
 
 local INPUT = { "TopLeftTex", "TopRightTex", "TopTex", "BottomLeftTex", "BottomRightTex", "BottomTex", "LeftTex", "RightTex", "MiddleTex" }
@@ -492,13 +493,147 @@ local function IsCheck(button)
 	return name and (name:find("checkbox") or name:find("check%-box") or name:find("ticksquare")) and true or false
 end
 
+-- Linhas e colunas -----------------------------------------------------------------------------------
+
+-- como cada lista do jogo chama a textura da linha escolhida
+local CHOSEN = { "SelectedTexture", "selectedTexture", "Selected", "selected", "SelectedBar", "Selection", "SelectedHighlight", "selectedTex",
+	"SelectedOverlay", "selectedHighlight" }
+local CLICK = { Button = true, CheckButton = true, DropdownButton = true, ItemButton = true, EditBox = true, Slider = true, EventButton = true }
+local TILE = 2.2 -- mais estreito que isto não é linha, é um quadro de uma grade
+
+--- Título e espaço entre grupos também chegam como linha de lista; só o que se clica ou traz rótulo e valor ganha bloco.
+local function IsLine(row, kind)
+	if CLICK[kind] then return true end
+	local texts = 0
+	for _, region in ipairs({ row:GetRegions() }) do
+		if region:GetObjectType() == "FontString" then texts = texts + 1 end
+	end
+	if texts > 1 or row.DisplayEnabled then return true end
+	local cells = { row:GetChildren() }
+	for _, child in ipairs(cells) do
+		if CLICK[child:GetObjectType()] then return true end
+	end
+	return #cells > 2 -- linha de tabela: cada coluna é um quadro
+end
+
+--- Textura de linha escolhida na cor de destaque. O jogo continua mostrando e escondendo.
+local function Chosen(texture, alpha)
+	local c = style.Accent()
+	seen[texture] = true
+	texture:SetColorTexture(c.r, c.g, c.b, alpha)
+	texture:SetVertexColor(1, 1, 1)
+	texture:SetBlendMode("BLEND")
+end
+
+--- A linha escolhida pinta o próprio bloco; row é quem tem o bloco, owner é quem tem as texturas do jogo.
+local function PickLine(row, owner)
+	local found
+	for _, key in ipairs(CHOSEN) do
+		local texture = owner[key]
+		if IsTexture(texture) then
+			found = true
+			local function Show() lines.Choose(row, texture:IsShown()) end
+			local function Clear() Chosen(texture, 0) end
+			Clear()
+			hooksecurefunc(texture, "SetAtlas", Clear)
+			hooksecurefunc(texture, "SetTexture", Clear)
+			for _, method in ipairs({ "Show", "Hide", "SetShown" }) do hooksecurefunc(texture, method, Show) end
+			Show()
+		end
+	end
+	if IsTexture(owner.HighlightBar) then Chosen(owner.HighlightBar, 0.15) end -- mouse em cima, nos conjuntos de equipamento
+	-- sem textura própria, o jogo prende o realce do mouse na linha escolhida
+	local glow = not found and owner.GetHighlightTexture and owner:GetHighlightTexture()
+	if glow then Chosen(glow, 0.25) end
+end
+
+local lined = setmetatable({}, { __mode = "k" })
+
+--- Bloco com contorno numa linha de lista. O jogo cria a linha antes de lhe dar tamanho: sem altura, fica para depois.
+local function Line(row, menu)
+	if lined[row] or row:IsForbidden() then return end
+	local width, height = row:GetSize()
+	if issecretvalue(width) or issecretvalue(height) or width <= 0 or height <= 0 then return end
+	lined[row] = true
+	local kind = row:GetObjectType()
+	if boxed[row] or style.done[row] or IsLayout(row) or height < 12 or height > 110 or width < height * TILE or not IsLine(row, kind) then return end
+	lines.Add(row, menu, 0, height > 18 and -1 or 0, 0, height > 18 and 1 or 0)
+	Hide(row.ResultBG) -- faixa do jogo no Group Finder, por cima do bloco
+	PickLine(row, row)
+	if type(row.Button) == "table" and row.Button.GetHighlightTexture then PickLine(row, row.Button) end
+end
+
+--- Bordas de um quadro na tela; nil se o jogo ainda não as calculou.
+local function Rect(frame)
+	local left, bottom, width, height = frame:GetRect()
+	if issecretvalue(left) or not left or issecretvalue(width) or width <= 0 then return end
+	return left, bottom, width, height
+end
+
+--- Menu lateral: lista encostada na esquerda da janela e com menos da metade da largura dela.
+local function IsMenu(list)
+	local window = list
+	while window:GetParent() and window:GetParent() ~= UIParent do window = window:GetParent() end
+	local left, _, width = Rect(list)
+	local edge, _, whole = Rect(window)
+	return left and edge and left - edge < 60 and width < whole * 0.5 or false
+end
+
+--- Painel interno que já envolve a lista, se houver.
+local function Panel(list)
+	local left, bottom, width, height = Rect(list)
+	if not left then return end
+	for frame, back in pairs(boxed) do
+		if IsNineSlice(frame) and frame:IsVisible() then
+			local x, y, w, h = Rect(frame)
+			if x and x <= left + 2 and y <= bottom + 2 and x + w >= left + width - 2 and y + h >= bottom + height - 2 and w - width < 70 and h - height < 90 then
+				return back
+			end
+		end
+	end
+end
+
+local columns = setmetatable({}, { __mode = "k" }) -- lista -> é menu lateral?
+
+--- Separa a coluna de uma lista do resto da janela.
+local function Column(list)
+	if columns[list] ~= nil or not Rect(list) then return columns[list] end
+	local host, parent = list, list:GetParent()
+	-- a lista das Opções e parecidas: o quadro de fora, que inclui o título e a barra de rolagem
+	if parent.ScrollBox == list and not IsLayout(parent) and not boxed[parent] and Rect(parent) then
+		local _, _, width, height = Rect(list)
+		local _, _, w, h = Rect(parent)
+		if math.abs(w - width) < 70 and h - height < 80 then host = parent end
+	end
+	local menu = IsMenu(host)
+	columns[list] = menu
+	local back = Panel(list)
+	if back then
+		if menu then lines.Tint(back) end
+	elseif not IsLayout(host) then
+		local out = host == list and 0 or 4
+		lines.Column(host, menu, -out, out, out, -out)
+	end
+	return menu
+end
+
 --- Janela com título: some a moldura inteira e entra o fundo liso.
 local function IsWindow(frame)
 	return type(frame.NineSlice) == "table" and (frame.TitleContainer or frame.TitleText or frame.PortraitContainer or frame.ClosePanelButton) and true or false
 end
 
+local ITEMS = { "^MerchantItem%d+$", "^MerchantBuyBackItem$", "^MailItem%d$", "^TradePlayerItem%d$", "^TradeRecipientItem%d$" }
+
+--- Vendedor, correio e troca não usam lista: cada item é um quadro fixo, com nome.
+local function IsItemLine(frame)
+	local name = frame:GetName()
+	return name and Match(name, ITEMS) or false
+end
+
 --- Reconhece um quadro e o veste. Devolve false para o que não se deve percorrer por dentro.
 local function Dress(frame, kind)
+	if IsTexture(frame.CustomBG) then HideKeys(frame, "CustomBG", "Border") end -- pedra no fundo do Group Finder
+	if IsTexture(frame.BackgroundArt) then Hide(frame.BackgroundArt) end
 	if kind == "Button" or kind == "DropdownButton" or kind == "CheckButton" or kind == "ItemButton" then
 		local icon = frame.icon or frame.Icon
 		if frame.IconBorder and IsTexture(icon) then
@@ -511,6 +646,8 @@ local function Dress(frame, kind)
 			Dropdown(frame) -- o jogo diz "Button" para esse tipo
 		elseif frame.normalAtlas and IsTexture(frame.Background) and IsTexture(frame.Icon) then
 			Stepper(frame)
+		elseif IsTexture(frame.StorylineTexture) and frame.Checkbox then
+			lines.Add(frame, nil, 0, 0, 0, 0) -- título de missão no registro
 		elseif frame.UpdateStateInternal and IsTexture(frame.Texture) and frame.Label and frame.Toggle then
 			MenuRow(frame)
 		elseif IsTexture(frame.TopLeft) and IsTexture(frame.MiddleMiddle) then
@@ -533,6 +670,7 @@ local function Dress(frame, kind)
 		end
 	elseif kind == "EditBox" then
 		if IsTexture(frame.Left) and IsTexture(frame.Right) then ns.Flat(frame, "input") end
+		if type(frame.Instructions) == "table" and frame.Instructions.SetTextColor then Tone(frame.Instructions, QUIET) end
 	elseif frame.Track and (frame.Track.Thumb or frame.Thumb) then
 		ScrollBar(frame)
 	elseif kind == "Slider" and frame.ScrollUpButton and IsTexture(frame.ThumbTexture) then
@@ -549,31 +687,32 @@ local function Dress(frame, kind)
 		NewTag(frame)
 	elseif kind == "ScrollFrame" and IsTexture(frame.TopLeftTex) then
 		HideKeys(frame, unpack(INPUT))
-		style.Box(frame, -4, 4, 4, -4)
+		Box(frame, -4, 4, 4, -4)
+	elseif IsItemLine(frame) then
+		lines.Add(frame, nil, -2, 2, 2, -2)
 	elseif IsWindow(frame) then
 		if IsLayout(frame) then return true end -- a NineSlice dela, logo abaixo, recebe o fundo
 		-- no mapa a moldura fica por cima do conteúdo: ali só o contorno, e o fundo vai na janela de baixo
 		local parent = frame:GetParent()
 		local over = parent and parent ~= UIParent and frame:GetFrameStrata() ~= parent:GetFrameStrata() or false
 		style.Theme(frame, over)
-		if over and not IsLayout(parent) then style.Box(parent, 0, 0, 0, 0, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100) end
+		if over and not IsLayout(parent) then backdrop.Add(parent, Box(parent, 0, 0, 0, 0, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100)[1]) end
 		seen[frame.NineSlice] = true
-		local c, title = style.Accent(), frame.TitleText or frame.TitleContainer and frame.TitleContainer.TitleText
+		local title = frame.TitleText or frame.TitleContainer and frame.TitleContainer.TitleText
 		if title and title.SetTextColor then
-			title:SetTextColor(c.r, c.g, c.b)
-			if ns.modules.themes.Get() then title:SetTextColor(style.Light()) end
+			backdrop.Title(title)
 			ns.modules.themes.Title(title)
 		end
 	elseif IsNineSlice(frame) then
 		NineSlice(frame)
 	elseif IsTexture(frame.TopLeftCorner) and IsTexture(frame.TopBorder) then
 		HideKeys(frame, unpack(THIN))
-		if not IsLayout(frame) then style.Box(frame, 0, 0, 0, 0, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100) end
+		if not IsLayout(frame) then backdrop.Panel(frame, Box(frame, 0, 0, 0, 0, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100)[1]) end
 	elseif IsTexture(frame.LeftBG) and IsTexture(frame.CenterBG) then
 		HideKeys(frame, "LeftBG", "CenterBG", "RightBG") -- título dos diálogos
 	elseif frame.Top and frame.Bottom and kind == "Frame" and IsTexture(frame.Bottom) and (Art(frame.Bottom) or ""):find("ui%-dialogbox") then
 		HideKeys(frame, "Top", "Bottom") -- fundo das janelas de aviso
-		style.Box(frame, 4, -4, -4, 4, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100)
+		backdrop.Panel(frame, Box(frame, 4, -4, -4, 4, 0.06, 0.06, 0.065, ns.db.modernAlpha / 100)[1])
 	end
 	return true
 end
@@ -593,8 +732,12 @@ end
 --- Uma lista reaproveita e cria linhas ao rolar: veste só as que ainda não viu.
 local function Rows(box)
 	if InCombatLockdown() or not box:IsVisible() or not box:GetView() then return end
+	-- conversa sobre o papel do jogo tem texto escuro: um bloco escuro o apagaria
+	if GossipFrame and GossipFrame.GreetingPanel and box == GossipFrame.GreetingPanel.ScrollBox and ns.db.questTextBefore == nil then return end
+	local menu = Column(box)
 	box:ForEachFrame(function(row)
 		if not seen[row] then Walk(row) end
+		Line(row, menu)
 	end)
 end
 
@@ -613,6 +756,7 @@ function Walk(frame)
 		if frame.ForEachFrame and frame.GetView and frame.Update then hooksecurefunc(frame, "Update", Rows) end
 	end
 	WalkAll(frame:GetChildren())
+	if frame.ForEachFrame and frame.GetView and frame.Update then Rows(frame) end
 end
 
 local open = {} -- janelas vestidas e abertas
@@ -674,7 +818,7 @@ local function Tooltip(tip, _, embedded)
 	local shown = not (embedded or tip.IsEmbedded)
 	if not tips[tip] then
 		if not shown then return end
-		tips[tip] = style.Box(tip, 0, 0, 0, 0, 0.06, 0.06, 0.065, math.max(0.9, ns.db.modernAlpha / 100))
+		tips[tip] = Box(tip, 0, 0, 0, 0, 0.06, 0.06, 0.065, math.max(0.9, ns.db.modernAlpha / 100))
 	end
 	tip.NineSlice:SetAlpha(0)
 	for _, part in ipairs(tips[tip]) do part:SetShown(shown) end

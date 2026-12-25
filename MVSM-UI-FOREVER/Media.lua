@@ -12,6 +12,7 @@ M.MINE = {
 	{ "MVSM Degradê", "degrade" }, { "MVSM Brilho", "brilho" }, { "MVSM Vidro", "vidro" }, { "MVSM Listras", "listras" },
 	{ "MVSM Escovado", "escovado" }, { "MVSM Suave", "suave" }, { "MVSM Relevo", "relevo" }, { "MVSM Pontos", "pontos" },
 	{ "MVSM Retícula", "reticula" },
+	{ "MVSM Gibi", "gibi" }, { "MVSM Gibi liso", "gibi-liso" }, { "MVSM Gibi brilho", "gibi-brilho" }, { "MVSM Gibi textura", "gibi-textura" },
 }
 
 local mine = {}

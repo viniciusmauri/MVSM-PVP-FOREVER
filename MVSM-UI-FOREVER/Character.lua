@@ -130,13 +130,20 @@ local function Value(stat)
 	return text
 end
 
+local STEP = 19 -- altura de cada linha do painel
+
 local function Line(i)
 	if not lines[i] then
-		local name = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		local value = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		name:SetPoint("TOPLEFT", 6, -(i - 1) * 15)
-		value:SetPoint("TOPRIGHT", -4, -(i - 1) * 15)
-		lines[i] = { name, value }
+		local row = CreateFrame("Frame", nil, content)
+		row:SetPoint("TOPLEFT", 0, -(i - 1) * STEP)
+		row:SetPoint("RIGHT")
+		row:SetHeight(STEP)
+		local name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		local value = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		name:SetPoint("LEFT", 6, 0)
+		value:SetPoint("RIGHT", -6, 0)
+		lines[i] = { name, value, row }
+		ns.modules.lines.Add(row)
 	end
 	return lines[i]
 end
@@ -157,8 +164,8 @@ local function RefreshStats()
 		else
 			line[1]:SetTextColor(0.85, 0.85, 0.85)
 		end
-		line[1]:Show()
-		line[2]:Show()
+		ns.modules.lines.Choose(line[3], header)
+		line[3]:Show()
 	end
 	for _, stat in ipairs(M.STATS) do
 		if stat.group then
@@ -175,10 +182,9 @@ local function RefreshStats()
 		end
 	end
 	for i = count + 1, #lines do
-		lines[i][1]:Hide()
-		lines[i][2]:Hide()
+		lines[i][3]:Hide()
 	end
-	content:SetHeight(math.max(1, count * 15))
+	content:SetHeight(math.max(1, count * STEP))
 end
 
 --- Nível, durabilidade, barra e custo de reparo sobre cada peça.

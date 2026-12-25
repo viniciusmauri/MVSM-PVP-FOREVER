@@ -18,7 +18,7 @@ local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	bugs = true, bugLog = {}, bugSound = true, bugChat = true, bugPopup = false, bugSession = 0,
 	theme = "mvsm", comicPop = true, style = true, styleFont = 0, styleTexture = 0, styleDark = 0, styleAccent = "class", styleColor = { 0.1, 0.8, 0.6 },
 	combattext = true, ctFont = 0, addonlist = true, addonHideDeps = false,
-	modern = true, modernWindows = true, modernMicro = true, modernMenu = true, modernAlpha = 94,
+	modern = true, modernWindows = true, modernMicro = true, modernMenu = true, modernAlpha = 94, windowArt = "bars", windowArtAlpha = 22, windowBorder = "none", portraitBorder = "none", borderColor = "own",
 	wardrobe = true, wardrobeTab = true, wardrobeFilters = {}, wardrobeKind = "all", wardrobeOwned = "all", wardrobeList = {}, wardrobeSort = "new",
 	collections = true, toyFavorites = true,
 	character = true, statPanel = false, statHidden = {}, statDecimals = 2, statRating = true, statRelevant = true,
@@ -41,7 +41,7 @@ local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	queue = true, queueTime = true, queueSound = true, queueX = 0, queueY = 330,
 	talents = true, talentRemind = true, builds = {},
 	meter = true, meterFlat = true,
-	chatbox = true, chatUrl = true, chatCopy = true, chatClean = true, chatNoFade = false, chatLong = true, chatTop = false, chatFont = 0,
+	chatbox = true, chatUrl = true, chatCopy = true, chatClean = true, chatNoFade = false, chatLong = true, chatTop = false, chatShort = false, chatFont = 0,
 	lfg = true, lfgAge = 0, lfgGroups = false, lfgRole = false, lfgHealer = false, lfgTank = false, lfgClass = false, lfgHide = false,
 	party = true, partyPlace = "game",
 	healframes = true, healWidth = 150, healHeight = 52, healGap = 4, healSide = false, healIcon = 18, healText = "percent", healFade = 40,
@@ -175,6 +175,8 @@ events:SetScript("OnEvent", function(_, event, arg1)
 			for key, value in pairs(DEFAULTS) do
 				if MVSMPVPDB[key] == nil then MVSMPVPDB[key] = value end
 			end
+			ns.modules.themes.Migrate(MVSMPVPDB)
+			ns.modules.backdrop.Migrate(MVSMPVPDB)
 			ns.db = MVSMPVPDB
 		end
 	elseif event == "PLAYER_LOGIN" then

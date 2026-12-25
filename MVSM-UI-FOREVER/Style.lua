@@ -12,7 +12,8 @@ M.FONTS = {
 }
 M.FONT_OBJECTS = { "GameFontNormal", "GameFontNormalSmall", "GameFontNormalLarge", "GameFontNormalHuge", "GameFontHighlight",
 	"GameFontHighlightSmall", "GameFontDisable", "GameFontDisableSmall", "NumberFontNormal", "NumberFontNormalSmall",
-	"ChatFontNormal", "GameTooltipHeaderText", "GameTooltipText", "GameTooltipTextSmall", "SystemFont_Shadow_Med1" }
+	"ChatFontNormal", "GameTooltipHeaderText", "GameTooltipText", "GameTooltipTextSmall", "SystemFont_Shadow_Med1",
+	"GameFontHighlightMedium" }
 local BUTTONS = { "ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton", "MultiBarRightButton",
 	"MultiBarLeftButton", "MultiBar5Button", "MultiBar6Button", "MultiBar7Button", "PetActionButton", "StanceButton" }
 
@@ -129,7 +130,7 @@ local SKIN = {
 	end,
 	inset = function(w)
 		Clear(w.NineSlice) Clear(w.Bg)
-		Box(w, 0, 0, 0, 0, 0.06, 0.06, 0.065)
+		ns.modules.backdrop.Cover(Box(w, 0, 0, 0, 0, 0.06, 0.06, 0.065)[1])
 	end,
 	input = function(w)
 		Clear(w.Left) Clear(w.Middle) Clear(w.Right)
@@ -212,6 +213,7 @@ end
 
 --- Redesenha todas as barras: textura, cor e moldura são uma escolha só para o addon inteiro.
 function M.Bars()
+	ns.modules.backdrop.Refresh() -- o fundo das janelas pode acompanhar a textura das barras
 	ns.modules.healframes.Layout()
 	ns.modules.gameframes.Refresh()
 	ns.modules.plates.Refresh()
@@ -231,7 +233,10 @@ end
 
 -- Interface moderna (ideia do W2UI, desenho próprio): fundo escuro e liso com borda fina. Só mexe em textura e transparência; desligar volta ao do jogo depois de recarregar.
 M.WINDOWS = { "CharacterFrame", "LFGParentFrame", "CollectionsJournal", "FriendsFrame", "PlayerSpellsFrame", "MerchantFrame" }
-M.INSETS = { "CharacterFrameInset", "CharacterFrameInsetRight" }
+-- a tela do personagem do Forever tem duas metades: modelo e atributos. A dos atributos leva a cor de menu lateral
+M.COLUMNS = { { "CharacterFrameRightPaneHost", true, 5, 0, 0, 0 } }
+-- quadros da tela do personagem com arte solta, sem nome: some só o desenho, nunca o conteúdo
+M.PANES = { "CharacterFrameLeftPaneHost", "CharacterFrameRightPaneHost", "PaperDollFrame.TopBackgroundStripHost" }
 M.MICRO = { "CharacterMicroButton", "ProfessionMicroButton", "PlayerSpellsMicroButton", "AchievementMicroButton",
 	"QuestLogMicroButton", "GuildMicroButton", "LFDMicroButton", "CollectionsMicroButton",
 	"EJMicroButton", "HelpMicroButton", "StoreMicroButton", "MainMenuMicroButton" }
@@ -240,12 +245,13 @@ local PARTS = { "NineSlice", "Bg", "TitleBg", "InsetBg", "TopTileStreaks", "Port
 	"InsetBorderTop", "InsetBorderBottom", "InsetBorderLeft", "InsetBorderRight" }
 -- arte solta da tela do personagem, fora do modelo de janela
 M.ART = {
-	-- tela do personagem: cantos e bordas em volta do modelo, fundo da raça e da classe
-	"PaperDollInnerBorderTopLeft", "PaperDollInnerBorderTopRight", "PaperDollInnerBorderBottomLeft",
-	"PaperDollInnerBorderBottomRight", "PaperDollInnerBorderLeft", "PaperDollInnerBorderRight", "PaperDollInnerBorderTop",
-	"PaperDollInnerBorderBottom", "PaperDollInnerBorderBottom2", "CharacterModelFrameBackgroundTopLeft",
-	"CharacterModelFrameBackgroundTopRight", "CharacterModelFrameBackgroundBotLeft",
-	"CharacterModelFrameBackgroundBotRight", "CharacterStatsPane.ClassBackground" }
+	-- tela do personagem: fundo da raça e da classe, moldura dos atributos
+	"CharacterModelFrameBackgroundTopLeft", "CharacterModelFrameBackgroundTopRight", "CharacterModelFrameBackgroundBotLeft",
+	"CharacterModelFrameBackgroundBotRight", "CharacterStatsPaneScrollBox.ClassBackground", "CharacterStatsPaneScrollBox.Border",
+	"CharacterStatsPanePetScrollBox.Border",
+	"InspectModelFrameBackgroundTopLeft", "InspectModelFrameBackgroundTopRight", "InspectModelFrameBackgroundBotLeft",
+	"InspectModelFrameBackgroundBotRight" }
+M.SHADES = { "CharacterModelScene.BackgroundOverlay", "InspectModelFrameBackgroundOverlay" } -- véu preto atrás do modelo
 local SLOTS = { "Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs",
 	"Feet", "Finger0", "Finger1", "Trinket0", "Trinket1", "MainHand", "SecondaryHand", "Ranged" }
 local CATEGORIES = { "ItemLevelCategory", "AttributesCategory", "EnhancementsCategory" }
@@ -303,6 +309,7 @@ function M.Theme(frame, over)
 	t.back:SetColorTexture(r, g, b, t.over and 0 or ns.db.modernAlpha / 100)
 	for _, line in ipairs(t.lines) do line:SetColorTexture(0, 0, 0, 1) end
 	if ns.modules.themes.Get() then ns.modules.themes.Window(frame, t, M.Accent()) end
+	if not t.over and frame ~= MicroMenu then ns.modules.backdrop.Add(frame, t.back) end
 	for _, key in ipairs(PARTS) do Hide(frame[key]) end
 	Flatten(frame.Inset)
 end
@@ -325,12 +332,61 @@ local function Micro()
 end
 
 local titleLines = setmetatable({}, { __mode = "k" })
+local Bare
 
---- Faixa clara no lugar da arte de uma linha de atributo (o jogo já alterna quais linhas a mostram).
+--- Cada atributo no seu bloco, no lugar da faixa que o jogo põe linha sim, linha não.
 local function Stripe(row)
-	if not (row and row.Background) then return end
-	row.Background:SetColorTexture(1, 1, 1, 0.2)
-	row.Background:SetSize(187, 15)
+	if not row then return end
+	if row.Background then row.Background:SetColorTexture(0, 0, 0, 0) end
+	ns.modules.lines.Add(row, nil, 0, 0, 0, 0)
+end
+
+--- Título de um grupo de atributos: sem a placa do jogo, na cor de destaque e com um filete embaixo.
+local function Category(category)
+	Hide(category.Background)
+	ns.modules.backdrop.Title(category.Title)
+	local line = titleLines[category]
+	if not line then
+		line = category:CreateTexture(nil, "ARTWORK")
+		line:SetPoint("BOTTOMLEFT", 16, 6)
+		line:SetPoint("BOTTOMRIGHT", -16, 6)
+		line:SetHeight(1)
+		titleLines[category] = line
+	end
+	local c = M.Accent()
+	line:SetColorTexture(c.r, c.g, c.b, 0.6)
+end
+
+local bare = setmetatable({}, { __mode = "k" })
+
+--- Apaga as texturas do próprio jogo num quadro e no divisor dentro dele. Roda antes de desenharmos ali, uma vez só.
+function Bare(pane)
+	if bare[pane] then return end
+	bare[pane] = true
+	for _, frame in ipairs({ pane, pane:GetChildren() }) do
+		for _, region in ipairs({ frame:GetRegions() }) do
+			if region:GetObjectType() == "Texture" then Hide(region) end
+		end
+	end
+end
+
+local lists = setmetatable({}, { __mode = "k" })
+
+--- Lista rolável de atributos do Forever, a do personagem e a do ajudante. O jogo reaproveita as linhas ao rolar.
+local function StatList(pane)
+	local box = pane and pane.ScrollBox
+	if not (box and box.ForEachFrame) then return end
+	local function Rows()
+		if not box:GetView() then return end
+		box:ForEachFrame(function(row)
+			if row.Title then Category(row) else Stripe(row) end
+		end)
+	end
+	if not lists[box] then
+		lists[box] = true
+		hooksecurefunc(box, "Update", Rows)
+	end
+	Rows()
 end
 
 --- Veste a própria tela de personagem do jogo: peças sem moldura, títulos na cor de destaque.
@@ -343,24 +399,12 @@ local function Character()
 			end
 		end
 	end
-	local pane = CharacterStatsPane
+	StatList(CharacterStatsPaneScrollBox)
+	StatList(CharacterStatsPanePetScrollBox)
+	local pane = CharacterStatsPane -- a versão sem rolagem
 	if not pane then return end
-	local c = M.Accent()
 	for _, key in ipairs(CATEGORIES) do
-		local category = pane[key]
-		if category then
-			Hide(category.Background)
-			category.Title:SetTextColor(c.r, c.g, c.b)
-			local line = titleLines[category]
-			if not line then
-				line = category:CreateTexture(nil, "ARTWORK")
-				line:SetPoint("BOTTOMLEFT", 16, 6)
-				line:SetPoint("BOTTOMRIGHT", -16, 6)
-				line:SetHeight(1)
-				titleLines[category] = line
-			end
-			line:SetColorTexture(c.r, c.g, c.b, 0.6)
-		end
+		if pane[key] then Category(pane[key]) end
 	end
 	Stripe(pane.ItemLevelFrame)
 	if pane.statsFramePool then
@@ -403,21 +447,28 @@ end
 
 --- Aplica a interface moderna ao que já existe; janelas carregadas depois entram pelo ADDON_LOADED.
 function M.Modern()
+	ns.modules.backdrop.Refresh() -- a textura de fundo acompanha a cor de destaque
+	ns.modules.borders.Refresh() -- e a moldura também
 	if not ns.Enabled("modern") then return end
 	for frame in pairs(themed) do M.Theme(frame) end -- cor e fundo novos nas janelas já vestidas
 	if ns.db.modernWindows then
 		for _, name in ipairs(M.WINDOWS) do
 			if _G[name] and not Off(name) then M.Theme(_G[name]) end
 		end
-		for _, name in ipairs(M.INSETS) do
-			local frame = not Off(name) and Find(name)
-			if frame then
-				Flatten(frame)
-				Flatten(frame.Inset)
-			end
+		for _, path in ipairs(M.PANES) do
+			local pane = not Off(path) and Find(path)
+			if pane then Bare(pane) end
+		end
+		for _, entry in ipairs(M.COLUMNS) do
+			if _G[entry[1]] and not Off(entry[1]) then ns.modules.lines.Column(_G[entry[1]], unpack(entry, 2)) end
 		end
 		for _, path in ipairs(M.ART) do
 			if not Off(path) then Hide(Find(path)) end
+		end
+		for _, path in ipairs(M.SHADES) do
+			-- cor, e não alfa: o jogo repõe o alfa a cada abertura
+			local shade = not Off(path) and Find(path)
+			if shade then shade:SetColorTexture(0, 0, 0, 0) end
 		end
 		if not Off("CharacterFrame") then Character() end
 	end

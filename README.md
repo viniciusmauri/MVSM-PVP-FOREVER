@@ -4,7 +4,7 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.1.0.
+Autor: Mauri. Versão: 1.2.0.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
@@ -45,11 +45,14 @@ Autor: Mauri. Versão: 1.1.0.
 ### Interface
 
 - Visual moderno em todas as janelas do jogo, com cor de destaque, fonte e textura à escolha. Dá para desligar por grupo de janelas.
-- Temas: MVSM, Quadrinhos e Pixel.
+- Temas: MVSM, Quadrinhos (com texturas próprias de gibi) e Pixel.
+- Textura de fundo das janelas, no botão Interface moderna: 20 texturas próprias em miniatura, na cor de destaque e em três intensidades. Vale na hora em todas as janelas que o addon veste, inclusive a do personagem (tecla C). De início acompanha a textura das barras.
+- Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco. Vêm desligadas.
+- Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
 - Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande, tempo de cast e barras de cast do grupo e do pet.
 - Barras de ação, aviso de cooldown pronto, texto de combate, barra de informações e medidor de dano do jogo com o mesmo visual.
 - Modo de edição (`/mvsm unlock`), mover janelas do jogo e cadeado nas janelas do addon.
-- Chat com links clicáveis e cópia, sussurros guardados e amigos em grupos.
+- Chat com links clicáveis, cópia e nomes curtos de canal ([2] no lugar de [2. Comércio]; vem desligado), sussurros guardados e amigos em grupos.
 - Waypoints (`/way x y nome`) com seta.
 - Gráficos por local, perfis de um clique, erros de addons (`/mvsm bugs`), ícone no minimapa e lista de addons ordenada.
 

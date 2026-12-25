@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.1.0.
+Author: Mauri. Version: 1.2.0.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -45,11 +45,14 @@ Author: Mauri. Version: 1.1.0.
 ### Interface
 
 - Modern look on every game window, with your choice of accent color, font and texture. It can be turned off per window group.
-- Themes: MVSM, Comic and Pixel.
+- Themes: MVSM, Comic (with original comic textures) and Pixel.
+- Window background texture, under the Modern interface button: 20 original textures shown as thumbnails, in the accent color and in three strengths. It applies right away to every window the addon styles, including the character window (C key). By default it follows the bar texture.
+- Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits. Off by default.
+- Separate rows and columns: each list row becomes an outlined block, the left menu gets its own color and margin, and the selected item takes the accent color. On the character screen each stat has its own block.
 - Game unit frames: class color, texture, no-portrait layout, large health, cast time and cast bars for party and pet.
 - Action bars, cooldown ready pulse, combat text, info bar and the game's damage meter in the same look.
 - Edit mode (`/mvsm unlock`), movable game windows and a lock on the addon's own windows.
-- Chat with clickable links and copy, saved whispers and friends in groups.
+- Chat with clickable links, copy and short channel names ([2] instead of [2. Trade]; off by default), saved whispers and friends in groups.
 - Waypoints (`/way x y name`) with an arrow.
 - Graphics per place, one-click profiles, addon errors (`/mvsm bugs`), minimap icon and a sorted addon list.
 

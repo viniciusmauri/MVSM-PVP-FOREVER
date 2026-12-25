@@ -176,6 +176,7 @@ local function BuildChatBox(page)
 	button = Button(page, "", 230, function() chat.Stamp(not chat.Stamp()) Label() end)
 	button:SetPoint("TOPLEFT", 280, -180)
 	Label()
+	Toggle(page, "chatShort", 0, -224, T("Nomes curtos de canal"), T("[2] no lugar de [2. Comércio]"), chat.ShortRefresh)
 end
 
 local function BuildGold(page)
