@@ -10,7 +10,7 @@ ns.modules.settings = M
 M.DATA = {}
 for key in ([[lang chars cvarBackup waypoints chats collapsed bugLog bugSession wardrobeFilters wardrobeList
 	auctionLists auctionListIndex auctionHistory auctionScan prices auctionDays auctionPosts auctionBatch inventory warband
-	reagentUses reagentBuild builds goldNodes goldLog goldTargets barSets barUndo resStarted]]):gmatch("%S+") do
+	reagentUses reagentBuild builds goldNodes goldLog goldTargets barSets barUndo resStarted cooldownNumbers]]):gmatch("%S+") do
 	M.DATA[key] = true
 end
 -- Configuração sem valor padrão: só existe depois que a pessoa mexe.

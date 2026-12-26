@@ -1,0 +1,3 @@
+Sons próprios do MVSM UI, gerados por gerar-sons.py.
+A voz é sintetizada com o Flite e a voz cmu_us_rms, da Carnegie Mellon University (licença livre no estilo BSD).
+O impacto é feito no próprio script. Nenhum som vem de outro jogo ou addon.

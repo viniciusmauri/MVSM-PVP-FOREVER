@@ -305,7 +305,19 @@ function M.Keys()
 end
 
 --- Começa a acompanhar as barras.
+local NUMBERS = "countdownForCooldowns" -- opção do jogo: Options > Action Bars > Show Numbers for Cooldowns
+
+--- Liga os segundos do cooldown que o próprio jogo escreve nos botões, uma vez só: quem desligar depois fica desligado.
+local function CooldownNumbers()
+	local value, _, _, perCharacter = C_CVar.GetCVarInfo(NUMBERS)
+	local owner = perCharacter and ns.modules.settings.Me() or "all" -- uma vez onde o jogo guarda a opção
+	if value == nil or ns.db.cooldownNumbers[owner] or InCombatLockdown() then return end
+	if value ~= "1" then C_CVar.SetCVar(NUMBERS, "1") end
+	ns.db.cooldownNumbers[owner] = true
+end
+
 function M.Init()
+	CooldownNumbers()
 	if not ns.Enabled("bars") then return end
 	if ns.db.barSkin then Skin() end
 	C_Timer.NewTicker(0.1, Update)

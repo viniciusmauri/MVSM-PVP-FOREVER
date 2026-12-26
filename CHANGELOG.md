@@ -2,6 +2,30 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.4.0
+
+**What's new**
+
+- Kill streak: Double Kill, Triple Kill, Multi Kill and Monster Kill when you land the killing blow on a player, with a burst on screen and an announcer. Under PvP, Kills tab.
+- Comic-style critical hit callout, with a shout. You can turn off the sound, the burst or the whole callout in the same tab.
+
+**O que há de novo**
+
+- Sequência de abates: Double Kill, Triple Kill, Multi Kill e Monster Kill quando o golpe final em um jogador é seu, com estouro na tela e locutor. Fica em PvP, aba Abates.
+- Aviso de crítico no estilo gibi, com um grito. Dá para tirar o som, o estouro ou o aviso inteiro na mesma aba.
+
+## 1.3.2
+
+**What's new**
+
+- Cooldown seconds on the bar buttons: the game's own option now comes turned on. To turn it off: Options > Action Bars > Show Numbers for Cooldowns.
+- Game options: the raid frame preview has its own space, with no lines running behind it.
+
+**O que há de novo**
+
+- Segundos do cooldown nos botões das barras: a opção do próprio jogo agora vem ligada. Para desligar: Options > Action Bars > Show Numbers for Cooldowns.
+- Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela.
+
 ## 1.3.1
 
 **What's new**

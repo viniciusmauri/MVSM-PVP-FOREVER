@@ -817,7 +817,7 @@ local function BuildStyle(page)
 	Note(page, 0, -384, T("Nomes e escala ficam na aba de cada item; posições, em Editar UI."))
 	Section(page, 0, -424, T("Tema Quadrinhos"))
 	Toggle(page, "comicPop", 0, -442, T("Estouro a cada abate com honra"), T("POW! ao lado do personagem, por 1 segundo"))
-	Button(page, T("Testar"), 150, themes.Pop):SetPoint("TOPLEFT", 380, -446)
+	Button(page, T("Testar"), 150, function() themes.Pop() end):SetPoint("TOPLEFT", 380, -446)
 end
 
 --- Grade de miniaturas ligada a uma opção salva. list tem { chave, nome }; plain diz o que escrever nas que não têm
@@ -1179,7 +1179,7 @@ local function Build()
 			{ T("Janelas"), { { T("Visual das janelas"), M.BuildWindows }, { T("Mover janelas"), M.BuildMove, "move" } } },
 			{ T("Patches do jogo"), { { T("Patches do jogo"), M.BuildGamePatches, "gamepatches" } } } } },
 		{ "PvP", {
-			{ T("Campo de batalha"), { extra.queue, extra.talents, { T("Debuffs"), BuildDebuffs, "debuffs" }, { T("Tab"), BuildTab, "tab" } } } } },
+			{ T("Campo de batalha"), { extra.queue, extra.talents, { T("Debuffs"), BuildDebuffs, "debuffs" }, extra.kills, { T("Tab"), BuildTab, "tab" } } } } },
 		{ "PvE", {
 			{ T("Guia"), { extra.guide, extra.travel, extra.reputation } } } },
 		{ T("Na tela"), {

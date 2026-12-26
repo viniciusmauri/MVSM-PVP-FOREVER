@@ -2,7 +2,7 @@
 ## Title: MVSM UI Forever
 ## Notes: Interface modular para o WoW Forever: PvP em BG, frames de cura, bolsas, leilões, guia, mapa e mais. /mvsm
 ## Author: Mauri
-## Version: 1.3.1
+## Version: 1.4.0
 ## IconTexture: Interface\AddOns\MVSM-UI-FOREVER\Logo
 ## SavedVariables: MVSMPVPDB
 
@@ -72,6 +72,8 @@ Travel.lua
 Reputation.lua
 BarSets.lua
 BarColors.lua
+Kills.lua
+Crit.lua
 Resource.lua
 CursorRing.lua
 Profiles.lua
@@ -83,6 +85,7 @@ Options.lua
 OptionsExtra.lua
 OptionsPvE.lua
 OptionsBars.lua
+OptionsKills.lua
 OptionsMyFrame.lua
 OptionsWindows.lua
 About.lua

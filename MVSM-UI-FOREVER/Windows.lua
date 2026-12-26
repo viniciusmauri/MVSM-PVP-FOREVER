@@ -593,6 +593,38 @@ local function Panel(list)
 	end
 end
 
+local cut = setmetatable({}, { __mode = "k" }) -- lista -> tem linhas encurtadas
+
+--- Prévia do quadro de raide, nas Opções do jogo: ela fica por cima das linhas seguintes. Essas linhas terminam antes
+--- dela, e a prévia ganha um bloco próprio na mesma altura. As linhas são reaproveitadas ao rolar: refaz a cada vez.
+local function Preview(box, row)
+	local left, bottom, width, height, edge, base, _, tall
+	if row then
+		left, bottom, width, height = Rect(row.RaidFrame)
+		edge, base, _, tall = Rect(row)
+	end
+	if not (left and edge) then
+		if cut[box] then
+			cut[box] = nil
+			box:ForEachFrame(function(other) lines.Cut(other, 0) end)
+		end
+		return
+	end
+	cut[box] = true
+	local start, low, high = left - 14, bottom - 8, bottom + height + 24 -- 24: o rótulo "Prévia"
+	local floor, ceiling = low, high
+	box:ForEachFrame(function(other)
+		if other == row then return end
+		local x, y, w, h = Rect(other)
+		local over = x and y < ceiling and y + h > floor
+		if lines.Cut(other, over and math.max(0, x + w - start + 8) or 0) and over then
+			low, high = math.min(low, y + 1), math.max(high, y + h - 1)
+		end
+	end)
+	lines.Add(row)
+	lines.Place(row, start - edge, high - base - tall, 0, low - base)
+end
+
 local columns = setmetatable({}, { __mode = "k" }) -- lista -> é menu lateral?
 
 --- Separa a coluna de uma lista do resto da janela.
@@ -734,11 +766,13 @@ local function Rows(box)
 	if InCombatLockdown() or not box:IsVisible() or not box:GetView() then return end
 	-- conversa sobre o papel do jogo tem texto escuro: um bloco escuro o apagaria
 	if GossipFrame and GossipFrame.GreetingPanel and box == GossipFrame.GreetingPanel.ScrollBox and ns.db.questTextBefore == nil then return end
-	local menu = Column(box)
+	local menu, preview = Column(box), nil
 	box:ForEachFrame(function(row)
 		if not seen[row] then Walk(row) end
 		Line(row, menu)
+		if type(row.RaidFrame) == "table" and row.RaidFrame.GetRect then preview = row end
 	end)
+	Preview(box, preview)
 end
 
 --- Veste o quadro e tudo que está dentro dele; o que já foi vestido só é percorrido atrás de peça nova.
