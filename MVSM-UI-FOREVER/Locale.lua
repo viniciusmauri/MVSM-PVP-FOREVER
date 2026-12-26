@@ -1195,6 +1195,7 @@ local EN = {
 	["Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela."] = "Game options: the raid frame preview has its own space, with no lines running behind it.",
 	["Abates"] = "Kills",
 	["Sequência de abates"] = "Kill streak",
+	["Double Kill, Triple Kill, Multi Kill, Monster Kill"] = "Double Kill, Triple Kill, Multi Kill, Monster Kill",
 	["Estouro na tela"] = "Burst on screen",
 	["Ao lado do personagem, por 1 segundo"] = "Next to your character, for 1 second",
 	["Voz do locutor"] = "Announcer voice",
