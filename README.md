@@ -4,7 +4,7 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.6.1.
+Autor: Mauri. Versão: 1.6.2.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
@@ -19,6 +19,10 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 | ![Molduras de janelas e retratos](media/02-molduras.jpg)<br>Molduras de janelas e retratos | ![Tema, fonte e texturas](media/03-visual.jpg)<br>Tema, fonte e texturas |
 | ![Personagem](media/04-personagem.jpg)<br>Personagem (atributos e disposição são outros no Forever) | ![Conjuntos de transmog](media/05-conjuntos.jpg)<br>Conjuntos de transmog |
 | ![Bolsas](media/06-bolsas.jpg)<br>Bolsas (o filtro e a sigla de expansão são só do Retail) |   |
+
+## Novidades da 1.6.2
+
+- O aviso de crítico na tela e o grito foram retirados do addon. A sequência de abates continua.
 
 ## Novidades da 1.6.1
 
@@ -48,7 +52,6 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 ## Novidades da 1.4.0
 
 - Sequência de abates: Double Kill, Triple Kill, Multi Kill e Monster Kill quando o golpe final em um jogador é seu, com estouro na tela e locutor. Fica em PvP, aba Abates.
-- Aviso de crítico no estilo gibi, com um grito. Dá para tirar o som, o estouro ou o aviso inteiro na mesma aba.
 
 ## Novidades da 1.3.2
 
@@ -119,7 +122,7 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 - Retratos do jogo: cor de classe, textura, layout sem retrato, tempo de cast e barras de cast do grupo e do pet.
 - Barras de ação, aviso de cooldown pronto, texto de combate e medidor de dano do jogo com o mesmo visual.
 - Copiar perfil: cada personagem e conjunto de talentos tem um perfil que se salva sozinho alguns segundos depois de cada mudança. Um clique copia para outro personagem a configuração do addon, o layout do Modo de Edição, os ajustes do jogo mexidos pelo addon, as barras, as teclas e as macros, e dá para escolher o que vai. Na mesma classe a cópia é exata, com cada magia no rank que o personagem tem; em outra, kick, defensivos, stun, CC, mobilidade, dispel, purge e burst vão para os mesmos botões (a lista de magias foi escrita à mão e ainda não foi conferida no jogo: a que estiver errada só não é movida). Desfazer volta ao que havia antes. As mudanças podem valer só para um personagem ou para a conta inteira.
-- Abates e crítico: conta os seus golpes finais em jogadores até você morrer (ou só os seguidos, com até 15 segundos entre eles) e avisa os críticos no alvo. O combat log é fechado para addons: em grupo, o crítico é atribuído a você quando chega logo depois de uma magia sua, e pode errar. Só testado em simulação.
+- Abates: conta os seus golpes finais em jogadores até você morrer (ou só os seguidos, com até 15 segundos entre eles).
 - Cor dos botões: o ícone fica vermelho fora de alcance e azul sem recurso, nas barras 1 a 8, com cores à sua escolha.
 - Barra de recurso: a barra pessoal do próprio jogo (vida, mana, raiva ou energia e os combo points de Rogue e Druid), com a textura e a fonte do addon. É ligada uma vez; depois vale a sua escolha.
 - Anel no cursor: círculo para achar o mouse na luta, com o global cooldown e a sua conjuração em volta.

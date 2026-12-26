@@ -440,7 +440,7 @@ function options.Extra()
 		gold = { T("Farm de gold"), BuildGold, "gold" },
 		guide = { T("Guia"), options.BuildGuide, "guide" },
 		barsets = { T("Copiar perfil"), options.BuildBarSets, "barsets" },
-		kills = { T("Abates e crítico"), options.BuildKills, "kills" },
+		kills = { T("Abates"), options.BuildKills, "kills" },
 		barcolor = { T("Cores"), options.BuildBarColors, "barcolor" },
 		resource = { T("Recurso"), options.BuildResource, "resource" },
 		ring = { T("Cursor"), options.BuildRing, "ring" },

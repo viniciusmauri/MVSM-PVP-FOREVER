@@ -39,11 +39,6 @@ function M.Kill()
 	M.Announce(streak)
 end
 
---- Acabou de haver um abate? O aviso de crítico cede a vez.
-function M.Recent()
-	return GetTime() - last < 2
-end
-
 function M.Reset()
 	streak = 0
 end

@@ -13,7 +13,6 @@ M.list = {
 	{ "party", "Ordem do grupo", "Nos frames do próprio jogo" },
 	{ "lfg", "Filtro de grupos", "Painel ao lado da busca de grupos" },
 	{ "kills", "Sequência de abates", "Double Kill, Triple Kill, Multi Kill, Monster Kill" },
-	{ "crit", "Aviso de crítico", "Estouro de gibi e um grito" },
 	{ "tab", "Tab só em jogadores", "Em BG e combate PvP" },
 	{ "pulse", "Aviso de cooldown pronto", "O ícone pisca quando a habilidade volta" },
 	{ "bars", "Barras de habilidade", "Visibilidade e textos" },

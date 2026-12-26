@@ -2,6 +2,16 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.6.2
+
+**What's new**
+
+- The on-screen critical hit callout and its shout were removed. The kill streak stays.
+
+**O que há de novo**
+
+- O aviso de crítico na tela e o grito foram retirados do addon. A sequência de abates continua.
+
 ## 1.6.1
 
 **What's new**

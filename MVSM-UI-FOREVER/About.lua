@@ -17,6 +17,9 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.6.2", {
+		"O aviso de crítico na tela e o grito foram retirados do addon. A sequência de abates continua.",
+	} },
 	{ "1.6.1", {
 		"Recarregar agora voltou a funcionar: o jogo bloqueava o recarregar pedido pelo addon.",
 	} },

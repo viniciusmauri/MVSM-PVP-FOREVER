@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.6.1.
+Author: Mauri. Version: 1.6.2.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,10 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.6.2
+
+- The on-screen critical hit callout and its shout were removed. The kill streak stays.
 
 ## What's new in 1.6.1
 
@@ -48,7 +52,6 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 ## What's new in 1.4.0
 
 - Kill streak: Double Kill, Triple Kill, Multi Kill and Monster Kill when you land the killing blow on a player, with a burst on screen and an announcer. Under PvP, Kills tab.
-- Comic-style critical hit callout, with a shout. You can turn off the sound, the burst or the whole callout in the same tab.
 
 ## What's new in 1.3.2
 
@@ -119,7 +122,7 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 - Game unit frames: class color, texture, no-portrait layout, large health on target and focus, cast time and cast bars for party and pet.
 - Action bars, cooldown ready pulse, combat text and the game's damage meter in the same look.
 - Copy profile: each character and talent set has a profile that saves itself a few seconds after every change. One click copies the addon settings, the Edit Mode layout, the game settings the addon touches, the bars, the keys and the macros to another character, and you choose what goes. Within a class the copy is exact, with each spell at the rank the character has; across classes, kick, defensives, stun, CC, mobility, dispel, purge and burst go to the same buttons (the spell list was written by hand and not checked in game yet: a wrong one is simply not moved). Undo restores what was there before. Changes can apply to one character only or to the whole account.
-- Kills and crits: counts your killing blows on players until you die (or only quick ones, up to 15 seconds apart) and calls out critical hits on your target. The combat log is closed to addons: in a group, a crit is credited to you when it lands right after your own spell, and it can be wrong. Only tested in simulation.
+- Kills: counts your killing blows on players until you die (or only quick ones, up to 15 seconds apart).
 - Button colors: the icon turns red when out of range and blue when out of resource, on bars 1 to 8, in colors you choose.
 - Resource bar: the game's own personal bar (health, mana, rage or energy, and the Rogue and Druid combo points), with the addon's texture and font. It is turned on once; after that your choice stands.
 - Cursor ring: a circle to find the mouse in a fight, with the global cooldown and your cast around it.
