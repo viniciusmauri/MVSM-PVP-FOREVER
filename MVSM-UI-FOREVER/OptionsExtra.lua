@@ -360,7 +360,7 @@ local function BuildGraphics(page)
 			page.Refresh()
 		end)
 	end
-	Button(page, T("Usar a sugestão: leve em BG, os meus no resto"), 400, function()
+	Button(page, T("Usar a sugestão: leve em BG e dungeon, os meus no resto"), 400, function()
 		graphics.Suggest()
 		for _, drop in ipairs(drops) do drop:GenerateMenu() end
 		page.Refresh()
@@ -421,7 +421,7 @@ end
 function options.Extra()
 	local T = ns.T
 	return {
-		profiles = { T("Perfis"), BuildProfiles },
+		profiles = { T("DPS, healer e tanque"), BuildProfiles },
 		graphics = { T("Gráficos"), BuildGraphics, "graphics" },
 		weekly = { T("Personagens"), BuildWeekly, "weekly" },
 		goldbank = { T("Ouro alvo"), BuildGoldBank, "goldbank" },
@@ -439,6 +439,10 @@ function options.Extra()
 		chatbox = { T("Janela de chat"), BuildChatBox, "chatbox" },
 		gold = { T("Farm de gold"), BuildGold, "gold" },
 		guide = { T("Guia"), options.BuildGuide, "guide" },
+		barsets = { T("Copiar perfil"), options.BuildBarSets, "barsets" },
+		barcolor = { T("Cores"), options.BuildBarColors, "barcolor" },
+		resource = { T("Recurso"), options.BuildResource, "resource" },
+		ring = { T("Cursor"), options.BuildRing, "ring" },
 		travel = { T("Viagem rápida"), options.BuildTravel, "travel" },
 		reputation = { T("Reputação"), options.BuildReputation, "reputation" },
 	}

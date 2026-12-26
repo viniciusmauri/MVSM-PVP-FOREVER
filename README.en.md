@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.2.1.
+Author: Mauri. Version: 1.3.0.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,17 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.3.0
+
+- Copy profile: each character has a profile per talent set that saves itself, and one click copies the whole interface, with bars, keys and macros, to another. Changes apply to that character only or to the account.
+- Class resource bar: the game's own, with the addon's look.
+- Bar buttons change color when out of range or out of resource.
+- Cursor ring with the global cooldown and your cast.
+- Game patches (`/mvsm patch`): what changed in Forever since launch, PvP and classes first.
+- Info bar: a new whisper notice that opens the conversation with a click.
+- Graphics by location: the suggestion now uses the light profile in dungeons too.
+- About page (`/mvsm about`) and a new Action Bars menu, with everything about the bars.
 
 ## What it does
 
@@ -62,7 +73,13 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 - Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits. Off by default.
 - Separate rows and columns: each list row becomes an outlined block, the left menu gets its own color and margin, and the selected item takes the accent color. On the character screen each stat has its own block.
 - Game unit frames: class color, texture, no-portrait layout, large health, cast time and cast bars for party and pet.
-- Action bars, cooldown ready pulse, combat text, info bar and the game's damage meter in the same look.
+- Action bars, cooldown ready pulse, combat text and the game's damage meter in the same look.
+- Copy profile: each character and talent set has a profile that saves itself a few seconds after every change. One click copies the addon settings, the Edit Mode layout, the game settings the addon touches, the bars, the keys and the macros to another character, and you choose what goes. Within a class the copy is exact, with each spell at the rank the character has; across classes, kick, defensives, stun, CC, mobility, dispel, purge and burst go to the same buttons (the spell list was written by hand and not checked in game yet: a wrong one is simply not moved). Undo restores what was there before. Changes can apply to one character only or to the whole account.
+- Button colors: the icon turns red when out of range and blue when out of resource, on bars 1 to 8, in colors you choose.
+- Resource bar: the game's own personal bar (health, mana, rage or energy, and the Rogue and Druid combo points), with the addon's texture and font. It is turned on once; after that your choice stands.
+- Cursor ring: a circle to find the mouse in a fight, with the global cooldown and your cast around it.
+- Info bar: gold, new whisper notice (click to open the conversation), Honor, currencies, bags, durability, location, FPS and latency, experience and clock.
+- Game patches (`/mvsm patch`, or the button in the side menu): our own summary of the official Forever notes and hotfixes, PvP and classes first, with the link to copy. It ships inside the addon and is updated with each version.
 - Edit mode (`/mvsm unlock`), movable game windows and a lock on the addon's own windows.
 - Chat with clickable links, copy and short channel names ([2] instead of [2. Trade]; off by default), saved whispers and friends in groups.
 - Waypoints (`/way x y name`) with an arrow.
@@ -75,10 +92,12 @@ Each module can be turned on and off, and stops by itself when another known add
 | Module | Reason |
 |---|---|
 | Voice alerts, healer range warning, arena frames, DR, burst, ally kicks and trinkets, arena timer, arena combat log, rating panel, `/gg` | Forever has no arena or rated PvP. |
+| Rated match analysis | Forever has no arena or rated PvP. |
+| WoW Token price | Forever has no WoW Token. |
 | Mythic+ timer, Delves and world quests | This content does not exist in Forever. |
 | Great Vault, Conquest, gems and PvP item level | These systems do not exist in Forever. |
 | Group region | Forever does not report realm names. |
-| Builds by code | Forever uses two talent sets. The module was rebuilt for that. |
+| Builds by code and copying the target's build | Forever uses two talent sets. The module was rebuilt for that. |
 | Item expansion | There is a single expansion. The reagent part stayed. |
 
 ## Companion folders
@@ -109,6 +128,8 @@ MVSM UI Forever is by Mauri, under the GPLv3. Third-party libraries and fonts: `
 | `/mvsm rep` | Opens reputation and dailies. |
 | `/mvsm chars` | Opens the character panel. |
 | `/mvsm bugs` | Opens the addon errors. |
+| `/mvsm patch` | Opens the game patches summary. |
+| `/mvsm about` | Opens the About page: project idea, version, news and credits. |
 | `/mvsm module` | Turns a module on or off; type `/reload` afterwards. `/mvsm help` lists the names. |
 | `/way x y name` | Marks a spot. |
 | `/bge` | Opens the MVSM BGE options. |

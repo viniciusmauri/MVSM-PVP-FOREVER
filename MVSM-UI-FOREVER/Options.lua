@@ -616,7 +616,9 @@ local function BuildChat(page)
 		Refresh()
 	end):SetPoint("TOPLEFT", 374, -394)
 	Text(page, "GameFontDisableSmall", 170, -400, T("Enter envia a resposta."))
-	chat.onChange = function() if page:IsShown() then Refresh() end end
+	-- com a janela fechada a aba continua "mostrada": só conta como lida se estiver à vista
+	chat.onChange = function() if page:IsVisible() then Refresh() end end
+	page:HookScript("OnShow", Refresh)
 	page.Refresh = Refresh
 end
 
@@ -761,8 +763,8 @@ local function BuildInfoBar(page)
 			infobar.Refresh()
 		end):SetPoint("TOPLEFT", (i - 1) % 2 * 270, -142 - math.floor((i - 1) / 2) * 28)
 	end
-	Note(page, 0, -296, T("O ouro dos outros personagens aparece ao passar o mouse, depois que cada um logar uma vez."))
-	Note(page, 0, -334, T("Para ver outras moedas, marque Mostrar na mochila na janela de moedas do jogo."))
+	Note(page, 0, -324, T("O ouro dos outros personagens aparece ao passar o mouse, depois que cada um logar uma vez."))
+	Note(page, 0, -362, T("Para ver outras moedas, marque Mostrar na mochila na janela de moedas do jogo."))
 end
 
 --- Aba do coletor de erros.
@@ -1008,7 +1010,8 @@ end
 
 -- peças usadas pelas abas da OptionsExtra.lua e pelo filtro de grupos
 M.kit = { Text = Text, Button = Button, Toggle = Toggle, Stepper = Stepper, Dropdown = Dropdown, Choice = Choice,
-	Section = Section, Note = Note, Module = Module, ColorButton = ColorButton, Switcher = Switcher, Input = Input }
+	Section = Section, Note = Note, Module = Module, ColorButton = ColorButton, Switcher = Switcher, Input = Input,
+	Scroll = Scroll, Choose = Choose }
 
 --- Botão do menu lateral: nome à esquerda e faixa de destaque quando aberto.
 local function Tab(parent, label, y, onClick)
@@ -1122,6 +1125,9 @@ local function Build()
 		return page
 	end
 
+	--- Página única no grupo: sem abas, ela sobe para o lugar da faixa.
+	local function Alone(page) page:SetPoint("TOPLEFT", 220, -96) end
+
 	--- Aba no topo da página, com o losango de estado do módulo.
 	local function Sub(hub, i, entry, width)
 		local sub = CreateFrame("Button", nil, panel)
@@ -1154,14 +1160,17 @@ local function Build()
 	local y = -72
 	for _, section in ipairs({
 		{ T("Geral"), {
-			{ T("Addon"), { { T("Geral"), BuildGeneral }, extra.profiles, extra.graphics, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Erros"), BuildBugs, "bugs" } } },
-			{ T("Janelas"), { { T("Visual das janelas"), M.BuildWindows }, { T("Mover janelas"), M.BuildMove, "move" } } } } },
+			{ T("Addon"), { { T("Geral"), BuildGeneral }, extra.graphics, { T("Minimapa"), BuildMinimap, "minimap" }, { T("Erros"), BuildBugs, "bugs" } } },
+			{ T("Perfis"), { extra.barsets, extra.profiles } },
+			{ T("Janelas"), { { T("Visual das janelas"), M.BuildWindows }, { T("Mover janelas"), M.BuildMove, "move" } } },
+			{ T("Patches do jogo"), { { T("Patches do jogo"), M.BuildGamePatches, "gamepatches" } } } } },
 		{ "PvP", {
 			{ T("Campo de batalha"), { extra.queue, extra.talents, { T("Debuffs"), BuildDebuffs, "debuffs" }, { T("Tab"), BuildTab, "tab" } } } } },
 		{ "PvE", {
 			{ T("Guia"), { extra.guide, extra.travel, extra.reputation } } } },
 		{ T("Na tela"), {
-			{ T("Interface"), { { T("Visual"), BuildStyle, "style" }, { T("Retratos"), BuildGameFrames, "gameframes" }, { T("Extras"), BuildGameExtras, "gameframes" }, { T("Barras"), BuildBars, "bars" }, { T("Cooldowns"), BuildPulse, "pulse" }, { T("Combate"), BuildCombatText, "combattext" } } },
+			{ T("Interface"), { { T("Visual"), BuildStyle, "style" }, { T("Retratos"), BuildGameFrames, "gameframes" }, { T("Extras"), BuildGameExtras, "gameframes" }, { T("Combate"), BuildCombatText, "combattext" }, extra.ring } },
+			{ T("Barras de ação"), { { T("Barras"), BuildBars, "bars" }, extra.barcolor, extra.resource, { T("Cooldowns"), BuildPulse, "pulse" } } },
 			{ T("Aliados"), { extra.healframes, extra.party } },
 			{ "Nameplates", { { T("Texto e alvo"), BuildPlates, "plates" }, extra.plates, extra.plateauras } },
 			{ T("Painéis"), { { T("Barra de info"), BuildInfoBar, "infobar" }, extra.meter, { T("Personagem"), BuildCharacter, "character" }, extra.upgrade, extra.weekly } },
@@ -1180,7 +1189,11 @@ local function Build()
 			local width = math.min(180, math.floor(532 / #entry[2]))
 			for i, page in ipairs(entry[2]) do
 				hub.pages[i] = Page(page)
-				hub.subs[i] = Sub(hub, i, page, width)
+				if #entry[2] > 1 then
+					hub.subs[i] = Sub(hub, i, page, width)
+				else
+					Alone(hub.pages[i])
+				end
 			end
 		end
 	end
@@ -1193,6 +1206,12 @@ local function Build()
 	end
 	modern.tab = Button(panel, T("Interface moderna"), 140, function() Show(modern) end)
 	modern.tab:SetPoint("TOPRIGHT", -174, -10)
+	local about = { group = "MVSM UI", pages = { Page({ T("Sobre"), M.BuildAbout }) }, subs = {} }
+	hubs[#hubs + 1] = about
+	Alone(about.pages[1])
+	about.tab = Button(panel, T("Sobre"), 70, function() Show(about) end)
+	about.tab:SetPoint("TOPRIGHT", -320, -10)
+	panel.ShowAbout = function() Show(about) end
 	panel.ShowFirst = function() Show(hubs[1], 1) end
 	panel.ShowKey = function(key)
 		for _, hub in ipairs(hubs) do
@@ -1210,6 +1229,13 @@ end
 function M.Open(key)
 	if not panel then Build() end
 	panel.ShowKey(key)
+	panel:Show()
+end
+
+--- Abre a janela na página Sobre.
+function M.About()
+	if not panel then Build() end
+	panel.ShowAbout()
 	panel:Show()
 end
 

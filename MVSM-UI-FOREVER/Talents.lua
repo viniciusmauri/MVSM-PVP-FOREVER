@@ -32,7 +32,7 @@ local function Tree(group)
 	return best
 end
 
-local function Name(group)
+function M.Name(group)
 	local tree = Tree(group)
 	return (group == 1 and DUAL_SPEC_PRIMARY or DUAL_SPEC_SECONDARY) .. (tree and " (" .. tree .. ")" or "")
 end
@@ -40,7 +40,7 @@ end
 --- Conjuntos que o personagem tem: lista de { número, nome }.
 function M.List()
 	local list = {}
-	for group = 1, GetNumSpecGroups() do list[group] = { group, Name(group) } end
+	for group = 1, GetNumSpecGroups() do list[group] = { group, M.Name(group) } end
 	return list
 end
 
@@ -103,7 +103,7 @@ function M.Check()
 	if group == 0 or group == M.Active() or group > GetNumSpecGroups() then return end
 	if not reminder then Create() end
 	reminder.group = group
-	reminder.text:SetText(ns.T("Talentos deste lugar: %s"):format(Name(group)))
+	reminder.text:SetText(ns.T("Talentos deste lugar: %s"):format(M.Name(group)))
 	reminder:Show()
 end
 
@@ -120,7 +120,7 @@ function M.Init()
 			if reminder then reminder:Hide() end
 		else
 			M.Check()
-			ns.Print(ns.T("talentos em uso: %s."):format(Name(M.Active())))
+			ns.Print(ns.T("talentos em uso: %s."):format(M.Name(M.Active())))
 		end
 	end)
 end

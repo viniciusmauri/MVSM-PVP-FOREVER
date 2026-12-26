@@ -1,4 +1,4 @@
--- Barra de informações no topo ou no rodapé (ideia do Titan Panel): ouro, bolsas, durabilidade, local,
+-- Barra de informações no topo ou no rodapé (ideia do Titan Panel): ouro, sussurros, bolsas, durabilidade, local,
 -- desempenho, experiência e relógio. Clique num item para abrir a tela do jogo ligada a ele.
 local _, ns = ...
 
@@ -54,6 +54,25 @@ local function Tracked()
 	return table.concat(parts, "  ")
 end
 
+-- Sussurros --------------------------------------------------------------------------------------------
+
+--- Balão apagado sem nada novo; rosa, a cor do sussurro, com o número de mensagens não lidas.
+local function Whispers()
+	if not ns.Enabled("chat") then return "" end
+	local count = ns.modules.chat.Unread()
+	if count == 0 then return "|TInterface\\ChatFrame\\UI-ChatWhisperIcon:14:14:0:0:16:16:0:16:0:16:110:110:110|t" end
+	return ("|TInterface\\ChatFrame\\UI-ChatWhisperIcon:14|t |cffff80ff%d|r"):format(count)
+end
+
+local function WhisperTooltip(tooltip)
+	local count, who = ns.modules.chat.Unread()
+	tooltip:AddLine(ns.T("Mensagens"))
+	if count == 0 then return tooltip:AddLine(ns.T("Nenhuma mensagem nova."), 1, 1, 1) end
+	for i = 1, math.min(#who, 8) do tooltip:AddDoubleLine(who[i][1], who[i][2], 1, 1, 1, 1, 0.5, 1) end
+	local hidden = ns.modules.chat.hidden
+	if hidden > 0 then tooltip:AddDoubleLine(ns.T("Escondidas pelo jogo, leia no chat"), hidden, 1, 1, 1, 1, 0.5, 1) end
+end
+
 -- chave, nome na janela, texto, clique, linhas do tooltip
 M.ITEMS = {
 	{ "gold", "Ouro", function() return GetMoneyString(GetMoney()) end,
@@ -66,6 +85,7 @@ M.ITEMS = {
 			end
 			tooltip:AddDoubleLine(ns.T("Total"), GetMoneyString(total))
 		end },
+	{ "whispers", "Mensagens novas", Whispers, function() ns.modules.chat.OpenUnread() end, WhisperTooltip },
 	{ "honor", "Honor", function() return (Currency(HONOR)) end, OpenCurrencies, CurrencyTooltip(HONOR) },
 	{ "currencies", "Moedas marcadas na mochila", Tracked, OpenCurrencies },
 	{ "bags", "Espaço nas bolsas", function()

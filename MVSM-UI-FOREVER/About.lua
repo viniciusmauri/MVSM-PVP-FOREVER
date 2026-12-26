@@ -1,0 +1,128 @@
+-- Página Sobre: a ideia do projeto, quem fez, o que há na versão e os créditos.
+-- Versão nova = uma entrada no topo de M.NEWS, com os textos em inglês na Locale.lua, e o CHANGELOG.md, que o
+-- CurseForge mostra em cada arquivo.
+local _, ns = ...
+
+local options = ns.modules.options
+local kit = options.kit
+
+local M = {}
+ns.modules.about = M
+
+M.URL = "https://github.com/viniciusmauri/MVSM-UI-FOREVER"
+
+M.IDEA = {
+	"Um addon só para jogar o Forever, no lugar de uma pasta cheia deles. PvP em campo de batalha, frames de cura, bolsas, leilões, guias e mapa ficam na mesma janela e com o mesmo visual.",
+	"Cada função é um módulo que você liga e desliga. O addon veste as telas do próprio jogo, sempre que dá, em vez de abrir outras por cima, e um módulo para sozinho quando outro addon conhecido já faz o mesmo.",
+}
+
+M.NEWS = {
+	{ "1.3.0", {
+		"Copiar perfil: cada personagem tem um perfil por conjunto de talentos que se salva sozinho, e um clique copia a interface inteira, com barras, teclas e macros, em outro. As mudanças valem só para ele ou para a conta.",
+		"Barra de recurso da classe, a do próprio jogo com o visual do addon.",
+		"Botões das barras mudam de cor fora de alcance ou sem recurso.",
+		"Anel no cursor com o global cooldown e a sua conjuração.",
+		"Patches do jogo (/mvsm patch): o que mudou no Forever desde o lançamento, com o PvP e as classes primeiro.",
+		"Barra de informações: aviso de sussurro novo, que abre a conversa com um clique.",
+		"Gráficos por local: a sugestão agora usa o perfil leve também em dungeon.",
+		"Página Sobre (/mvsm sobre) e menu novo Barras de ação, com tudo o que é das barras.",
+	} },
+	{ "1.2.1", {
+		"Receita de pacote para a publicação automática no CurseForge.",
+	} },
+	{ "1.2.0", {
+		"Textura de fundo das janelas, com 20 desenhos próprios, e 8 molduras para janelas e retratos.",
+		"Cada linha de lista em um bloco com contorno e menu da esquerda com cor própria.",
+		"Nomes curtos de canal no chat.",
+	} },
+	{ "1.1.0", {
+		"Porte dos módulos do MVSM UI do Retail que existem no Forever: leilões, guia, farm, viagem rápida, reputação, frames de cura, melhoria de itens, temas e mais.",
+	} },
+}
+
+M.CREDITS = {
+	"MVSM UI Waypoint: cópia do WaypointUI 1.7.7, de AdaptiveX (GPLv3).",
+	"MVSM UI Battleground: cópia do BattleGroundEnemiesFixed 12.1.7.3, de RBGDEV (GPL v2/v3), baseado no BattleGroundEnemies, de Bullsei.",
+	"Bibliotecas: LibStub, CallbackHandler-1.0 (Ace3) e LibSharedMedia-3.0 (Elkano). As licenças delas e das fontes estão nas pastas Libs e Fonts.",
+	"O MVSM UI Forever é software livre, sob a licença GPLv3.",
+}
+
+--- Versão instalada, lida do .toc.
+function M.Version()
+	return C_AddOns.GetAddOnMetadata("MVSM-UI-FOREVER", "Version") or "?"
+end
+
+--- Campo com um endereço: o jogo não abre links, então é para copiar.
+function M.Address(page, y, url)
+	local box
+	box = kit.Input(page, 0, y, 330, function() box:ClearFocus() end)
+	box:SetText(url)
+	box:SetScript("OnEditFocusGained", function() box:HighlightText() end)
+	box:SetScript("OnTextChanged", function(_, typed)
+		if typed then
+			box:SetText(url)
+			box:HighlightText()
+		end
+	end)
+	kit.Text(page, "GameFontDisable", 342, y - 6, ns.T("Clique e use Ctrl + C"))
+end
+
+--- Pilha de títulos e textos numa área de rolagem. Cada texto fica embaixo do anterior: a altura muda com
+-- a fonte e o idioma. Devolve Title(texto), Lines(lista, com marcador) e Fit(), que acerta a altura.
+function M.Stack(content)
+	local last, left
+	local rows = {}
+	local function Add(text, gap, indent)
+		text:ClearAllPoints()
+		if last then
+			text:SetPoint("TOPLEFT", last, "BOTTOMLEFT", indent - left, -gap)
+		else
+			text:SetPoint("TOPLEFT", indent, 0)
+		end
+		last, left = text, indent
+		rows[#rows + 1] = { text, gap }
+	end
+	local function Title(label)
+		local text = kit.Text(content, "GameFontNormalSmall", 0, 0, label)
+		ns.modules.backdrop.Title(text, 0.85)
+		Add(text, 18, 0)
+	end
+	local function Lines(list, bullet)
+		for _, line in ipairs(list) do
+			local text = kit.Text(content, "GameFontHighlight", 0, 0, ns.T(line))
+			text:SetWidth(bullet and 486 or 500)
+			Add(text, 7, bullet and 14 or 0)
+			if bullet then
+				local dot = content:CreateTexture(nil, "ARTWORK")
+				dot:SetSize(4, 4)
+				dot:SetPoint("TOPLEFT", text, "TOPLEFT", -12, -5)
+				local c = ns.modules.style.Accent()
+				dot:SetColorTexture(c.r, c.g, c.b)
+			end
+		end
+	end
+	local function Fit()
+		local height = 8
+		for _, row in ipairs(rows) do height = height + row[1]:GetStringHeight() + row[2] end
+		content:SetHeight(height)
+	end
+	return Title, Lines, Fit
+end
+
+function options.BuildAbout(page)
+	local T = ns.T
+	kit.Text(page, "GameFontHighlight", 0, 0, T("Desenvolvido por Mauri (viniciusmauri)"))
+	kit.Text(page, "GameFontDisable", 0, -20, T("Versão %s, para o WoW Forever"):format(M.Version()))
+	M.Address(page, -44, M.URL)
+
+	local Title, Lines, Fit = M.Stack(kit.Scroll(page, 0, -84, 506, 506))
+	Title(T("A IDEIA DO PROJETO"))
+	Lines(M.IDEA)
+	for _, version in ipairs(M.NEWS) do
+		Title(T("O QUE HÁ NA %s"):format(version[1]))
+		Lines(version[2], true)
+	end
+	Title(T("CRÉDITOS"))
+	Lines(M.CREDITS)
+	page.Refresh = Fit
+end
