@@ -135,10 +135,11 @@ function M.SetPlace(place, profile)
 	end
 end
 
---- Preenche os lugares: leve em BG, os seus ajustes no resto.
+--- Preenche os lugares: leve em BG e dungeon, os seus ajustes no resto.
 function M.Suggest()
+	local light = { pvp = true, party = true }
 	for _, place in ipairs(M.PLACES) do
-		M.SetPlace(place[1], place[1] == "pvp" and "light" or "own")
+		M.SetPlace(place[1], light[place[1]] and "light" or "own")
 	end
 end
 

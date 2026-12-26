@@ -1,0 +1,61 @@
+# MVSM UI Forever
+
+World of Warcraft: Forever. English first, português logo abaixo.
+
+## 1.3.0
+
+**What's new**
+
+- Copy profile: each character has a profile per talent set that saves itself, and one click copies the whole interface, with bars, keys and macros, to another. Changes apply to that character only or to the account.
+- Class resource bar: the game's own, with the addon's look.
+- Bar buttons change color when out of range or out of resource.
+- Cursor ring with the global cooldown and your cast.
+- Game patches (/mvsm patch): what changed in Forever since launch, PvP and classes first.
+- Info bar: a new whisper notice that opens the conversation with a click.
+- Graphics by location: the suggestion now uses the light profile in dungeons too.
+- About page (/mvsm about) and a new Action Bars menu, with everything about the bars.
+
+**O que há de novo**
+
+- Copiar perfil: cada personagem tem um perfil por conjunto de talentos que se salva sozinho, e um clique copia a interface inteira, com barras, teclas e macros, em outro. As mudanças valem só para ele ou para a conta.
+- Barra de recurso da classe, a do próprio jogo com o visual do addon.
+- Botões das barras mudam de cor fora de alcance ou sem recurso.
+- Anel no cursor com o global cooldown e a sua conjuração.
+- Patches do jogo (/mvsm patch): o que mudou no Forever desde o lançamento, com o PvP e as classes primeiro.
+- Barra de informações: aviso de sussurro novo, que abre a conversa com um clique.
+- Gráficos por local: a sugestão agora usa o perfil leve também em dungeon.
+- Página Sobre (/mvsm sobre) e menu novo Barras de ação, com tudo o que é das barras.
+
+## 1.2.1
+
+**What's new**
+
+- Package recipe for automatic publishing on CurseForge.
+
+**O que há de novo**
+
+- Receita de pacote para a publicação automática no CurseForge.
+
+## 1.2.0
+
+**What's new**
+
+- Window background texture, with 20 original designs, and 8 borders for windows and portraits.
+- Each list row in an outlined block, and a left menu with its own color.
+- Short channel names in chat.
+
+**O que há de novo**
+
+- Textura de fundo das janelas, com 20 desenhos próprios, e 8 molduras para janelas e retratos.
+- Cada linha de lista em um bloco com contorno e menu da esquerda com cor própria.
+- Nomes curtos de canal no chat.
+
+## 1.1.0
+
+**What's new**
+
+- Port of the MVSM UI Retail modules that exist in Forever: auctions, guide, farming, quick travel, reputation, healing frames, item upgrades, themes and more.
+
+**O que há de novo**
+
+- Porte dos módulos do MVSM UI do Retail que existem no Forever: leilões, guia, farm, viagem rápida, reputação, frames de cura, melhoria de itens, temas e mais.

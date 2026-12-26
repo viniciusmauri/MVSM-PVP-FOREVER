@@ -4,9 +4,20 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.2.1.
+Autor: Mauri. Versão: 1.3.0.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
+
+## Novidades da 1.3.0
+
+- Copiar perfil: cada personagem tem um perfil por conjunto de talentos que se salva sozinho, e um clique copia a interface inteira, com barras, teclas e macros, em outro. As mudanças valem só para ele ou para a conta.
+- Barra de recurso da classe, a do próprio jogo com o visual do addon.
+- Botões das barras mudam de cor fora de alcance ou sem recurso.
+- Anel no cursor com o global cooldown e a sua conjuração.
+- Patches do jogo (`/mvsm patch`): o que mudou no Forever desde o lançamento, com o PvP e as classes primeiro.
+- Barra de informações: aviso de sussurro novo, que abre a conversa com um clique.
+- Gráficos por local: a sugestão agora usa o perfil leve também em dungeon.
+- Página Sobre (`/mvsm sobre`) e menu novo Barras de ação, com tudo o que é das barras.
 
 ## O que faz
 
@@ -50,7 +61,13 @@ Autor: Mauri. Versão: 1.2.1.
 - Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco. Vêm desligadas.
 - Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
 - Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande, tempo de cast e barras de cast do grupo e do pet.
-- Barras de ação, aviso de cooldown pronto, texto de combate, barra de informações e medidor de dano do jogo com o mesmo visual.
+- Barras de ação, aviso de cooldown pronto, texto de combate e medidor de dano do jogo com o mesmo visual.
+- Copiar perfil: cada personagem e conjunto de talentos tem um perfil que se salva sozinho alguns segundos depois de cada mudança. Um clique copia para outro personagem a configuração do addon, o layout do Modo de Edição, os ajustes do jogo mexidos pelo addon, as barras, as teclas e as macros, e dá para escolher o que vai. Na mesma classe a cópia é exata, com cada magia no rank que o personagem tem; em outra, kick, defensivos, stun, CC, mobilidade, dispel, purge e burst vão para os mesmos botões (a lista de magias foi escrita à mão e ainda não foi conferida no jogo: a que estiver errada só não é movida). Desfazer volta ao que havia antes. As mudanças podem valer só para um personagem ou para a conta inteira.
+- Cor dos botões: o ícone fica vermelho fora de alcance e azul sem recurso, nas barras 1 a 8, com cores à sua escolha.
+- Barra de recurso: a barra pessoal do próprio jogo (vida, mana, raiva ou energia e os combo points de Rogue e Druid), com a textura e a fonte do addon. É ligada uma vez; depois vale a sua escolha.
+- Anel no cursor: círculo para achar o mouse na luta, com o global cooldown e a sua conjuração em volta.
+- Barra de informações: ouro, aviso de sussurro novo (clique para abrir a conversa), Honor, moedas, bolsas, durabilidade, local, FPS e latência, experiência e relógio.
+- Patches do jogo (`/mvsm patch`, ou o botão no menu lateral): resumo próprio das notas e hotfixes oficiais do Forever, com PvP e classes primeiro e o link para copiar. Vem dentro do addon e é atualizado a cada versão.
 - Modo de edição (`/mvsm unlock`), mover janelas do jogo e cadeado nas janelas do addon.
 - Chat com links clicáveis, cópia e nomes curtos de canal ([2] no lugar de [2. Comércio]; vem desligado), sussurros guardados e amigos em grupos.
 - Waypoints (`/way x y nome`) com seta.
@@ -63,10 +80,12 @@ Cada módulo liga e desliga, e para sozinho quando há outro addon conhecido ati
 | Módulo | Motivo |
 |---|---|
 | Avisos por voz, healer fora de alcance, frames de arena, DR, burst, kicks e trinket dos aliados, tempo de arena, combat log de arena, painel de rating, `/gg` | O Forever não tem arena nem PvP ranqueado. |
+| Análise das partidas ranqueadas | O Forever não tem arena nem PvP ranqueado. |
+| Preço do WoW Token | O Forever não tem WoW Token. |
 | Cronômetro de Mítica+, Delves e missões mundiais | Esse conteúdo não existe no Forever. |
 | Great Vault, Conquest, gemas e nível de item de PvP | Esses sistemas não existem no Forever. |
 | Região dos grupos | O Forever não informa o nome do reino. |
-| Builds por código | O Forever usa dois conjuntos de talentos. O módulo foi refeito para isso. |
+| Builds por código e copiar o build do alvo | O Forever usa dois conjuntos de talentos. O módulo foi refeito para isso. |
 | Expansão dos itens | Há uma expansão só. Ficou a parte dos reagentes. |
 
 ## Complementos
@@ -97,6 +116,8 @@ O MVSM UI Forever é de Mauri, sob a GPLv3. Bibliotecas e fontes de terceiros: `
 | `/mvsm rep` | Abre a reputação e as diárias. |
 | `/mvsm chars` | Abre o painel de personagens. |
 | `/mvsm bugs` | Abre os erros de addons. |
+| `/mvsm patch` | Abre o resumo dos patches do jogo. |
+| `/mvsm sobre` | Abre a página Sobre: ideia do projeto, versão, novidades e créditos. |
 | `/mvsm módulo` | Liga ou desliga um módulo; dê `/reload` depois. `/mvsm ajuda` mostra os nomes. |
 | `/way x y nome` | Marca um local. |
 | `/bge` | Abre as opções do MVSM BGE. |

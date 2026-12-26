@@ -2,7 +2,7 @@
 -- Só trabalha aberta: os eventos e o relógio dela param ao fechar.
 local _, ns = ...
 
-local WIDTH, HEIGHT, TOP = 360, 36, 64
+local HEIGHT = 36
 
 local function Label(parent, font, size, point, x, y, width, justify)
 	local text = parent:CreateFontString(nil, "OVERLAY", font)
@@ -17,10 +17,12 @@ end
 -- title, tabs = { { chave, nome }, ... }, key = onde a aba aberta fica guardada em ns.db
 -- rows = quantas linhas aparecem; template = modelo do botão de cada linha
 -- events, seconds = quando reler; Read(aba) devolve a lista, o texto da lista vazia e o texto do rodapé
+-- width, tabWidth e top = largura, largura de cada aba e onde a lista começa, quando o padrão não serve
 -- Paint(linha, item) e Tip(linha, item); Setup(linha) prepara cada linha uma vez; home = lugar inicial
 function ns.ListWindow(name, options)
 	local window = CreateFrame("Frame", name, UIParent)
 	local offset, list = 0, {}
+	local WIDTH, TOP, TAB = options.width or 360, options.top or 64, options.tabWidth or 108
 	window:SetSize(WIDTH, 200)
 	window:SetFrameStrata("HIGH")
 	ns.Skin(window)
@@ -62,8 +64,8 @@ function ns.ListWindow(name, options)
 	window.tabs = {}
 	for i, entry in ipairs(options.tabs) do
 		local tab = CreateFrame("Button", nil, window)
-		tab:SetSize(100, 22)
-		tab:SetPoint("TOPLEFT", 10 + (i - 1) * 108, -34)
+		tab:SetSize(TAB - 8, 22)
+		tab:SetPoint("TOPLEFT", 10 + (i - 1) * TAB, -34)
 		Label(tab, "GameFontHighlight", 13, "LEFT", 0, 0):SetText(ns.T(entry[2]))
 		tab.line = tab:CreateTexture(nil, "ARTWORK")
 		tab.line:SetPoint("BOTTOMLEFT")
@@ -95,8 +97,8 @@ function ns.ListWindow(name, options)
 		row.icon = row:CreateTexture(nil, "ARTWORK")
 		row.icon:SetSize(24, 24)
 		row.icon:SetPoint("LEFT", 8, 0)
-		row.name = Label(row, "GameFontHighlight", 13, "TOPLEFT", 40, -3, 212)
-		row.sub = Label(row, "GameFontDisable", 11, "BOTTOMLEFT", 40, 4, 212)
+		row.name = Label(row, "GameFontHighlight", 13, "TOPLEFT", 40, -3, WIDTH - 148)
+		row.sub = Label(row, "GameFontDisable", 11, "BOTTOMLEFT", 40, 4, WIDTH - 148)
 		row.right = Label(row, "GameFontHighlight", 12, "TOPRIGHT", -6, -3, 86, "RIGHT")
 		row.under = Label(row, "GameFontDisable", 11, "BOTTOMRIGHT", -6, 4, 86, "RIGHT")
 		row:SetScript("OnEnter", function(self)

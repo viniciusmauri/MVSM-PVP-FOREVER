@@ -52,15 +52,21 @@ local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	graphics = true, gfxPlaces = {},
 	weekly = true, weeklyX = 0, weeklyY = 60,
 	goldbank = true, goldTargets = {}, goldTargetAll = false, goldbankMode = "both",
+	barsets = true, barSets = {}, barUndo = {}, barSetKeys = true, barSetMacros = true, barSetBars = true, barSetUi = true, barSetGame = true, barSetAuto = true,
+	barcolor = true, barColorRange = { 0.9, 0.2, 0.15 }, barColorPower = { 0.3, 0.45, 1 },
+	resource = true, resStarted = false, resSize = 100, resWidth = 100, resHeight = 15, resHealth = true, resText = true, resCombat = false, resPlayer = true,
+	ring = true, ringWhere = "combat", ringSize = 56, ringBase = true, ringGcd = true, ringCast = true,
 	trinketglow = true, trinketGlowCombat = true }
 -- Idioma do primeiro uso segue o do cliente.
 DEFAULTS.lang = GetLocale() == "ptBR" and "pt" or "en"
+ns.DEFAULTS = DEFAULTS
 -- Original que faz a mesma coisa: com ele carregado, o módulo daqui fica desligado.
 local ORIGINAL = { auction = "Auctionator", trinketglow = "MiniTrinketGlow", tab = "PVPTabTarget", bars = "Bartender4", bag = "MBB", plates = "BetterBlizzPlates", way = "TomTom", pulse = "Doom_CooldownPulse", chat = "WhisperMessenger", friends = "FriendGroups", debuffs = "BigDebuffs", bags = "Bagnon", character = "DejaCharacterStats", gameframes = "BetterBlizzFrames", infobar = "Titan", bugs = "!BugGrabber", style = "EllesmereUI", combattext = "FontMagic", addonlist = "BetterBlizzAddons", wardrobe = "BetterWardrobe", modern = "W2UI", 
 	guide = "ZygorGuidesViewer", dialogue = "DialogueUI", upgrade = "Pawn", healframes = "DandersFrames", move = "BlizzMove", collections = "MountJournalEnhanced", 
 	conv = "Leatrix_Plus", queue = "BetterBlizzQueue", meter = "BetterDamageMeter",
 	chatbox = "Chattynator", lfg = "PremadeGroupsFilter", party = "FrameSort", gold = "MoneyLooter",
-	graphics = "PeaversPerformance", weekly = "WarbandNexus", goldbank = "WarbandNexus", travel = "TeleportMenu" }
+	graphics = "PeaversPerformance", weekly = "WarbandNexus", goldbank = "WarbandNexus", travel = "TeleportMenu",
+	barcolor = "tullaRange", resource = "SenseiClassResourceBar", ring = "UltimateMouseCursor" }
 
 --- Escreve uma linha no chat com o prefixo do addon.
 function ns.Print(msg)
@@ -132,12 +138,16 @@ local function Command(input)
 		ns.modules.reputation.Toggle()
 	elseif cmd == "chars" or cmd == "personagens" then
 		ns.modules.weekly.Toggle()
+	elseif cmd == "sobre" or cmd == "about" then
+		ns.modules.options.About()
+	elseif cmd == "patch" or cmd == "patches" then
+		ns.modules.options.Open("gamepatches")
 	elseif DEFAULTS[cmd] == true then
 		ns.db[cmd] = not ns.db[cmd]
 		ns.Print(cmd .. (ns.db[cmd] and ns.T(" ligado") or ns.T(" desligado")) .. ns.T(". Use /reload para aplicar."))
 	else
-		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm bags, /mvsm bugs, /mvsm way x y nome, /mvsm farm, /mvsm guide, /mvsm viagem, /mvsm rep, /mvsm chars"))
-		ns.Print(ns.T("Liga e desliga: /mvsm %s"):format("healframes, bars, plates, tab, way, pulse, chat, friends, debuffs, upgrade, character, gameframes, infobar, auction, conv, queue, talents, meter, chatbox, lfg, party, gold, move, collections, reagents, dialogue, graphics, goldbank"))
+		ns.Print(ns.T("/mvsm (janela), /mvsm install, /mvsm unlock, /mvsm bags, /mvsm bugs, /mvsm way x y nome, /mvsm farm, /mvsm guide, /mvsm viagem, /mvsm rep, /mvsm chars, /mvsm patch, /mvsm sobre"))
+		ns.Print(ns.T("Liga e desliga: /mvsm %s"):format("healframes, bars, plates, tab, way, pulse, chat, friends, debuffs, upgrade, character, gameframes, infobar, auction, conv, queue, talents, meter, chatbox, lfg, party, gold, move, collections, reagents, dialogue, graphics, goldbank, barsets, barcolor, resource, ring"))
 	end
 end
 
@@ -171,6 +181,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
 	if event == "ADDON_LOADED" then
 		if arg1 == "MVSM-UI-FOREVER" then
 			MVSMPVPDB = MVSMPVPDB or {}
+			ns.modules.settings.Load(MVSMPVPDB) -- antes das migrações, que valem para o que está em uso
 			ns.Migrate(MVSMPVPDB)
 			for key, value in pairs(DEFAULTS) do
 				if MVSMPVPDB[key] == nil then MVSMPVPDB[key] = value end

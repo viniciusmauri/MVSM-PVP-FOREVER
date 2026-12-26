@@ -218,6 +218,7 @@ function M.Bars()
 	ns.modules.gameframes.Refresh()
 	ns.modules.plates.Refresh()
 	ns.modules.meter.Refresh()
+	ns.modules.resource.Refresh()
 end
 
 --- Grava um estilo pronto e aplica.

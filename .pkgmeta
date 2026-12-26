@@ -4,6 +4,11 @@ package-as: MVSM-UI-FOREVER
 
 enable-nolib-creation: no
 
+# O que o CurseForge mostra em cada arquivo: a versão nova no topo.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 move-folders:
   MVSM-UI-FOREVER/MVSM-UI-FOREVER: MVSM-UI-FOREVER
   MVSM-UI-FOREVER/MVSM-UI_BGE: MVSM-UI_BGE

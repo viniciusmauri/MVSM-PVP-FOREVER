@@ -6,6 +6,7 @@ local M = {}
 ns.modules.chat = M
 
 local MAX_LINES, MAX_CHATS = 100, 30
+M.hidden = 0
 
 --- Acha o amigo Battle.net pelo BattleTag (o ID muda a cada sessão, então não é salvo).
 local function AccountID(battleTag)
@@ -38,6 +39,28 @@ function M.Names()
 	for name in pairs(ns.db.chats) do names[#names + 1] = name end
 	table.sort(names, function(a, b) return (ns.db.chats[a].time or 0) > (ns.db.chats[b].time or 0) end)
 	return names
+end
+
+--- Quantas mensagens ainda não foram vistas, a conversa mais recente com alguma e quem escreveu.
+-- M.hidden conta os sussurros cujo texto o jogo escondeu: só dá para ler no chat dele.
+function M.Unread()
+	local count, who = M.hidden, {}
+	for _, name in ipairs(M.Names()) do
+		local unread = ns.db.chats[name].unread
+		if unread > 0 then
+			count = count + unread
+			who[#who + 1] = { name, unread }
+		end
+	end
+	return count, who
+end
+
+--- Abre a conversa mais recente com mensagem nova, ou a aba como estava.
+function M.OpenUnread()
+	local _, who = M.Unread()
+	M.hidden = 0
+	if who[1] then M.selected = who[1][1] end
+	ns.modules.options.Open("chat")
 end
 
 --- Envia uma resposta. O histórico é gravado quando o jogo confirma o envio.
@@ -79,8 +102,11 @@ function M.Init()
 		events:RegisterEvent(event)
 	end
 	events:SetScript("OnEvent", function(_, event, text, sender, ...)
-		if issecretvalue(text) or issecretvalue(sender) then return end
 		local out = event:find("INFORM$") ~= nil
+		if issecretvalue(text) or issecretvalue(sender) then
+			if not out then M.hidden = M.hidden + 1 end
+			return
+		end
 		if event:find("_BN_") then
 			local bnSenderID = select(11, ...)
 			local info = bnSenderID and C_BattleNet.GetAccountInfoByID(bnSenderID)
