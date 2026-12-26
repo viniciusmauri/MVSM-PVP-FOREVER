@@ -95,13 +95,13 @@ function M.Init()
 			if mouse == "RightButton" and bag then M.ToggleBag() else ns.modules.install.Main() end
 		end)
 		icon:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-			GameTooltip:AddLine("MVSM UI")
-			GameTooltip:AddLine(ns.T("Clique: abrir o addon"), 1, 1, 1)
-			if bag then GameTooltip:AddLine(ns.T("Botão direito: botões dos addons"), 1, 1, 1) end
-			GameTooltip:Show()
+			ns.Tip:SetOwner(self, "ANCHOR_LEFT")
+			ns.Tip:AddLine("MVSM UI")
+			ns.Tip:AddLine(ns.T("Clique: abrir o addon"), 1, 1, 1)
+			if bag then ns.Tip:AddLine(ns.T("Botão direito: botões dos addons"), 1, 1, 1) end
+			ns.Tip:Show()
 		end)
-		icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		icon:SetScript("OnLeave", function() ns.Tip:Hide() end)
 		Place()
 	end
 	-- Sem o ícone não há como abrir a bolsa, então os botões ficam no minimapa.

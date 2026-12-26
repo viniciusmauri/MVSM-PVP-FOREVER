@@ -171,7 +171,7 @@ local function PaintDot(key)
 	dots[key]:SetVertexColor(color[1], color[2], color[3], 1)
 end
 
---- Chave liga/desliga de uma opção, com descrição e ação opcionais.
+--- Chave liga/desliga de uma opção, com descrição e ação opcionais. Devolve a função que redesenha.
 local function Toggle(parent, key, x, y, label, description, onChange)
 	local button = CreateFrame("Button", nil, parent)
 	button:SetSize(260, 34)
@@ -199,9 +199,10 @@ local function Toggle(parent, key, x, y, label, description, onChange)
 		if onChange then onChange() end
 	end)
 	Paint()
+	return Paint
 end
 
---- Linha "rótulo  -  valor  +", presa aos limites.
+--- Linha "rótulo  -  valor  +", presa aos limites. Devolve a função que relê o valor.
 local function Stepper(parent, x, y, label, key, step, low, high, onChange)
 	Text(parent, "GameFontHighlight", x, y - 6, label)
 	local value = Text(parent, "GameFontNormal", x + 176, y - 6, ns.db[key])
@@ -212,6 +213,7 @@ local function Stepper(parent, x, y, label, key, step, low, high, onChange)
 	end
 	Button(parent, "-", 24, function() Change(-1) end):SetPoint("TOPLEFT", x + 142, y)
 	Button(parent, "+", 24, function() Change(1) end):SetPoint("TOPLEFT", x + 226, y)
+	return function() value:SetText(ns.db[key]) end
 end
 
 --- Dropdown do próprio jogo. choices é uma lista de { valor, texto }.
@@ -679,8 +681,10 @@ local function BuildCharacter(page)
 	local T = ns.T
 	local character = ns.modules.character
 	local Refresh = character.Refresh
-	Module(page, "character", T("Atributos do personagem"), T("Nível, durabilidade e painel na tela do jogo"), T("Abrir personagem"),
-		function() character.Test() end)
+	Module(page, "character", T("Atributos do personagem"), T("Nível, durabilidade e painel na tela do jogo"))
+	local open = Button(page, T("Abrir personagem"), 150)
+	open:SetPoint("TOPRIGHT", 0, -4)
+	ns.Press(open, "CharacterMicroButton")
 	Toggle(page, "slotLevel", 0, -40, T("Nível nas peças"), nil, Refresh)
 	Toggle(page, "slotDurability", 270, -40, T("Durabilidade (%) nas peças"), nil, Refresh)
 	Toggle(page, "slotBar", 0, -70, T("Barra de durabilidade"), nil, Refresh)
@@ -715,15 +719,15 @@ local function BuildGameFrames(page)
 	Section(page, 0, -46, T("Aparência"))
 	Label(0, -64, T("Retrato"))
 	Choice(page, 100, -64, 150, { { "game", T("do jogo") }, { "class", T("Ícone da classe") } }, "gfPortrait", Refresh)
-	Stepper(page, 270, -64, T("Escala jogador (%)"), "gfScalePlayer", 5, 50, 200, game.Scale)
-	Stepper(page, 270, -94, T("Escala alvo (%)"), "gfScaleTarget", 5, 50, 200, game.Scale)
-	Stepper(page, 270, -124, T("Escala foco (%)"), "gfScaleFocus", 5, 50, 200, game.Scale)
+	Stepper(page, 270, -64, T("Escala alvo (%)"), "gfScaleTarget", 5, 50, 200, game.Scale)
+	Stepper(page, 270, -94, T("Escala foco (%)"), "gfScaleFocus", 5, 50, 200, game.Scale)
 	Toggle(page, "gfCastTimer", 0, -98, T("Tempo nas barras de cast"))
 	Section(page, 0, -200, T("Esconder"))
 	for i, entry in ipairs(game.HIDE) do
 		Toggle(page, entry[1], (i - 1) % 2 * 270, -218 - math.floor((i - 1) / 2) * 34, T(entry[2]), nil, Refresh)
 	end
 	Note(page, 0, -394, T("Cor, textura e moldura: aba Identidade visual."))
+	Note(page, 0, -420, T("Tamanho e estilo do seu frame: aba Meu frame."))
 end
 
 --- Extras de combate dos retratos e da tela.
@@ -738,7 +742,6 @@ local function BuildGameExtras(page)
 	Toggle(page, "gfCastIcon", 270, -94, T("Ícone na sua barra de cast"))
 	Toggle(page, "plateNoRealm", 270, -136, T("Nameplates sem o reino"), nil, ns.modules.plates.Refresh)
 	Toggle(page, "gfBigHealth", 270, -178, T("Vida grande no alvo e foco"), T("Cobre a mana"), game.Refresh)
-	Toggle(page, "gfBigHealthPlayer", 270, -220, T("Vida grande no jogador"), T("Cobre a sua mana"), game.Refresh)
 	Toggle(page, "gfPartyCast", 270, -268, T("Cast do grupo e do pet"), nil, ns.modules.castbars.Refresh)
 	Button(page, T("Testar"), 120, ns.modules.castbars.Test):SetPoint("TOPLEFT", 270, -310)
 	Section(page, 0, -150, T("Barras"))
@@ -879,6 +882,28 @@ local function Backdrops(page, top)
 	Note(page, 0, top - 214, T("Vale na hora em todas as janelas, inclusive a do personagem (tecla C). Barras acompanha a textura das barras, em Interface > Visual."))
 end
 
+--- Quadros para escolher uma moldura. shape como em borders.Paint. Devolve a função que os redesenha.
+local function BorderGrid(page, top, title, key, shape, size)
+	local T, borders = ns.T, ns.modules.borders
+	Section(page, 0, top, title)
+	local name = Text(page, "GameFontHighlight", 0, top - 22, "")
+	local function Name()
+		for _, entry in ipairs(borders.LIST) do
+			if entry[1] == ns.db[key] then return T(entry[2]) end
+		end
+	end
+	return Swatches(page, 0, top - 44, 5, size, size, borders.LIST, key, name, { none = T("Nenhuma"), Name = Name, tone = 0.24 }, -- claro o bastante para a moldura preta aparecer
+		function(art, entry) borders.Paint(art, entry, shape) end, borders.Refresh)
+end
+
+--- Molduras do minimapa, nas mesmas opções das outras.
+local function BuildMapBorder(page)
+	local T = ns.T
+	page.Refresh = BorderGrid(page, 0, T("MOLDURA DO MINIMAPA"), "mapBorder", "mapa", 100)
+	Note(page, 0, -272, T("Vale na hora e fica no lugar da borda do jogo. A cor é a da aba Molduras."))
+	Note(page, 0, -304, T("Com o minimapa girando junto com o personagem, a marca do norte do jogo continua por cima."))
+end
+
 --- Página das molduras, ao lado da interface moderna.
 local function BuildBorders(page)
 	local T, borders = ns.T, ns.modules.borders
@@ -886,19 +911,8 @@ local function BuildBorders(page)
 	local function Refresh()
 		for _, mark in ipairs(marks) do mark() end
 	end
-	local function Grid(top, title, key, portrait)
-		Section(page, 0, top, title)
-		local name = Text(page, "GameFontHighlight", 0, top - 22, "")
-		local function Name()
-			for _, entry in ipairs(borders.LIST) do
-				if entry[1] == ns.db[key] then return T(entry[2]) end
-			end
-		end
-		marks[#marks + 1] = Swatches(page, 0, top - 44, 5, 88, 88, borders.LIST, key, name, { none = T("Nenhuma"), Name = Name, tone = 0.24 }, -- claro o bastante para a moldura preta aparecer
-			function(art, entry) borders.Paint(art, entry, portrait) end, borders.Refresh)
-	end
-	Grid(0, T("MOLDURA DAS JANELAS"), "windowBorder")
-	Grid(-242, T("MOLDURA DOS RETRATOS (jogador, alvo e foco)"), "portraitBorder", true)
+	marks[1] = BorderGrid(page, 0, T("MOLDURA DAS JANELAS"), "windowBorder", nil, 88)
+	marks[2] = BorderGrid(page, -242, T("MOLDURA DOS RETRATOS (jogador, alvo e foco)"), "portraitBorder", "retrato", 88)
 	Text(page, "GameFontHighlight", 0, -492, T("Cor das molduras"))
 	Choice(page, 150, -486, 200, { { "own", T("Original") }, { "accent", T("Cor de destaque") } }, "borderColor", function()
 		borders.Refresh()
@@ -984,7 +998,6 @@ local SCREENS = {
 		if ns.modules.bagwindow.hooked then ns.modules.bagwindow.Open() else OpenAllBags() end
 	end,
 	wardrobe = function() ns.modules.wardrobe.Open() end,
-	character = function() ns.modules.character.Open() end,
 }
 
 --- Aba do Tab.
@@ -1006,6 +1019,7 @@ local function BuildMinimap(page)
 	Toggle(page, "bag", 0, -68, T("Juntar botões (como o MBB)"), T("Botão direito no ícone"))
 	Stepper(page, 0, -112, T("Botões por linha"), "bagRow", 1, 2, 12)
 	Button(page, T("Voltar o ícone ao lugar"), 200, function() minimap.Reset() end):SetPoint("TOPLEFT", 0, -148)
+	Note(page, 0, -190, T("Moldura do minimapa: Interface moderna, no topo da janela."))
 end
 
 -- peças usadas pelas abas da OptionsExtra.lua e pelo filtro de grupos
@@ -1169,7 +1183,7 @@ local function Build()
 		{ "PvE", {
 			{ T("Guia"), { extra.guide, extra.travel, extra.reputation } } } },
 		{ T("Na tela"), {
-			{ T("Interface"), { { T("Visual"), BuildStyle, "style" }, { T("Retratos"), BuildGameFrames, "gameframes" }, { T("Extras"), BuildGameExtras, "gameframes" }, { T("Combate"), BuildCombatText, "combattext" }, extra.ring } },
+			{ T("Interface"), { { T("Visual"), BuildStyle, "style" }, { T("Meu frame"), M.BuildMyFrame, "myframe" }, { T("Retratos"), BuildGameFrames, "gameframes" }, { T("Extras"), BuildGameExtras, "gameframes" }, { T("Combate"), BuildCombatText, "combattext" }, extra.ring } },
 			{ T("Barras de ação"), { { T("Barras"), BuildBars, "bars" }, extra.barcolor, extra.resource, { T("Cooldowns"), BuildPulse, "pulse" } } },
 			{ T("Aliados"), { extra.healframes, extra.party } },
 			{ "Nameplates", { { T("Texto e alvo"), BuildPlates, "plates" }, extra.plates, extra.plateauras } },
@@ -1200,9 +1214,9 @@ local function Build()
 	-- a interface moderna abre pelo botão do topo, fora do menu lateral
 	local modern = { group = T("Geral"), pages = {}, subs = {} }
 	hubs[#hubs + 1] = modern
-	for i, entry in ipairs({ { T("Interface moderna"), BuildModern, "modern" }, { T("Molduras"), BuildBorders } }) do
+	for i, entry in ipairs({ { T("Interface moderna"), BuildModern, "modern" }, { T("Molduras"), BuildBorders }, { T("Moldura do minimapa"), BuildMapBorder } }) do
 		modern.pages[i] = Page(entry)
-		modern.subs[i] = Sub(modern, i, entry, 180)
+		modern.subs[i] = Sub(modern, i, entry, 177)
 	end
 	modern.tab = Button(panel, T("Interface moderna"), 140, function() Show(modern) end)
 	modern.tab:SetPoint("TOPRIGHT", -174, -10)

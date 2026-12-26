@@ -2,6 +2,24 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.3.1
+
+**What's new**
+
+- My frame, under Interface: health and resource bars on your unit frame in any size, pulling the corner on screen, with a choice of border, color, text and portrait.
+- The guide opens by itself when you accept a quest. In combat it waits for the fight to end; you can turn it off in the Guide tab.
+- Borders on the minimap too: the eight designs, under Modern interface > Minimap border.
+- Fixed the blocked action and unit frame health errors in combat: the addon code no longer touches the game menu, tooltips and character screen.
+- Clicking honor or currencies on the info bar opens the character screen, no longer the currency tab directly.
+
+**O que há de novo**
+
+- Meu frame, em Interface: barras de vida e recurso do seu retrato no tamanho que você quiser, puxando o canto na tela, com escolha de moldura, cor, texto e retrato.
+- O guia abre sozinho quando você aceita uma missão. Em combate, espera a luta acabar; dá para desligar na aba Guia.
+- Molduras também no minimapa: os oito desenhos, em Interface moderna > Moldura do minimapa.
+- Correção dos erros de ação bloqueada e de vida dos frames em combate: menu do jogo, dicas e tela do personagem não são mais tocados pelo código do addon.
+- Clicar na honra ou nas moedas da barra de informações abre a tela do personagem, não mais direto a aba de moedas.
+
 ## 1.3.0
 
 **What's new**

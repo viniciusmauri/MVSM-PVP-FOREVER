@@ -74,11 +74,11 @@ end
 
 local function Tip(_, entry)
 	if entry.type == "spell" then
-		GameTooltip:SetSpellByID(entry.id)
+		ns.Tip:SetSpellByID(entry.id)
 	elseif entry.type == "toy" then
-		GameTooltip:SetToyByItemID(entry.id)
+		ns.Tip:SetToyByItemID(entry.id)
 	else
-		GameTooltip:SetItemByID(entry.id)
+		ns.Tip:SetItemByID(entry.id)
 	end
 end
 

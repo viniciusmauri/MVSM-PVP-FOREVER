@@ -1,5 +1,5 @@
 -- Molduras: uma das molduras do MVSM UI em volta das janelas que a Style.lua e a Windows.lua vestem, e um anel em volta
--- dos retratos do jogador, do alvo e do foco. Desenho próprio. Sem moldura escolhida nada é criado; vale na hora.
+-- dos retratos do jogador, do alvo e do foco e do minimapa. Desenho próprio. Sem moldura escolhida nada é criado; vale na hora.
 local _, ns = ...
 
 local M = {}
@@ -24,9 +24,9 @@ local WIDE, TALL = 120, 90 -- menor que isto os cantos se encostam
 local windows = setmetatable({}, { __mode = "k" }) -- janela -> { textura, só depois da primeira escolha }
 local rings = setmetatable({}, { __mode = "k" }) -- retrato -> { textura, à mostra? }
 
---- Pinta uma textura com uma das molduras; portrait escolhe o anel.
-function M.Paint(texture, entry, portrait)
-	texture:SetTexture(ROOT .. entry[1] .. (portrait and "-retrato.tga" or ".tga"))
+--- Pinta uma textura com uma das molduras. shape: nil é a de janela; "retrato" e "mapa", os anéis.
+function M.Paint(texture, entry, shape)
+	texture:SetTexture(ROOT .. entry[1] .. (shape and "-" .. shape or "") .. ".tga")
 	local tinted = entry[3] or ns.db.borderColor == "accent"
 	texture:SetDesaturated(tinted)
 	if tinted then
@@ -72,7 +72,7 @@ local function DrawRing(portrait, ring)
 			ring.art:SetPoint("TOPLEFT", portrait, -out, out)
 			ring.art:SetPoint("BOTTOMRIGHT", portrait, out, -out)
 		end
-		M.Paint(ring.art, entry, true)
+		M.Paint(ring.art, entry, "retrato")
 	end
 	if ring.art then ring.art:SetShown(entry ~= nil) end
 end
@@ -100,8 +100,43 @@ function M.Portrait(portrait, on)
 	DrawRing(portrait, ring)
 end
 
+local MAP = 248 / 198 -- lado do anel em relação ao minimapa
+local map -- anel do minimapa
+local cleared -- arte do jogo que o anel cobre
+
+--- Anel do minimapa, no lugar da borda do jogo. Com o minimapa girando, o jogo aponta o norte na própria borda: ela fica.
+function M.Map()
+	local entry = byKey[ns.db.mapBorder]
+	if entry and Minimap and MinimapBackdrop then
+		if not map then
+			map = MinimapBackdrop:CreateTexture(nil, "OVERLAY", nil, 1) -- abaixo da seta do norte
+			map:SetPoint("CENTER", Minimap)
+		end
+		local size = Minimap:GetWidth() * MAP
+		map:SetSize(size, size)
+		M.Paint(map, entry, "mapa")
+	end
+	if map then map:SetShown(entry ~= nil) end
+	if not (map and MinimapCompassTexture) then return end
+	local under = MinimapCompassTextureUnderlay
+	local target = entry and (C_CVar.GetCVarBool("rotateMinimap") and under or MinimapCompassTexture) or nil
+	if cleared and cleared ~= target then cleared:SetAlpha(1) end
+	if target then target:SetAlpha(0) end
+	cleared = target
+end
+
 --- Aplica a escolha nova na hora, inclusive nas janelas abertas.
 function M.Refresh()
 	for frame, window in pairs(windows) do Draw(frame, window) end
 	for portrait, ring in pairs(rings) do DrawRing(portrait, ring) end
+	M.Map()
+end
+
+function M.Init()
+	M.Map()
+	local events = CreateFrame("Frame")
+	events:RegisterEvent("CVAR_UPDATE")
+	events:SetScript("OnEvent", function(_, _, name)
+		if name == "rotateMinimap" then M.Map() end
+	end)
 end

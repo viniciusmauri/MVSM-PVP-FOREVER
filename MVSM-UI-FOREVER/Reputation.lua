@@ -141,14 +141,14 @@ local function PaintQuest(row, step)
 end
 
 local function Tip(_, entry)
-	GameTooltip:SetText(entry.name)
+	ns.Tip:SetText(entry.name)
 	if entry.often then
-		GameTooltip:AddLine(entry.text, 1, 1, 1, true)
-		if entry.reward then GameTooltip:AddLine(entry.reward, 1, 1, 1) end
-		GameTooltip:AddLine(ns.T("Clique: seguir no marcador do jogo."), 0.6, 0.6, 0.6, true)
+		ns.Tip:AddLine(entry.text, 1, 1, 1, true)
+		if entry.reward then ns.Tip:AddLine(entry.reward, 1, 1, 1) end
+		ns.Tip:AddLine(ns.T("Clique: seguir no marcador do jogo."), 0.6, 0.6, 0.6, true)
 	else
-		GameTooltip:AddLine(entry.level, 1, 1, 1)
-		GameTooltip:AddLine(ns.T("Clique: mostrar na barra de reputação do jogo."), 0.6, 0.6, 0.6, true)
+		ns.Tip:AddLine(entry.level, 1, 1, 1)
+		ns.Tip:AddLine(ns.T("Clique: mostrar na barra de reputação do jogo."), 0.6, 0.6, 0.6, true)
 	end
 end
 

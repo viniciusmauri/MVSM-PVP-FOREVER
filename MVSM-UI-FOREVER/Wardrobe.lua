@@ -339,11 +339,11 @@ end
 local function RowTooltip(row)
 	if not row.group then return end
 	local set = row.group.set
-	GameTooltip:SetOwner(row, "ANCHOR_LEFT")
-	GameTooltip:SetText(set.name)
-	if set.label then GameTooltip:AddLine(set.label, 1, 0.82, 0) end
-	GameTooltip:AddLine(ns.T("Clique: ver. Direito: favorito. Shift: lista de coleta."), 0.6, 0.6, 0.6)
-	GameTooltip:Show()
+	ns.Tip:SetOwner(row, "ANCHOR_LEFT")
+	ns.Tip:SetText(set.name)
+	if set.label then ns.Tip:AddLine(set.label, 1, 0.82, 0) end
+	ns.Tip:AddLine(ns.T("Clique: ver. Direito: favorito. Shift: lista de coleta."), 0.6, 0.6, 0.6)
+	ns.Tip:Show()
 end
 
 --- Menu de filtros e ordem. Em cada grupo vale uma opção só, para a lista nunca zerar por engano.
@@ -414,7 +414,7 @@ local function Row(i)
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	row:SetScript("OnClick", Click)
 	row:SetScript("OnEnter", RowTooltip)
-	row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	row:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	return row
 end
 
@@ -446,16 +446,16 @@ local function Piece(view, i)
 		local piece = self.piece
 		if not piece then return end
 		local info = C_TransmogCollection.GetSourceInfo(piece.appearanceID)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(info and info.name or "...")
-		GameTooltip:AddLine(ns.T(piece.collected and "Coletado" or "Falta coletar"),
+		ns.Tip:SetOwner(self, "ANCHOR_TOP")
+		ns.Tip:SetText(info and info.name or "...")
+		ns.Tip:AddLine(ns.T(piece.collected and "Coletado" or "Falta coletar"),
 			piece.collected and 0.3 or 0.9, piece.collected and 0.9 or 0.3, 0.3)
 		for _, line in ipairs(M.Origin(piece.appearanceID) or { ns.T("origem não informada pelo jogo") }) do
-			GameTooltip:AddLine(line, 0.8, 0.8, 0.8, true)
+			ns.Tip:AddLine(line, 0.8, 0.8, 0.8, true)
 		end
-		GameTooltip:Show()
+		ns.Tip:Show()
 	end)
-	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	button:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	return button
 end
 

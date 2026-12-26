@@ -4,7 +4,7 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.3.0.
+Autor: Mauri. Versão: 1.3.1.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
@@ -19,6 +19,14 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 | ![Molduras de janelas e retratos](media/02-molduras.jpg)<br>Molduras de janelas e retratos | ![Tema, fonte e texturas](media/03-visual.jpg)<br>Tema, fonte e texturas |
 | ![Personagem](media/04-personagem.jpg)<br>Personagem (atributos e disposição são outros no Forever) | ![Conjuntos de transmog](media/05-conjuntos.jpg)<br>Conjuntos de transmog |
 | ![Bolsas](media/06-bolsas.jpg)<br>Bolsas (o filtro e a sigla de expansão são só do Retail) |   |
+
+## Novidades da 1.3.1
+
+- Meu frame, em Interface: barras de vida e recurso do seu retrato no tamanho que você quiser, puxando o canto na tela, com escolha de moldura, cor, texto e retrato.
+- O guia abre sozinho quando você aceita uma missão. Em combate, espera a luta acabar; dá para desligar na aba Guia.
+- Molduras também no minimapa: os oito desenhos, em Interface moderna > Moldura do minimapa.
+- Correção dos erros de ação bloqueada e de vida dos frames em combate: menu do jogo, dicas e tela do personagem não são mais tocados pelo código do addon.
+- Clicar na honra ou nas moedas da barra de informações abre a tela do personagem, não mais direto a aba de moedas.
 
 ## Novidades da 1.3.0
 
@@ -46,7 +54,7 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 
 ### PvE e farm
 
-- Guia (`/mvsm guide`): ordem das missões da zona, receitas que ainda sobem a profissão e onde você já coletou cada material. Tudo vem dos dados do jogo, sem roteiro pronto.
+- Guia (`/mvsm guide`): ordem das missões da zona, receitas que ainda sobem a profissão e onde você já coletou cada material. Tudo vem dos dados do jogo, sem roteiro pronto. Abre sozinho quando você aceita uma missão, fora de combate e de instância (dá para desligar).
 - Farm de gold (`/mvsm farm`): sessão com ouro, saque e valor por hora, pontos de plantas e minérios no mapa e no minimapa e rota da zona.
 - Viagem rápida (`/mvsm viagem`): pedra de regresso, aparelhos de engenharia e teleportes e portais de mago, xamã e druida, com a recarga.
 - Reputação (`/mvsm rep`): quanto falta em cada facção e no posto de PvP, e as missões diárias e semanais em aberto.
@@ -70,9 +78,10 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 - Visual moderno em todas as janelas do jogo, com cor de destaque, fonte e textura à escolha. Dá para desligar por grupo de janelas.
 - Temas: MVSM, Quadrinhos (com texturas próprias de gibi) e Pixel.
 - Textura de fundo das janelas, no botão Interface moderna: 20 texturas próprias em miniatura, na cor de destaque e em três intensidades. Vale na hora em todas as janelas que o addon veste, inclusive a do personagem (tecla C). De início acompanha a textura das barras.
-- Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco. Vêm desligadas.
+- Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco e para o minimapa. Vêm desligadas.
 - Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
-- Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande, tempo de cast e barras de cast do grupo e do pet.
+- Meu frame, em Interface > Meu frame: barras próprias de vida e recurso no seu retrato, com largura e altura à escolha (nos botões ou puxando o canto na tela), moldura, cor, textos e retrato opcional. Vem desligado e só foi testado em simulação.
+- Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande no alvo e no foco, tempo de cast e barras de cast do grupo e do pet.
 - Barras de ação, aviso de cooldown pronto, texto de combate e medidor de dano do jogo com o mesmo visual.
 - Copiar perfil: cada personagem e conjunto de talentos tem um perfil que se salva sozinho alguns segundos depois de cada mudança. Um clique copia para outro personagem a configuração do addon, o layout do Modo de Edição, os ajustes do jogo mexidos pelo addon, as barras, as teclas e as macros, e dá para escolher o que vai. Na mesma classe a cópia é exata, com cada magia no rank que o personagem tem; em outra, kick, defensivos, stun, CC, mobilidade, dispel, purge e burst vão para os mesmos botões (a lista de magias foi escrita à mão e ainda não foi conferida no jogo: a que estiver errada só não é movida). Desfazer volta ao que havia antes. As mudanças podem valer só para um personagem ou para a conta inteira.
 - Cor dos botões: o ícone fica vermelho fora de alcance e azul sem recurso, nas barras 1 a 8, com cores à sua escolha.

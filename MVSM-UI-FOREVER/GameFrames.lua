@@ -127,8 +127,7 @@ local big = setmetatable({}, { __mode = "k" }) -- barra do jogo -> barra grande
 local function BigHealth(set)
 	local game, unit = set.health, set.unit
 	if not game then return end
-	local on
-	if unit == "player" then on = ns.db.gfBigHealthPlayer else on = ns.db.gfBigHealth end
+	local on = ns.db.gfBigHealth and unit ~= "player" -- o seu frame tem barras próprias, na MyFrame.lua
 	local bar = big[game]
 	if not bar then
 		if not on or InCombatLockdown() then return end
@@ -315,6 +314,7 @@ function M.Refresh()
 			end
 		end
 	end
+	ns.modules.myframe.Refresh()
 end
 
 --- Escala de cada retrato (fora de combate; só toca em quem saiu dos 100%).
@@ -409,7 +409,7 @@ local swords = setmetatable({}, { __mode = "k" }) -- retrato -> ícone
 function M.Status()
 	if not M.running then return end
 	for _, set in ipairs(M.Frames()) do
-		local bar = set.health
+		local bar = ns.modules.myframe.Bar(set.unit) or set.health
 		if bar and (ns.db.gfAbsorb or absorbs[bar]) then
 			if not absorbs[bar] then
 				absorbs[bar] = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -469,12 +469,12 @@ function M.Init()
 	end)
 	local status = CreateFrame("Frame")
 	-- um quadro por unidade: RegisterUnitEvent não aceita a lista toda
-	for _, unit in ipairs({ "player", "target", "focus" }) do
+	for _, unit in ipairs({ "target", "focus" }) do
 		local health = CreateFrame("Frame")
 		health:RegisterUnitEvent("UNIT_HEALTH", unit)
 		health:RegisterUnitEvent("UNIT_MAXHEALTH", unit)
 		health:SetScript("OnEvent", function()
-			if ns.db.gfBigHealth or ns.db.gfBigHealthPlayer then M.Health(unit) end
+			if ns.db.gfBigHealth then M.Health(unit) end
 		end)
 	end
 	status:RegisterEvent("UNIT_ABSORB_AMOUNT_CHANGED")

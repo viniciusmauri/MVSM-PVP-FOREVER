@@ -43,11 +43,11 @@ end
 local function Tooltip(row)
 	local item = row.item
 	if not item then return end
-	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	GameTooltip:SetHyperlink(item.link)
-	GameTooltip:AddDoubleLine(ns.T("Quantidade"), item.count, 0.7, 0.7, 0.7, 1, 1, 1)
-	GameTooltip:AddDoubleLine(ns.T("Valor somado"), M.Coin(item.value), 0.7, 0.7, 0.7, 1, 1, 1)
-	GameTooltip:Show()
+	ns.Tip:SetOwner(row, "ANCHOR_RIGHT")
+	ns.Tip:SetHyperlink(item.link)
+	ns.Tip:AddDoubleLine(ns.T("Quantidade"), item.count, 0.7, 0.7, 0.7, 1, 1, 1)
+	ns.Tip:AddDoubleLine(ns.T("Valor somado"), M.Coin(item.value), 0.7, 0.7, 0.7, 1, 1, 1)
+	ns.Tip:Show()
 end
 
 local function Row(index)
@@ -70,7 +70,7 @@ local function Row(index)
 	ns.Font(row.name, 13)
 	row:EnableMouse(true)
 	row:SetScript("OnEnter", Tooltip)
-	row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	row:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	return row
 end
 

@@ -207,6 +207,25 @@ local function OnQuest(event, questID)
 	end)
 end
 
+--- Missão que a pessoa pegou de um NPC ou item. As que o jogo dá sozinho ao entrar numa área não contam.
+local function Picked(questID)
+	local index = C_QuestLog.GetLogIndexForQuestID(questID)
+	local info = index and C_QuestLog.GetInfo(index)
+	return info and not (info.isHidden or info.isTask or info.isBounty or C_QuestLog.IsWorldQuest(questID))
+end
+
+local waiting -- há missão nova esperando o combate acabar
+
+--- Missão aceita: abre o guia, se a pessoa quiser. Em combate fica para depois; em instância o guia não tem o que mostrar.
+local function OnPicked()
+	if not (waiting and ns.db.guideOpen) or IsInInstance() then
+		waiting = nil
+	elseif not InCombatLockdown() then
+		waiting = nil
+		M.Open()
+	end
+end
+
 --- Seguir outra coisa no jogo encerra o guia, para ele não brigar com a escolha.
 local function OnTrack()
 	local step = following
@@ -384,7 +403,7 @@ function M.Init()
 	if not ns.Enabled("guide") then return end
 	OnXP()
 	local events = CreateFrame("Frame")
-	for _, event in ipairs({ "PLAYER_XP_UPDATE", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_ACCEPTED", "SUPER_TRACKING_CHANGED" }) do
+	for _, event in ipairs({ "PLAYER_XP_UPDATE", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_ACCEPTED", "SUPER_TRACKING_CHANGED", "PLAYER_REGEN_ENABLED" }) do
 		events:RegisterEvent(event)
 	end
 	events:SetScript("OnEvent", function(_, event, questID)
@@ -392,8 +411,18 @@ function M.Init()
 			OnXP()
 		elseif event == "SUPER_TRACKING_CHANGED" then
 			OnTrack()
+		elseif event == "PLAYER_REGEN_ENABLED" then
+			OnPicked()
 		else
 			OnQuest(event, questID)
+			if event == "QUEST_ACCEPTED" and ns.db.guideOpen then
+				-- o registro muda um instante depois
+				C_Timer.After(0.5, function()
+					if not Picked(questID) then return end
+					waiting = true
+					OnPicked()
+				end)
+			end
 		end
 	end)
 end

@@ -77,7 +77,7 @@ local function Verdict(result)
 end
 
 local function Tooltip(tooltip, data)
-	if not ns.db.upTooltip or tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
+	if not ns.db.upTooltip or tooltip ~= GameTooltip and tooltip ~= ns.Tip and tooltip ~= ItemRefTooltip then return end
 	if not data or not data.id or issecretvalue(data.id) then return end
 	local _, link = TooltipUtil.GetDisplayedItem(tooltip)
 	if not link or issecretvalue(link) then return end
@@ -147,11 +147,11 @@ local function Create()
 	close:SetScript("OnClick", function() M.Next() end)
 	toast:SetScript("OnEnter", function(self)
 		if not self.entry then return end
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetHyperlink(self.entry.link)
-		GameTooltip:Show()
+		ns.Tip:SetOwner(self, "ANCHOR_TOP")
+		ns.Tip:SetHyperlink(self.entry.link)
+		ns.Tip:Show()
 	end)
-	toast:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	toast:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	toast:Hide()
 	ns.modules.own.Add(toast, { lock = { -26, -3 }, x = "upX", y = "upY", start = { 0, -230 }, half = HEIGHT / 2 })
 end
