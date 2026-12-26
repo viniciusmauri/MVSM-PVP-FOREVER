@@ -220,12 +220,12 @@ function M.Init()
 		if click == "RightButton" then ns.modules.options.Open("bugs") else M.Toggle() end
 	end)
 	button:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-		GameTooltip:AddLine(ns.T("Erros de addons"))
-		GameTooltip:AddLine(("%d %s"):format(#M.List("current"), ns.T("nesta sessão")), 1, 1, 1)
-		GameTooltip:Show()
+		ns.Tip:SetOwner(self, "ANCHOR_LEFT")
+		ns.Tip:AddLine(ns.T("Erros de addons"))
+		ns.Tip:AddLine(("%d %s"):format(#M.List("current"), ns.T("nesta sessão")), 1, 1, 1)
+		ns.Tip:Show()
 	end)
-	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	button:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	for _, bug in ipairs(waiting) do M.Add(bug) end
 	waiting = {}
 	M.Update()

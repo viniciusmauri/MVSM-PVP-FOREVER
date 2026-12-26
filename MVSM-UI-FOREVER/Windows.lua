@@ -886,7 +886,7 @@ function M.Init()
 	end
 	if not off.tooltip then
 		if SharedTooltip_SetBackdropStyle then hooksecurefunc("SharedTooltip_SetBackdropStyle", Tooltip) end
-		for _, name in ipairs({ "GameTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ItemRefShoppingTooltip1",
+		for _, name in ipairs({ "GameTooltip", "MVSMPVPTooltip", "ItemRefTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ItemRefShoppingTooltip1",
 			"ItemRefShoppingTooltip2", "EmbeddedItemTooltip", "SettingsTooltip" }) do
 			if _G[name] then Tooltip(_G[name]) end
 		end

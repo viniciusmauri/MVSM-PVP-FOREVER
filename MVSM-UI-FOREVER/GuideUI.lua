@@ -76,8 +76,8 @@ VIEW.level = {
 	end,
 	Click = function(step) M.Follow(step) end,
 	Tip = function(step)
-		GameTooltip:AddLine(step.zone, 0.8, 0.8, 0.8)
-		GameTooltip:AddLine(step.text, 1, 1, 1, true)
+		ns.Tip:AddLine(step.zone, 0.8, 0.8, 0.8)
+		ns.Tip:AddLine(step.text, 1, 1, 1, true)
 		return "Clique: o marcador do jogo aponta para lá."
 	end,
 }
@@ -119,14 +119,14 @@ VIEW.craft = {
 		end
 	end,
 	Tip = function(step)
-		if step.source and step.source ~= "" then GameTooltip:AddLine(step.source, 1, 1, 1, true) end
+		if step.source and step.source ~= "" then ns.Tip:AddLine(step.source, 1, 1, 1, true) end
 		if step.kind == "craft" then
 			for _, reagent in ipairs(M.Reagents(step.id)) do
 				local enough = reagent.have >= reagent.need
-				GameTooltip:AddLine(("%s  %d/%d"):format(reagent.name, reagent.have, reagent.need), enough and 0.5 or 1, enough and 0.9 or 0.5, 0.4)
+				ns.Tip:AddLine(("%s  %d/%d"):format(reagent.name, reagent.have, reagent.need), enough and 0.5 or 1, enough and 0.9 or 0.5, 0.4)
 			end
-			if step.tries > 1 then GameTooltip:AddLine(ns.T("A chance de subir não é informada pelo jogo; a ordem usa uma estimativa."), 0.6, 0.6, 0.6, true) end
-			if not step.priced then GameTooltip:AddLine(ns.T("Falta o preço de algum material: faça uma busca completa na casa de leilões."), 0.6, 0.6, 0.6, true) end
+			if step.tries > 1 then ns.Tip:AddLine(ns.T("A chance de subir não é informada pelo jogo; a ordem usa uma estimativa."), 0.6, 0.6, 0.6, true) end
+			if not step.priced then ns.Tip:AddLine(ns.T("Falta o preço de algum material: faça uma busca completa na casa de leilões."), 0.6, 0.6, 0.6, true) end
 		end
 		return step.kind == "gather" and "Clique: abrir na profissão." or "Clique: abrir a receita. Direito: pôr ou tirar os materiais da aba Farm."
 	end,
@@ -165,7 +165,7 @@ VIEW.farm = {
 	end,
 	Tip = function(item)
 		if item.where then
-			GameTooltip:AddLine(ns.T("Zona em que você mais coletou: %s"):format(item.where.zone), 1, 1, 1, true)
+			ns.Tip:AddLine(ns.T("Zona em que você mais coletou: %s"):format(item.where.zone), 1, 1, 1, true)
 			return "Clique: marcador no ponto. A rota da zona fica em Farm de gold."
 		end
 		return "O guia mostra só lugares em que você já coletou."
@@ -253,11 +253,11 @@ end
 
 local function Tooltip(row)
 	if not row.step then return end
-	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	GameTooltip:SetText(row.step.name)
+	ns.Tip:SetOwner(row, "ANCHOR_RIGHT")
+	ns.Tip:SetText(row.step.name)
 	local help = View().Tip(row.step)
-	GameTooltip:AddLine(ns.T(help), 0.6, 0.6, 0.6, true)
-	GameTooltip:Show()
+	ns.Tip:AddLine(ns.T(help), 0.6, 0.6, 0.6, true)
+	ns.Tip:Show()
 end
 
 local function Row(i)
@@ -287,7 +287,7 @@ local function Row(i)
 	end)
 	ns.modules.own.Grip(row, window)
 	row:SetScript("OnEnter", Tooltip)
-	row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	row:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	return row
 end
 
@@ -305,11 +305,11 @@ local function Icon(i)
 	button:SetScript("OnClick", function(self) if self.profession then Choose(self.profession) end end)
 	button:SetScript("OnEnter", function(self)
 		if not self.profession then return end
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(("%s  %d/%d"):format(self.profession.name, self.profession.skill, self.profession.max))
-		GameTooltip:Show()
+		ns.Tip:SetOwner(self, "ANCHOR_TOP")
+		ns.Tip:SetText(("%s  %d/%d"):format(self.profession.name, self.profession.skill, self.profession.max))
+		ns.Tip:Show()
 	end)
-	button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	button:SetScript("OnLeave", function() ns.Tip:Hide() end)
 	return button
 end
 
@@ -418,6 +418,14 @@ end
 function M.Toggle()
 	if not window then Create() end
 	window:SetShown(not window:IsShown())
+end
+
+--- Abre na aba Level, sem fechar se já estiver aberta.
+function M.Open()
+	if window and window:IsShown() then return M.Refresh() end
+	if not window then Create() end
+	Switch("level")
+	window:Show()
 end
 
 table.insert(ns.modules.unlock.ELEMENTS, { "Guia", WIDTH, HALF * 2, function() return ns.db.guideX, ns.db.guideY end,

@@ -287,6 +287,8 @@ function M.Base()
 	return 0.06, 0.06, 0.065
 end
 
+local microBack -- fundo do menu do jogo
+
 --- Veste uma janela: apaga a arte do jogo e desenha o fundo liso com o filete em cima.
 function M.Theme(frame, over)
 	local t = themed[frame]
@@ -310,12 +312,13 @@ function M.Theme(frame, over)
 	t.back:SetColorTexture(r, g, b, t.over and 0 or ns.db.modernAlpha / 100)
 	for _, line in ipairs(t.lines) do line:SetColorTexture(0, 0, 0, 1) end
 	if ns.modules.themes.Get() then ns.modules.themes.Window(frame, t, M.Accent()) end
-	if not t.over and frame ~= MicroMenu then ns.modules.backdrop.Add(frame, t.back) end
+	if not t.over and frame ~= microBack then ns.modules.backdrop.Add(frame, t.back) end
 	for _, key in ipairs(PARTS) do Hide(frame[key]) end
 	Flatten(frame.Inset)
 end
 
---- Deixa os botões do menu do jogo em uma cor só.
+--- Deixa os botões do menu do jogo em uma cor só. O fundo é um quadro à parte: qualquer textura nossa dentro do
+--- MicroMenu contamina o Layout dele, e em combate o jogo bloqueia o MicroMenuContainer:SetSize().
 local function Micro()
 	for _, name in ipairs(M.MICRO) do
 		local button = _G[name]
@@ -329,7 +332,20 @@ local function Micro()
 			end
 		end
 	end
-	if MicroMenu then M.Theme(MicroMenu) end
+	if not MicroMenu then return end
+	if not microBack then
+		microBack = CreateFrame("Frame", nil, UIParent)
+		microBack:SetAllPoints(MicroMenu)
+		local function Follow()
+			microBack:SetFrameStrata(MicroMenu:GetFrameStrata())
+			microBack:SetFrameLevel(math.max(MicroMenu:GetFrameLevel() - 1, 0))
+			microBack:SetShown(MicroMenu:IsVisible())
+		end
+		MicroMenu:HookScript("OnShow", Follow)
+		MicroMenu:HookScript("OnHide", Follow)
+		Follow()
+	end
+	M.Theme(microBack)
 end
 
 local titleLines = setmetatable({}, { __mode = "k" })

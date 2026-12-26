@@ -103,11 +103,11 @@ function ns.ListWindow(name, options)
 		row.under = Label(row, "GameFontDisable", 11, "BOTTOMRIGHT", -6, 4, 86, "RIGHT")
 		row:SetScript("OnEnter", function(self)
 			if not self.item then return end
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			ns.Tip:SetOwner(self, "ANCHOR_RIGHT")
 			options.Tip(self, self.item)
-			GameTooltip:Show()
+			ns.Tip:Show()
 		end)
-		row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		row:SetScript("OnLeave", function() ns.Tip:Hide() end)
 		ns.modules.own.Grip(row, window)
 		if options.Setup then options.Setup(row) end
 		window.rows[i] = row

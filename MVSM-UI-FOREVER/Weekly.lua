@@ -82,12 +82,12 @@ local function Tooltip(row)
 	local entry = row.entry
 	if not entry or not entry.char.week then return end -- linha de um personagem já removido
 	local week = entry.char.week
-	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	GameTooltip:AddLine(ns.Short(entry.name))
-	GameTooltip:AddDoubleLine(ns.T("Visto em"), date("%d/%m %H:%M", week.seen), 1, 1, 1, 1, 1, 1)
-	if week.top then GameTooltip:AddDoubleLine(ns.T("Posto máximo na semana em que foi visto"), week.top, 1, 1, 1, 1, 1, 1) end
-	if not entry.me then GameTooltip:AddLine(ns.T("Clique direito: tirar do painel"), 0.6, 0.6, 0.6) end
-	GameTooltip:Show()
+	ns.Tip:SetOwner(row, "ANCHOR_RIGHT")
+	ns.Tip:AddLine(ns.Short(entry.name))
+	ns.Tip:AddDoubleLine(ns.T("Visto em"), date("%d/%m %H:%M", week.seen), 1, 1, 1, 1, 1, 1)
+	if week.top then ns.Tip:AddDoubleLine(ns.T("Posto máximo na semana em que foi visto"), week.top, 1, 1, 1, 1, 1, 1) end
+	if not entry.me then ns.Tip:AddLine(ns.T("Clique direito: tirar do painel"), 0.6, 0.6, 0.6) end
+	ns.Tip:Show()
 end
 
 --- Redesenha o painel aberto.
@@ -166,9 +166,9 @@ local function Create()
 		end
 		ns.modules.own.Grip(row, window)
 		row:SetScript("OnEnter", Tooltip)
-		row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		row:SetScript("OnLeave", function() ns.Tip:Hide() end)
 		row:SetScript("OnClick", function(self)
-			GameTooltip:Hide()
+			ns.Tip:Hide()
 			if self.entry then M.Forget(self.entry.name) end
 		end)
 		window.rows[i] = row

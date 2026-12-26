@@ -229,23 +229,12 @@ end
 
 local arrow
 
---- Abre a janela de personagem do jogo (clique no menu do addon).
-function M.Open()
-	if InCombatLockdown() then return end
-	if not (PaperDollFrame and PaperDollFrame:IsVisible()) then ToggleCharacter("PaperDollFrame") end
-end
-
 --- Redesenha a tela, o painel e as peças, se a janela do personagem estiver aberta.
 function M.Refresh()
 	if not panel or not PaperDollFrame:IsVisible() then return end
 	panel:SetShown(ns.db.statPanel)
 	if ns.db.statPanel then RefreshStats() end
 	RefreshSlots()
-end
-
---- Botão da aba de opções.
-function M.Test()
-	M.Open()
 end
 
 --- Monta o painel lateral e o botão dele na janela do personagem.

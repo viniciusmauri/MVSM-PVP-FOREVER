@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.3.0.
+Author: Mauri. Version: 1.3.1.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,14 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.3.1
+
+- My frame, under Interface: health and resource bars on your unit frame in any size, pulling the corner on screen, with a choice of border, color, text and portrait.
+- The guide opens by itself when you accept a quest. In combat it waits for the fight to end; you can turn it off in the Guide tab.
+- Borders on the minimap too: the eight designs, under Modern interface > Minimap border.
+- Fixed the blocked action and unit frame health errors in combat: the addon code no longer touches the game menu, tooltips and character screen.
+- Clicking honor or currencies on the info bar opens the character screen, no longer the currency tab directly.
 
 ## What's new in 1.3.0
 
@@ -46,7 +54,7 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 
 ### PvE and farming
 
-- Guide (`/mvsm guide`): order for the zone's quests, recipes that still give skill points and where you have gathered each material. It all comes from game data, with no scripted route.
+- Guide (`/mvsm guide`): order for the zone's quests, recipes that still give skill points and where you have gathered each material. It all comes from game data, with no scripted route. It opens by itself when you accept a quest, outside combat and instances (you can turn it off).
 - Gold farming (`/mvsm farm`): session with gold, loot and value per hour, herb and ore spots on the map and minimap, and a route for the zone.
 - Quick travel (`/mvsm travel`): hearthstone, engineering devices and mage, shaman and druid teleports and portals, with cooldowns.
 - Reputation (`/mvsm rep`): what is left for each faction and for your PvP rank, plus open daily and weekly quests.
@@ -70,9 +78,10 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 - Modern look on every game window, with your choice of accent color, font and texture. It can be turned off per window group.
 - Themes: MVSM, Comic (with original comic textures) and Pixel.
 - Window background texture, under the Modern interface button: 20 original textures shown as thumbnails, in the accent color and in three strengths. It applies right away to every window the addon styles, including the character window (C key). By default it follows the bar texture.
-- Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits. Off by default.
+- Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits and the minimap. Off by default.
 - Separate rows and columns: each list row becomes an outlined block, the left menu gets its own color and margin, and the selected item takes the accent color. On the character screen each stat has its own block.
-- Game unit frames: class color, texture, no-portrait layout, large health, cast time and cast bars for party and pet.
+- My frame, under Interface > My frame: its own health and resource bars on your unit frame, with the width and height you choose (with buttons or by pulling the corner on screen), border, color, texts and an optional portrait. Off by default and only tested in simulation.
+- Game unit frames: class color, texture, no-portrait layout, large health on target and focus, cast time and cast bars for party and pet.
 - Action bars, cooldown ready pulse, combat text and the game's damage meter in the same look.
 - Copy profile: each character and talent set has a profile that saves itself a few seconds after every change. One click copies the addon settings, the Edit Mode layout, the game settings the addon touches, the bars, the keys and the macros to another character, and you choose what goes. Within a class the copy is exact, with each spell at the rank the character has; across classes, kick, defensives, stun, CC, mobility, dispel, purge and burst go to the same buttons (the spell list was written by hand and not checked in game yet: a wrong one is simply not moved). Undo restores what was there before. Changes can apply to one character only or to the whole account.
 - Button colors: the icon turns red when out of range and blue when out of resource, on bars 1 to 8, in colors you choose.

@@ -20,6 +20,7 @@ M.list = {
 	{ "resource", "Barra de recurso", "A do jogo, com o visual do addon" },
 	{ "ring", "Anel no cursor", "Global cooldown e a sua conjuração" },
 	{ "gameframes", "Retratos do jogo", "Jogador, alvo e foco" },
+	{ "myframe", "Meu frame", "Barras do seu retrato no tamanho e no estilo que você quiser" },
 	{ "style", "Identidade visual", "Vale para a interface toda" },
 	{ "modern", "Interface moderna", "Janelas e menu escuros e lisos" },
 	{ "move", "Mover janelas", "Arraste as janelas do jogo para onde quiser" },
