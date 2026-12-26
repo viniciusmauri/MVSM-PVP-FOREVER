@@ -280,8 +280,9 @@ function M.Layout()
 		end
 		ns.modules.myframe.Outline(b, db.healStyle)
 		b.label:SetWidth(width - 16 - db.healIcon * 1.2)
-		b.label:SetFont(STANDARD_TEXT_FONT, db.fontSize, "OUTLINE")
-		b.value:SetFont(STANDARD_TEXT_FONT, db.fontSize, "OUTLINE")
+		ns.FrameFont(b.label, db.fontSize)
+		ns.FrameFont(b.value, db.fontSize)
+		ns.FrameShade(b.health)
 		for _, line in ipairs(b.mark.lines) do line:SetVertexColor(accent.r, accent.g, accent.b) end
 		if testing then
 			Sample(b, i)

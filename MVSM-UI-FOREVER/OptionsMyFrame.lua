@@ -21,6 +21,16 @@ local function Styles(none)
 	else
 		list[4] = { "clean", T("Sem moldura") }
 	end
+	for i, entry in ipairs(ns.modules.borders.LIST) do
+		if i > 1 then list[#list + 1] = { entry[1], T(entry[2]) } end
+	end
+	return list
+end
+
+--- As molduras do retrato: só as desenhadas.
+local function Rings()
+	local list = {}
+	for i, entry in ipairs(ns.modules.borders.LIST) do list[i] = { entry[1], ns.T(entry[2]) } end
 	return list
 end
 
@@ -59,17 +69,91 @@ local function BuildUnit(page, unit)
 	Pick(270, -194, T("Cor da vida"), { { "class", f.mirror and T("Classe ou reação") or T("Classe") }, { "custom", T("Escolhida ao lado") }, { "shared", T("A dos retratos") } }, "Color")
 	Pick(0, -228, T("Texto"), { { "both", T("Valor e porcentagem") }, { "percent", T("Porcentagem") }, { "value", T("Valor") }, { "none", T("Nenhum") } }, "Text")
 	readers[#readers + 1] = kit.ColorButton(page, 270, -230, T("Cor escolhida"), f.keys.Tint, Refresh)
-	Switch(0, -270, "Portrait", T("Mostrar o retrato"), T("Desligado: só as barras"))
-	Switch(270, -270, "Name", T("Nome na barra"))
-	Switch(0, -310, "PowerText", T("Número do recurso"))
-	kit.Button(page, T("Tamanho original"), 160, function() frames.Reset(unit) end):SetPoint("TOPLEFT", 0, -354)
+	local Rim = ns.modules.borders.Refresh
+	kit.Text(page, "GameFontHighlight", 0, -268, T("No retrato"))
+	local ring = kit.Choice(page, 90, -262, 160, Rings(), "portraitBorder", Rim)
+	kit.Text(page, "GameFontHighlight", 270, -268, T("Cor da moldura"))
+	local tone = kit.Choice(page, 370, -262, 150, { { "own", T("Original") }, { "accent", T("Cor de destaque") } }, "borderColor", Rim)
+	page:HookScript("OnShow", function() -- a mesma escolha existe nas outras páginas
+		ring:GenerateMenu()
+		tone:GenerateMenu()
+	end)
+	Switch(0, -302, "Portrait", T("Mostrar o retrato"), T("Desligado: só as barras"))
+	Switch(270, -302, "Name", T("Nome na barra"))
+	Switch(0, -342, "PowerText", T("Número do recurso"))
+	kit.Button(page, T("Tamanho original"), 160, function() frames.Reset(unit) end):SetPoint("TOPLEFT", 0, -386)
 	if f.mirror then
-		kit.Button(page, T("Deixar igual ao meu frame"), 230, function() frames.Copy(unit) end):SetPoint("TOPLEFT", 270, -314)
+		kit.Button(page, T("Deixar igual ao meu frame"), 230, function() frames.Copy(unit) end):SetPoint("TOPLEFT", 270, -346)
 	else
-		kit.Toggle(page, "mfCombat", 270, -310, T("Moldura vermelha em combate"), nil, Refresh)
+		kit.Toggle(page, "mfCombat", 270, -342, T("Moldura vermelha em combate"), nil, Refresh)
 	end
-	kit.Note(page, 0, -392, T("Altura do recurso em 0 esconde a barra de recurso. A textura e a fonte são as de Interface > Visual."))
-	kit.Note(page, 0, -430, T("Frame inteiro aumenta tudo, com o retrato, e usa o módulo Retratos do jogo. Se ele sair do lugar, ajuste em Mudar de lugar."))
+	kit.Note(page, 0, -420, T("Altura do recurso em 0 esconde a barra de recurso. A textura é a de Interface > Visual."))
+	kit.Note(page, 0, -438, T("Fonte, contorno e fundo das letras ficam na aba Letras, ao lado, e valem para todos os frames."))
+	kit.Note(page, 0, -458, T("Frame inteiro aumenta tudo, com o retrato, e usa o módulo Retratos do jogo. Se ele sair do lugar, ajuste em Mudar de lugar."))
+	kit.Note(page, 0, -494, T("A moldura do retrato e a cor das molduras valem para você, alvo e foco juntos."))
+end
+
+--- Letras de todos os frames desenhados pelo addon, com uma amostra que muda na hora.
+local function BuildText(page)
+	local T, db = ns.T, ns.db
+	local back = CreateFrame("Frame", nil, page)
+	back:SetSize(260, 48)
+	back:SetPoint("TOPLEFT", 270, -22)
+	local fill = back:CreateTexture(nil, "BACKGROUND")
+	fill:SetAllPoints()
+	fill:SetColorTexture(0.04, 0.04, 0.05, 0.9)
+	local function Bar(y, height, part)
+		local bar = CreateFrame("StatusBar", nil, back)
+		bar:SetPoint("TOPLEFT", 0, y)
+		bar:SetSize(260, height)
+		bar:SetMinMaxValues(0, 100)
+		bar:SetValue(part)
+		bar.left = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		bar.left:SetPoint("LEFT", 5, 0)
+		bar.right = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		bar.right:SetPoint("RIGHT", -5, 0)
+		return bar
+	end
+	local health, power = Bar(0, 32, 100), Bar(-33, 15, 60)
+	local function Draw()
+		local _, class = UnitClass("player")
+		local path = ns.modules.media.Path(db.styleTexture) or "Interface\\TargetingFrame\\UI-StatusBar"
+		health:SetStatusBarColor(C_ClassColor.GetClassColor(class):GetRGB())
+		power:SetStatusBarColor(0.8, 0.1, 0.1)
+		for _, bar in ipairs({ health, power }) do
+			bar:SetStatusBarTexture(path)
+			ns.FrameShade(bar)
+			for _, text in ipairs({ bar.left, bar.right }) do ns.FrameFont(text, bar == health and db.mfFont or math.min(db.mfFont, 17)) end
+		end
+		health.left:SetText(ns.Name("player"))
+		health.right:SetText("453K  100%")
+		power.right:SetText("58")
+	end
+	local function Apply()
+		Draw()
+		ns.modules.style.Bars() -- refaz todos os frames
+	end
+	local function Pick(y, label, choices, key)
+		kit.Text(page, "GameFontHighlight", 0, y - 6, label)
+		kit.Choice(page, 90, y, 160, choices, key, Apply)
+	end
+	local fonts = {}
+	for i, font in ipairs(ns.modules.media.Fonts()) do fonts[i] = font end
+	fonts[1] = { 0, T("Fácil de ler") }
+	kit.Section(page, 0, 0, T("Letras de todos os frames"))
+	Pick(-22, T("Fonte"), fonts, "frameFont")
+	Pick(-56, T("Contorno"), { { "none", T("Nenhum") }, { "thin", T("Fino") }, { "thick", T("Grosso") } }, "frameEdge")
+	kit.Toggle(page, "frameShadow", 0, -92, T("Sombra"), nil, Apply)
+	kit.Stepper(page, 270, -96, T("Escurecer a barra (%)"), "frameShade", 5, 0, 70, Apply)
+	kit.Section(page, 0, -146, T("Tamanho"))
+	readers[#readers + 1] = kit.Stepper(page, 0, -164, T("Meu frame"), "mfFont", 1, 8, 24, Apply)
+	readers[#readers + 1] = kit.Stepper(page, 270, -164, T("Alvo"), "mtFont", 1, 8, 24, Apply)
+	readers[#readers + 1] = kit.Stepper(page, 0, -196, T("Foco"), "moFont", 1, 8, 24, Apply)
+	kit.Stepper(page, 270, -196, ns.modules.frames and T("Arena e quadros de cura") or T("Quadros de cura"), "fontSize", 1, 8, 24, Apply)
+	kit.Note(page, 0, -244, T("Vale para as barras do MVSM UI e para a barra de recurso. Escurecer põe um véu entre a textura e as letras: ajuda em classe de cor clara e em textura com pontos."))
+	kit.Note(page, 0, -290, T("Os nomes nos quadros de party e raid do próprio jogo usam a fonte dele."))
+	page:HookScript("OnShow", Draw)
+	Draw()
 end
 
 local function BuildArena(page)
@@ -157,10 +241,11 @@ function options.BuildMyFrame(page)
 		{ T("Meu frame"), function(sub) BuildUnit(sub, "player") end },
 		{ T("Alvo"), function(sub) BuildUnit(sub, "target") end },
 		{ T("Foco"), function(sub) BuildUnit(sub, "focus") end },
+		{ T("Letras"), BuildText },
 		{ "Party", BuildParty },
 		{ "Raid", BuildRaid },
 	}
-	if ns.modules.frames then table.insert(tabs, 4, { T("Arena"), BuildArena }) end -- o Forever não tem arena
+	if ns.modules.frames then table.insert(tabs, 5, { T("Arena"), BuildArena }) end -- o Forever não tem arena
 	local width = math.floor(532 / #tabs)
 	local subs, buttons = {}, {}
 	local function Show(index)

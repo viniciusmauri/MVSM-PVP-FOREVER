@@ -4,7 +4,7 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.5.0.
+Autor: Mauri. Versão: 1.5.1.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
@@ -19,6 +19,14 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 | ![Molduras de janelas e retratos](media/02-molduras.jpg)<br>Molduras de janelas e retratos | ![Tema, fonte e texturas](media/03-visual.jpg)<br>Tema, fonte e texturas |
 | ![Personagem](media/04-personagem.jpg)<br>Personagem (atributos e disposição são outros no Forever) | ![Conjuntos de transmog](media/05-conjuntos.jpg)<br>Conjuntos de transmog |
 | ![Bolsas](media/06-bolsas.jpg)<br>Bolsas (o filtro e a sigla de expansão são só do Retail) |   |
+
+## Novidades da 1.5.1
+
+- As molduras do MVSM UI (Tinta, Quadrinho, Metal, Ouro, Pedra, Neon, Cantos, Espinhos e Aliança) agora também nas barras: aba Frames, opção Moldura, em meu frame, alvo, foco, party e raid. A do retrato se escolhe na mesma aba.
+- Moldura nova, Aliança: azul com frisos de ouro. Serve às barras, janelas, retratos e minimapa.
+- Letras dos frames mais legíveis, com contorno, sombra e tamanho maior. A aba Frames > Letras muda fonte, contorno, tamanho e o quanto a barra escurece atrás delas.
+- Barra de recurso: a vida usa a cor da sua classe, e um botão põe a barra no centro, embaixo do personagem. Quem nunca a moveu recebe a pergunta ao entrar.
+- Animação de crítico: a chave que desliga tudo e a que tira só a animação ficaram com nome claro, em PvP > Abates e crítico.
 
 ## Novidades da 1.5.0
 
@@ -95,7 +103,7 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 - Visual moderno em todas as janelas do jogo, com cor de destaque, fonte e textura à escolha. Dá para desligar por grupo de janelas.
 - Temas: MVSM, Quadrinhos (com texturas próprias de gibi) e Pixel.
 - Textura de fundo das janelas, no botão Interface moderna: 20 texturas próprias em miniatura, na cor de destaque e em três intensidades. Vale na hora em todas as janelas que o addon veste, inclusive a do personagem (tecla C). De início acompanha a textura das barras.
-- Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco e para o minimapa. Vêm desligadas.
+- Molduras, na aba Molduras do mesmo botão: nove desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco e para o minimapa. Vêm desligadas.
 - Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
 - Frames, em Interface > Frames: barras próprias de vida e recurso no seu retrato, no alvo e no foco, com largura e altura à escolha (nos botões ou puxando o canto na tela), moldura, cor, textos e retrato opcional. Os frames de party e de raid também mudam de tamanho e moldura ali; os do próprio jogo aceitam de 72 × 36 a 144 × 72 e ficam gravados no Modo de Edição. As barras do jogo continuam por baixo, transparentes, e recebem o clique. A área de clique só muda fora de combate. Só testado em simulação.
 - Retratos do jogo: cor de classe, textura, layout sem retrato, tempo de cast e barras de cast do grupo e do pet.

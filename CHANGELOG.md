@@ -2,6 +2,24 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.5.1
+
+**What's new**
+
+- The MVSM UI borders (Ink, Comic panel, Metal, Gold, Stone, Neon, Corners, Spikes and Alliance) now on the bars too: Frames tab, Border option, for my frame, target, focus, party and raid. The portrait one is chosen in the same tab.
+- New border, Alliance: blue with gold trim. For bars, windows, portraits and the minimap.
+- Easier to read text on the frames, with outline, shadow and a larger size. The Frames > Text tab changes font, outline, size and how much the bar darkens behind it.
+- Resource bar: health uses your class color, and a button puts the bar in the center, below your character. If you never moved it, you are asked on login.
+- Critical hit animation: the switch that turns it all off and the one that removes only the animation now have clear names, in PvP > Kills and crits.
+
+**O que há de novo**
+
+- As molduras do MVSM UI (Tinta, Quadrinho, Metal, Ouro, Pedra, Neon, Cantos, Espinhos e Aliança) agora também nas barras: aba Frames, opção Moldura, em meu frame, alvo, foco, party e raid. A do retrato se escolhe na mesma aba.
+- Moldura nova, Aliança: azul com frisos de ouro. Serve às barras, janelas, retratos e minimapa.
+- Letras dos frames mais legíveis, com contorno, sombra e tamanho maior. A aba Frames > Letras muda fonte, contorno, tamanho e o quanto a barra escurece atrás delas.
+- Barra de recurso: a vida usa a cor da sua classe, e um botão põe a barra no centro, embaixo do personagem. Quem nunca a moveu recebe a pergunta ao entrar.
+- Animação de crítico: a chave que desliga tudo e a que tira só a animação ficaram com nome claro, em PvP > Abates e crítico.
+
 ## 1.5.0
 
 **What's new**

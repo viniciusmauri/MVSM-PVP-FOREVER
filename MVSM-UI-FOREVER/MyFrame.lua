@@ -238,6 +238,11 @@ local function Power(f)
 	power.right:SetText(Get(f, "PowerText") and AbbreviateNumbers(UnitPower(unit, kind)) or "")
 end
 
+--- Moldura escolhida: um filete dos estilos daqui ou uma das molduras da Borders.lua.
+local function Known(style)
+	return M.STYLES[style] or ns.modules.borders.Has(style)
+end
+
 local outlines = setmetatable({}, { __mode = "k" }) -- quadro -> linhas da moldura
 
 --- Moldura de um estilo em volta de um quadro ("none" tira). inside põe as linhas por dentro, para quadros colados
@@ -245,8 +250,9 @@ local outlines = setmetatable({}, { __mode = "k" }) -- quadro -> linhas da moldu
 function M.Outline(frame, style, inside, alert)
 	local look = M.STYLES[style]
 	local lines = outlines[frame]
+	if ns.modules.borders.Bar(frame, style, inside) then inside = true end -- o vermelho vai por dentro dela
 	if not lines then
-		if not look then return end
+		if not look and not alert then return end
 		local holder = CreateFrame("Frame", nil, frame)
 		holder:SetAllPoints(frame)
 		holder:SetFrameLevel(frame:GetFrameLevel() + 3)
@@ -260,7 +266,7 @@ function M.Outline(frame, style, inside, alert)
 		local c = ns.modules.style.Accent()
 		color = { c.r, c.g, c.b }
 	end
-	if alert then size, color = math.max(size, 1), { 0.9, 0.12, 0.1 } end
+	if alert then size, color = math.max(size, look and 1 or 2), { 0.9, 0.12, 0.1 } end
 	lines.holder:SetShown(size > 0)
 	if size == 0 then return lines end
 	local out = inside and 0 or size
@@ -286,9 +292,9 @@ end
 
 --- Filete do estilo; em combate, o do seu frame fica vermelho.
 local function Border(f)
-	local style = M.STYLES[Get(f, "Style")] and Get(f, "Style") or "modern"
+	local style = Known(Get(f, "Style")) and Get(f, "Style") or "modern"
 	M.Outline(f.root, style, false, f.unit == "player" and combat and ns.db.mfCombat)
-	f.root.back:SetColorTexture(0.04, 0.04, 0.05, M.STYLES[style][3])
+	f.root.back:SetColorTexture(0.04, 0.04, 0.05, (M.STYLES[style] or M.STYLES.modern)[3])
 end
 
 local function Color(f)
@@ -342,8 +348,10 @@ local function Refresh(f)
 	f.health:SetStatusBarTexture(path)
 	f.power:SetStatusBarTexture(path)
 	local size = Get(f, "Font")
-	for _, text in ipairs({ f.health.left, f.health.right }) do ns.Font(text, size) end
-	ns.Font(f.power.right, math.max(8, math.min(size, Get(f, "Power"))))
+	for _, text in ipairs({ f.health.left, f.health.right }) do ns.FrameFont(text, size) end
+	ns.FrameFont(f.power.right, math.max(10, math.min(size, Get(f, "Power") + 2)))
+	ns.FrameShade(f.health)
+	ns.FrameShade(f.power)
 	Layout(f)
 	Border(f)
 	Fill(f)
@@ -523,6 +531,12 @@ local function Migrate()
 	if db.gfBigHealthPlayer then
 		db.gfBigHealthPlayer = false
 		db.myframe, db.mfWidth, db.mfHealth, db.mfPower = true, 124, 31, 0
+	end
+	if not db.frameTextSet then -- o tamanho de fábrica subiu para dar leitura
+		db.frameTextSet = true
+		for _, f in pairs(M.UNITS) do
+			if db[f.keys.Font] == 12 then db[f.keys.Font] = ns.DEFAULTS[f.keys.Font] end
+		end
 	end
 	local big = db.gfBigHealth
 	db.gfBigHealth = false

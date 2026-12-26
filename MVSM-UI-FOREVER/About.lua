@@ -17,6 +17,13 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.5.1", {
+		"As molduras do MVSM UI (Tinta, Quadrinho, Metal, Ouro, Pedra, Neon, Cantos, Espinhos e Aliança) agora também nas barras: aba Frames, opção Moldura, em meu frame, alvo, foco, party e raid. A do retrato se escolhe na mesma aba.",
+		"Moldura nova, Aliança: azul com frisos de ouro. Serve às barras, janelas, retratos e minimapa.",
+		"Letras dos frames mais legíveis, com contorno, sombra e tamanho maior. A aba Frames > Letras muda fonte, contorno, tamanho e o quanto a barra escurece atrás delas.",
+		"Barra de recurso: a vida usa a cor da sua classe, e um botão põe a barra no centro, embaixo do personagem. Quem nunca a moveu recebe a pergunta ao entrar.",
+		"Animação de crítico: a chave que desliga tudo e a que tira só a animação ficaram com nome claro, em PvP > Abates e crítico.",
+	} },
 	{ "1.5.0", {
 		"Aba Frames em Interface: tamanho e estilo do seu frame, alvo, foco, party e raid, tudo no mesmo lugar.",
 		"Alvo e foco têm barras próprias como as suas, com botão para deixar igual ao seu frame. Quem já usava o Meu frame ganha os dois assim. A opção Vida grande no alvo e foco virou isto.",

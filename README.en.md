@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.5.0.
+Author: Mauri. Version: 1.5.1.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,14 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.5.1
+
+- The MVSM UI borders (Ink, Comic panel, Metal, Gold, Stone, Neon, Corners, Spikes and Alliance) now on the bars too: Frames tab, Border option, for my frame, target, focus, party and raid. The portrait one is chosen in the same tab.
+- New border, Alliance: blue with gold trim. For bars, windows, portraits and the minimap.
+- Easier to read text on the frames, with outline, shadow and a larger size. The Frames > Text tab changes font, outline, size and how much the bar darkens behind it.
+- Resource bar: health uses your class color, and a button puts the bar in the center, below your character. If you never moved it, you are asked on login.
+- Critical hit animation: the switch that turns it all off and the one that removes only the animation now have clear names, in PvP > Kills and crits.
 
 ## What's new in 1.5.0
 
@@ -95,7 +103,7 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 - Modern look on every game window, with your choice of accent color, font and texture. It can be turned off per window group.
 - Themes: MVSM, Comic (with original comic textures) and Pixel.
 - Window background texture, under the Modern interface button: 20 original textures shown as thumbnails, in the accent color and in three strengths. It applies right away to every window the addon styles, including the character window (C key). By default it follows the bar texture.
-- Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits and the minimap. Off by default.
+- Borders, in the Borders tab of the same button: nine original designs for the windows and, separately, for the player, target and focus portraits and the minimap. Off by default.
 - Separate rows and columns: each list row becomes an outlined block, the left menu gets its own color and margin, and the selected item takes the accent color. On the character screen each stat has its own block.
 - Frames, under Interface > Frames: own health and resource bars on your unit frame, the target and the focus, with the width and height you choose (with buttons or by pulling the corner on screen), border, color, texts and an optional portrait. The party and raid frames also change size and border there; the game's own party and raid frames accept 72 × 36 to 144 × 72 and are saved to Edit Mode. The game's bars stay underneath, transparent, and take the click. The click area only changes out of combat. Only tested in simulation.
 - Game unit frames: class color, texture, no-portrait layout, large health on target and focus, cast time and cast bars for party and pet.
