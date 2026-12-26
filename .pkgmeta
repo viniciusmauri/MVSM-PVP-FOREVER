@@ -1,0 +1,18 @@
+# Receita do pacote publicado no CurseForge.
+# Os três addons vão lado a lado no zip, cada um com o seu .toc.
+package-as: MVSM-UI-FOREVER
+
+enable-nolib-creation: no
+
+move-folders:
+  MVSM-UI-FOREVER/MVSM-UI-FOREVER: MVSM-UI-FOREVER
+  MVSM-UI-FOREVER/MVSM-UI_BGE: MVSM-UI_BGE
+  MVSM-UI-FOREVER/MVSM-UI_Waypoint: MVSM-UI_Waypoint
+
+ignore:
+  - README.md
+  - README.en.md
+  - media
+  - MVSM-UI_BGE/AGENTS.md
+  - MVSM-UI_BGE/CLAUDE.md
+  - MVSM-UI_BGE/GEMINI.md

@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.2.0.
+Author: Mauri. Version: 1.2.1.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
