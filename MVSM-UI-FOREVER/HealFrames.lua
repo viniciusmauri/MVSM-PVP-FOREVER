@@ -16,7 +16,7 @@ local DISPEL = {
 
 local anchor
 local buttons = {}
-local testing, waiting, gameHidden = false, false, false
+local testing, waiting, gameHidden, started = false, false, false, false
 local changed -- aviso ao MiniAuras de que os frames mudaram
 
 --- Quatro linhas em volta de um quadro.
@@ -150,7 +150,7 @@ end
 --- Nome, cor e vida de quem está no quadro.
 local function UpdateUnit(b)
 	if testing or not UnitExists(b.unit) then return end
-	b.label:SetText((UnitName(b.unit)))
+	b.label:SetText(ns.Name(b.unit))
 	Paint(b, (select(2, UnitClass(b.unit))))
 	UpdateHealth(b)
 end
@@ -278,9 +278,11 @@ function M.Layout()
 			bar:SetPoint("BOTTOM" .. bar.side, fill, "BOTTOMRIGHT")
 			bar:SetWidth(width - 2)
 		end
+		ns.modules.myframe.Outline(b, db.healStyle)
 		b.label:SetWidth(width - 16 - db.healIcon * 1.2)
-		b.label:SetFont(STANDARD_TEXT_FONT, db.fontSize, "OUTLINE")
-		b.value:SetFont(STANDARD_TEXT_FONT, db.fontSize, "OUTLINE")
+		ns.FrameFont(b.label, db.fontSize)
+		ns.FrameFont(b.value, db.fontSize)
+		ns.FrameShade(b.health)
 		for _, line in ipairs(b.mark.lines) do line:SetVertexColor(accent.r, accent.g, accent.b) end
 		if testing then
 			Sample(b, i)
@@ -295,6 +297,7 @@ end
 
 --- Só para healer, a menos que você peça em qualquer função. Vale a função do grupo e, sem uma, a marcada no Group Finder.
 local function Wanted()
+	if not ns.Enabled("healframes") then return false end
 	if ns.db.healAnySpec then return true end
 	local role = UnitGroupRolesAssigned("player")
 	if role ~= "NONE" then return role == "HEALER" end
@@ -366,8 +369,14 @@ table.insert(ns.modules.unlock.ELEMENTS, { "Frames de cura", 150, 52, function()
 		M.Layout()
 	end, { -330, 80 } })
 
+--- Liga, desliga ou muda quem os vê, na hora.
+function M.Apply()
+	if started then M.Refresh() else M.Init() end
+end
+
 function M.Init()
-	if not ns.Enabled("healframes") then return end
+	if started or not ns.Enabled("healframes") then return end
+	started = true
 	local events = CreateFrame("Frame")
 	for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED", "GROUP_ROSTER_UPDATE",
 		"PLAYER_SPECIALIZATION_CHANGED", "PLAYER_ROLES_ASSIGNED", "PLAYER_ENTERING_WORLD" }) do

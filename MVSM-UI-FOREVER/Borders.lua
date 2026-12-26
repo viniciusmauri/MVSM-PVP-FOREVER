@@ -1,5 +1,5 @@
 -- Molduras: uma das molduras do MVSM UI em volta das janelas que a Style.lua e a Windows.lua vestem, e um anel em volta
--- dos retratos do jogador, do alvo e do foco e do minimapa. Desenho próprio. Sem moldura escolhida nada é criado; vale na hora.
+-- dos retratos do jogador, do alvo e do foco e do minimapa. As barras da aba Frames usam o desenho das janelas. Desenho próprio. Sem moldura escolhida nada é criado; vale na hora.
 local _, ns = ...
 
 local M = {}
@@ -11,6 +11,7 @@ local ROOT = "Interface\\AddOns\\MVSM-UI-FOREVER\\Textures\\moldura-"
 M.LIST = {
 	{ "none", "Sem moldura" }, { "tinta", "Tinta" }, { "gibi", "Quadrinho" }, { "metal", "Metal" }, { "ouro", "Ouro" },
 	{ "pedra", "Pedra" }, { "neon", "Neon", true }, { "cantos", "Cantos" }, { "espinhos", "Espinhos" },
+	{ "alianca", "Aliança" },
 }
 
 local byKey = {}
@@ -21,8 +22,11 @@ local MARGIN = 36 -- canto que não estica, dentro da textura de 128
 local RING = 0.25 -- quanto o anel passa do retrato de cada lado, em relação ao tamanho dele
 local WIDE, TALL = 120, 90 -- menor que isto os cantos se encostam
 
+local BAR, GLUED = 0.45, 0.33 -- tamanho do desenho em volta das barras e por dentro dos quadros colados
+
 local windows = setmetatable({}, { __mode = "k" }) -- janela -> { textura, só depois da primeira escolha }
 local rings = setmetatable({}, { __mode = "k" }) -- retrato -> { textura, à mostra? }
+local bars = setmetatable({}, { __mode = "k" }) -- barra ou quadro de grupo -> { quadro da textura, textura, moldura }
 
 --- Pinta uma textura com uma das molduras. shape: nil é a de janela; "retrato" e "mapa", os anéis.
 function M.Paint(texture, entry, shape)
@@ -100,6 +104,45 @@ function M.Portrait(portrait, on)
 	DrawRing(portrait, ring)
 end
 
+--- Moldura de uma barra ou de um quadro de grupo, com o mesmo desenho das janelas em tamanho menor. key que não é
+--- uma das molduras tira. inside é para quadros colados uns nos outros. Devolve se há moldura.
+function M.Bar(frame, key, inside)
+	local entry, bar = byKey[key], bars[frame]
+	if not entry then
+		if bar then bar.holder:Hide() end
+		return false
+	end
+	if not bar then
+		bar = { holder = CreateFrame("Frame", nil, frame) }
+		bars[frame] = bar
+		bar.holder:SetAllPoints(frame)
+		bar.holder:SetFrameLevel(frame:GetFrameLevel() + 3)
+		bar.holder:EnableMouse(false)
+		bar.art = bar.holder:CreateTexture(nil, "OVERLAY")
+		bar.art:SetTextureSliceMargins(MARGIN, MARGIN, MARGIN, MARGIN)
+		bar.art:SetTextureSliceMode(Enum.UITextureSliceMode.Tiled)
+	end
+	-- por dentro, sobra só a margem vazia da textura
+	local out, scale = inside and 4 or OUT, inside and GLUED or BAR
+	local width, height = frame:GetSize()
+	if not issecretvalue(width) and not issecretvalue(height) and width > 0 and height > 0 then
+		scale = math.min(scale, math.min(width, height) / (2 * (MARGIN - out))) -- os cantos não podem se encostar
+	end
+	bar.entry = entry
+	bar.holder:SetScale(scale)
+	bar.art:ClearAllPoints()
+	bar.art:SetPoint("TOPLEFT", -out, out)
+	bar.art:SetPoint("BOTTOMRIGHT", out, -out)
+	M.Paint(bar.art, entry)
+	bar.holder:Show()
+	return true
+end
+
+--- Diz se key é uma das molduras.
+function M.Has(key)
+	return byKey[key] ~= nil
+end
+
 local MAP = 248 / 198 -- lado do anel em relação ao minimapa
 local map -- anel do minimapa
 local cleared -- arte do jogo que o anel cobre
@@ -129,6 +172,7 @@ end
 function M.Refresh()
 	for frame, window in pairs(windows) do Draw(frame, window) end
 	for portrait, ring in pairs(rings) do DrawRing(portrait, ring) end
+	for _, bar in pairs(bars) do M.Paint(bar.art, bar.entry) end -- só a cor muda aqui
 	M.Map()
 end
 

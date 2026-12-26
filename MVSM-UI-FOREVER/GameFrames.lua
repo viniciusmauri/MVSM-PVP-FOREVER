@@ -34,7 +34,7 @@ function M.Frames()
 		local context = Child(frame, contextual)
 		local box = Child(frame, container)
 		list[#list + 1] = {
-			unit = unit, frame = frame, health = Child(content, "HealthBarsContainer.HealthBar"), mana = Child(content, mana),
+			unit = unit, frame = frame, box = box, health = Child(content, "HealthBarsContainer.HealthBar"), mana = Child(content, mana),
 			textures = { Child(box, "FrameTexture"), Child(box, "AlternatePowerFrameTexture") },
 			portrait = Child(box, unit == "player" and "PlayerPortrait" or "Portrait"),
 			hide = {
@@ -120,53 +120,13 @@ local function Backing(bar)
 	backing[bar]:SetShown(ns.db.gfNoPortrait)
 end
 
-local big = setmetatable({}, { __mode = "k" }) -- barra do jogo -> barra grande
-
---- Vida grande: barra própria por cima da do jogo e da mana. Não mexe no tamanho das barras do jogo,
---- que são protegidas e voltam ao normal a cada troca de alvo.
-local function BigHealth(set)
-	local game, unit = set.health, set.unit
-	if not game then return end
-	local on = ns.db.gfBigHealth and unit ~= "player" -- o seu frame tem barras próprias, na MyFrame.lua
-	local bar = big[game]
-	if not bar then
-		if not on or InCombatLockdown() then return end
-		bar = CreateFrame("StatusBar", nil, set.frame)
-		bar:SetFrameLevel((game:GetFrameLevel() or 0) + 2)
-		bar:SetPoint("TOPLEFT", game, "TOPLEFT")
-		bar:SetPoint("TOPRIGHT", game, "TOPRIGHT")
-		bar:SetHeight(31)
-		local shade = bar:CreateTexture(nil, "BACKGROUND")
-		shade:SetAllPoints()
-		shade:SetColorTexture(0, 0, 0, 0.85)
-		bar.name = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		bar.name:SetPoint("LEFT", 4, 0)
-		bar.name:SetPoint("RIGHT", -40, 0)
-		bar.name:SetJustifyH("LEFT")
-		bar.name:SetWordWrap(false)
-		bar.value = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		bar.value:SetPoint("RIGHT", -4, 0)
-		big[game] = bar
-	end
-	bar:SetShown(on and true or false)
-	if not on or not UnitExists(unit) then return end
-	bar:SetStatusBarTexture(ns.modules.media.Path(ns.db.styleTexture) or "Interface\\TargetingFrame\\UI-StatusBar")
-	if ns.db.lifeColor == "game" then
-		bar:SetStatusBarColor(0.1, 0.8, 0.1)
-	else
-		M.Color({ unit = unit, health = bar })
-	end
-	bar:SetMinMaxValues(0, UnitHealthMax(unit))
-	bar:SetValue(UnitHealth(unit))
-	bar.name:SetText(UnitName(unit))
-	bar.value:SetFormattedText("%.0f%%", UnitHealthPercent(unit, nil, CurveConstants.ScaleTo100))
-end
-
---- Cor da barra de vida: classe do jogador; NPC fica vermelho se atacável, verde se não.
-local function Color(set)
+--- Cor da barra de vida: classe do jogador; NPC fica vermelho se atacável, verde se não. mode vale no lugar da
+--- cor de todas as barras.
+local function Color(set, mode)
 	local bar = set.health
+	mode = mode or ns.db.lifeColor
 	if not bar then return end
-	if ns.db.lifeColor == "game" then
+	if mode == "game" then
 		if Path() then
 			-- textura própria não traz o verde na arte: sem isto a barra fica branca
 			changed[bar] = true
@@ -181,7 +141,7 @@ local function Color(set)
 	end
 	changed[bar] = true
 	bar:SetStatusBarDesaturated(true)
-	if ns.db.lifeColor == "custom" then
+	if mode == "custom" then
 		local c = ns.db.healthColor
 		bar:SetStatusBarColor(c[1], c[2], c[3])
 		return
@@ -216,16 +176,25 @@ function M.Extra()
 	return list
 end
 
---- Frames de grupo e raide do jogo: a cor quem pinta é o jogo, então basta a textura.
+--- Frames de grupo e raide do jogo: a cor quem pinta é o jogo, então bastam a textura e a moldura.
+local compact = setmetatable({}, { __mode = "k" })
+local searched
 local function Compact(frame)
 	if not frame or not frame.healthBar or (frame.IsForbidden and frame:IsForbidden()) then return end
 	Skin(frame.healthBar)
 	Skin(frame.powerBar)
+	compact[frame] = true
+	ns.modules.myframe.Group(frame)
 end
 
 local function CompactAll()
-	for i = 1, 5 do Compact(_G["CompactPartyFrameMember" .. i]) end
-	for i = 1, 40 do Compact(_G["CompactRaidFrame" .. i]) end
+	if not searched then -- os que já existiam; os seguintes chegam pelo hook de quando o jogo os monta
+		searched = true
+		for i = 1, 5 do Compact(_G["CompactPartyFrameMember" .. i]) end
+		for i = 1, 40 do Compact(_G["CompactRaidFrame" .. i]) end
+		for i = 0, 39 do Compact(_G["CompactRaidGroup" .. math.floor(i / 5) + 1 .. "Member" .. i % 5 + 1]) end
+	end
+	for frame in pairs(compact) do Compact(frame) end
 end
 
 local function CastColor(asset)
@@ -288,7 +257,6 @@ function M.Refresh()
 		Portrait(set)
 		Backing(set.health)
 		Backing(set.mana)
-		BigHealth(set)
 		if set.portrait then ns.modules.borders.Portrait(set.portrait, not db.gfNoPortrait) end
 		for key, regions in pairs(set.hide) do
 			for _, region in pairs(regions) do
@@ -441,13 +409,6 @@ function M.Status()
 	end
 end
 
---- Só as barras grandes: a vida muda o tempo todo.
-function M.Health(unit)
-	for _, set in ipairs(M.Frames()) do
-		if set.unit == unit then BigHealth(set) end
-	end
-end
-
 --- Liga os ajustes e reaplica quando o jogo redesenha os frames.
 function M.Init()
 	if not ns.Enabled("gameframes") then return end
@@ -468,15 +429,6 @@ function M.Init()
 		M.Status()
 	end)
 	local status = CreateFrame("Frame")
-	-- um quadro por unidade: RegisterUnitEvent não aceita a lista toda
-	for _, unit in ipairs({ "target", "focus" }) do
-		local health = CreateFrame("Frame")
-		health:RegisterUnitEvent("UNIT_HEALTH", unit)
-		health:RegisterUnitEvent("UNIT_MAXHEALTH", unit)
-		health:SetScript("OnEvent", function()
-			if ns.db.gfBigHealth then M.Health(unit) end
-		end)
-	end
 	status:RegisterEvent("UNIT_ABSORB_AMOUNT_CHANGED")
 	status:RegisterEvent("UNIT_FLAGS")
 	status:SetScript("OnEvent", function(_, _, unit)

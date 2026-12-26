@@ -52,14 +52,44 @@ end
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local BORDER = { { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }
 
+local PLAIN = "Interface\\AddOns\\MVSM-UI-FOREVER\\Fonts\\PTSansNarrow-Bold.ttf"
+
 --- Fonte dos textos do addon: a escolhida na Identidade visual ou uma sem serifa que vem com ele.
 function ns.Font(text, size)
 	local path = ns.db.styleFont
-	if path == 0 then path = "Interface\\AddOns\\MVSM-UI-FOREVER\\Fonts\\PTSansNarrow-Bold.ttf" end
+	if path == 0 then path = PLAIN end
 	local _, current, flags = text:GetFont()
 	size = size or current or 12
 	text:SetFont(ns.modules.themes.Heading(size) or path, size, flags or "")
 	return text
+end
+
+local EDGES = { none = "", thin = "OUTLINE", thick = "THICKOUTLINE" }
+local ASIA = { koKR = true, zhCN = true, zhTW = true } -- a nossa fonte não tem estas letras
+
+--- Letras escritas em cima das barras dos frames: fonte, contorno e sombra são os de Frames > Letras.
+function ns.FrameFont(text, size)
+	local db, edge = ns.db, EDGES[ns.db.frameEdge] or EDGES.thin
+	local plain = ASIA[GetLocale()] and STANDARD_TEXT_FONT or PLAIN
+	local path = db.frameFont ~= 0 and db.frameFont or plain
+	if not pcall(text.SetFont, text, path, size, edge) then text:SetFont(plain, size, edge) end -- a de outro addon pode ter saído
+	local far = db.frameShadow and 1 or 0
+	text:SetShadowOffset(far, -far)
+	text:SetShadowColor(0, 0, 0, 1)
+	return text
+end
+
+local shades = setmetatable({}, { __mode = "k" })
+
+--- Véu escuro entre a barra e as letras. Só em barras do addon.
+function ns.FrameShade(bar)
+	local shade = shades[bar]
+	if not shade then
+		shade = bar:CreateTexture(nil, "ARTWORK", nil, 6)
+		shade:SetAllPoints()
+		shades[bar] = shade
+	end
+	shade:SetColorTexture(0, 0, 0, ns.db.frameShade / 100)
 end
 
 --- Caixa lisa com filete claro e discreto de 1 pixel; os números recuam a caixa dentro do componente.

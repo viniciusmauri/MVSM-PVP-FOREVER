@@ -1,12 +1,10 @@
 -- Guia de level, profissão e farm. Não traz roteiro pronto de nenhum site: o próximo passo é calculado na
 -- hora com o que o próprio jogo informa (missões, história da zona, receitas), então vale em qualquer patch.
--- Aqui ficam só as contas; a janela está na GuideUI.lua.
+-- A ordem do caminho está na GuideRoute.lua, e a janela, na GuideUI.lua.
 local _, ns = ...
 
 local M = {}
 ns.modules.guide = M
-
-local FAR, GROUP, TRIVIAL = 1e5, 2e5, 4e5 -- empurram para o fim da lista: outro continente, em grupo, sem XP
 
 -- Level ------------------------------------------------------------------------------------------
 
@@ -39,7 +37,18 @@ local function Objective(questID)
 	end
 end
 
---- Missões do registro, já com a distância até o próximo ponto delas.
+--- Quanto dos objetivos já foi feito, de 0 a 1.
+local function Part(questID)
+	local sum, count = 0, 0
+	for _, goal in ipairs(C_QuestLog.GetQuestObjectives(questID) or {}) do
+		local top = goal.numRequired or 0
+		count = count + 1
+		sum = sum + (goal.finished and 1 or top > 0 and math.min(1, (goal.numFulfilled or 0) / top) or 0)
+	end
+	return count > 0 and sum / count or 0
+end
+
+--- Missões do registro, já com a distância e o lugar do próximo ponto delas.
 local function FromLog(out)
 	local header
 	for i = 1, (C_QuestLog.GetNumQuestLogEntries()) do
@@ -52,68 +61,61 @@ local function FromLog(out)
 			local ready = C_QuestLog.ReadyForTurnIn(id) or false
 			out[#out + 1] = { id = id, name = info.title, zone = header or "", ready = ready, story = (info.campaignID or 0) > 0,
 				often = OFTEN[info.frequency], group = NeedsGroup(id), trivial = C_QuestLog.IsQuestTrivial(id), yards = near and square and math.sqrt(square) or nil,
+				at = M.World(C_QuestLog.GetNextWaypoint(id)), part = Part(id), xp = M.XP(id),
 				text = ready and ns.T("Entregar") or Objective(id) or ns.T("Fazer o objetivo") }
 		end
 	end
 end
 
---- Missões que a zona oferece e ainda não foram aceitas.
-local function FromZone(out, zone)
-	local mapID = C_Map.GetBestMapForUnit("player")
-	local position = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
-	local here, player
-	if position then here, player = C_Map.GetWorldPosFromMapPos(mapID, position) end
+--- Missões que a zona oferece e ainda não foram aceitas: as das histórias e as avulsas que o jogo mostra no mapa.
+local function FromZone(out, zone, here)
+	local seen = {}
+	local function Add(step, x, y)
+		if seen[step.id] then return end
+		seen[step.id] = true
+		step.offer, step.zone, step.text = true, zone.name, ns.T("Pegar a missão")
+		step.at = M.World(zone.mapID, x, y)
+		step.yards = M.Yards(here, step.at)
+		step.xp = M.XP(step.id)
+		out[#out + 1] = step
+	end
 	for _, line in ipairs(C_QuestLine.GetAvailableQuestLines(zone.mapID) or {}) do
-		if not (line.isHidden or line.inProgress or C_QuestLog.IsOnQuest(line.questID)) then
-			local there, goal = C_Map.GetWorldPosFromMapPos(zone.mapID, CreateVector2D(line.x, line.y))
-			local yards
-			if player and goal and here == there then
-				local x1, y1 = player:GetXY()
-				local x2, y2 = goal:GetXY()
-				yards = math.sqrt((x1 - x2) ^ 2 + (y1 - y2) ^ 2)
-			end
-			out[#out + 1] = { id = line.questID, offer = true, name = line.questName or "?", zone = zone.name, yards = yards,
-				story = line.isCampaign or false, daily = line.isDaily or false, often = line.isDaily and "daily" or nil, text = ns.T("Pegar a missão") }
+		if M.Offered(line, zone.mapID) then
+			Add({ id = line.questID, name = line.questName or "?", line = line.questLineID, lineName = line.questLineName,
+				story = line.isCampaign or false, daily = line.isDaily or false, often = line.isDaily and "daily" or nil }, line.x, line.y)
+		end
+	end
+	for _, info in ipairs(C_TaskQuest.GetQuestsOnMap(zone.mapID) or {}) do
+		local id = info.questID
+		if info.isQuestStart and not (info.inProgress or C_QuestLog.IsOnQuest(id) or C_QuestLog.IsWorldQuest(id) or C_QuestLog.IsQuestTrivial(id)) then
+			Add({ id = id, name = C_TaskQuest.GetQuestInfoByQuestID(id) or "?", story = false, daily = info.isDaily or false,
+				often = info.isDaily and "daily" or nil }, info.x, info.y)
 		end
 	end
 end
 
---- Peso de um passo: jardas até ele, com desconto para entrega e, se escolhido, para a campanha.
-function M.Weight(step)
-	local weight = step.yards or FAR
-	if step.ready then weight = weight * 0.7 end
-	if step.story and ns.db.guideStory then weight = weight * 0.4 end
-	if step.daily then weight = weight * 2 end
-	if step.group then weight = weight + GROUP end
-	if step.trivial then weight = weight + TRIVIAL end
-	return weight
-end
-
---- Passos de level em ordem: o primeiro é o próximo.
+--- Passos de level em ordem de caminho: o primeiro é o próximo. Sem nada a fazer aqui, o último leva a outra zona.
 function M.Level()
 	local out = {}
 	if IsInInstance() then return out end
+	local here, zone = M.Here(), M.Zone()
 	FromLog(out)
-	local zone = M.Zone()
-	if zone then FromZone(out, zone) end
-	for _, step in ipairs(out) do step.weight = M.Weight(step) end
-	table.sort(out, function(a, b)
-		if a.weight ~= b.weight then return a.weight < b.weight end
-		return a.id < b.id
-	end)
+	if zone then FromZone(out, zone, here) end
+	out = M.Order(out, here)
+	for _, step in ipairs(out) do
+		if not (step.group or step.trivial) then return out end
+	end
+	local onward = M.Onward()
+	if onward then table.insert(out, 1, onward) end
 	return out
 end
 
 --- Capítulos da história da zona: nome, feitos e total; nil quando a zona não tem história.
 function M.Story()
 	local zone = M.Zone()
-	local achievement, storyMap = nil, nil
-	if zone then achievement, storyMap = C_QuestLog.GetZoneStoryInfo(zone.mapID) end
-	if not achievement then return end
-	local total, done = GetAchievementNumCriteria(achievement), 0
-	for i = 1, total do
-		if select(3, GetAchievementCriteriaInfo(achievement, i)) then done = done + 1 end
-	end
+	if not zone then return end
+	local done, total, storyMap = M.StoryOf(zone.mapID)
+	if not done then return end
 	local info = storyMap and C_Map.GetMapInfo(storyMap) or zone
 	return info.name, done, total
 end
@@ -152,12 +154,14 @@ end
 -- Seguir -----------------------------------------------------------------------------------------
 
 local following
+local held -- a pessoa marcou outra coisa: o guia espera
 
 function M.Following()
 	return following
 end
 
 local function Tracked(step)
+	if step.go then return C_SuperTrack.IsSuperTrackingUserWaypoint() end
 	if step.offer then
 		local kind, id = C_SuperTrack.GetSuperTrackedMapPin()
 		return kind == Enum.SuperTrackingMapPinType.QuestOffer and id == step.id
@@ -167,9 +171,11 @@ end
 
 --- Aponta o marcador do próprio jogo para o passo.
 function M.Follow(step)
-	following = step
+	following, held = step, nil
 	if not step then return end
-	if step.offer then
+	if step.go then
+		if step.go.x then M.Pin({ map = step.go.map, x = step.go.x, y = step.go.y }) end
+	elseif step.offer then
 		C_SuperTrack.SetSuperTrackedMapPin(Enum.SuperTrackingMapPinType.QuestOffer, step.id)
 	else
 		C_SuperTrack.SetSuperTrackedQuestID(step.id)
@@ -188,8 +194,18 @@ function M.Next()
 	return false
 end
 
+--- Escolhe de novo daqui a pouco: o registro e as ofertas da zona mudam um instante depois do aviso.
+local function Soon(delay, keep)
+	C_Timer.After(delay, function()
+		if held or IsInInstance() or following and not keep then return end
+		M.Next()
+		if M.Refresh then M.Refresh() end
+	end)
+end
+
 --- Missão entregue, abandonada ou aceita: passa ao passo seguinte. Só age no que o guia estava seguindo.
 local function OnQuest(event, questID)
+	if held == questID and event ~= "QUEST_ACCEPTED" then held = nil end
 	if not following or following.id ~= questID then return end
 	if event == "QUEST_ACCEPTED" then
 		if following.offer then M.Follow({ id = questID }) end
@@ -197,14 +213,24 @@ local function OnQuest(event, questID)
 	end
 	if following.offer then return end
 	following = nil
-	if not ns.db.guideAuto then return end
-	-- o registro e as ofertas da zona mudam um instante depois; se outro passo foi escolhido, vale ele
-	C_Timer.After(1.5, function()
-		if not following and not IsInInstance() then
-			M.Next()
-			if M.Refresh then M.Refresh() end
-		end
+	if ns.db.guideAuto then Soon(1.5) end
+end
+
+--- Objetivos prontos: a entrega pode ser o próximo passo, ou haver outro mais perto no caminho.
+local function OnProgress(questID)
+	if not (following and following.id == questID and ns.db.guideAuto) or following.ready then return end
+	C_Timer.After(0.5, function()
+		if following and following.id == questID and C_QuestLog.ReadyForTurnIn(questID) then Soon(0, true) end
 	end)
+end
+
+--- Zona nova: quem ia para ela chegou, e as missões de lá demoram um pouco a vir.
+local function OnZone()
+	local zone = M.Zone()
+	if not (following and following.go and zone and zone.mapID == following.go.map) then return end
+	following = nil
+	if M.AskZone then M.AskZone() end
+	if ns.db.guideAuto then Soon(3) end
 end
 
 --- Missão que a pessoa pegou de um NPC ou item. As que o jogo dá sozinho ao entrar numa área não contam.
@@ -233,9 +259,19 @@ local function OnTrack()
 	C_Timer.After(2, function()
 		if following == step and not Tracked(step) then
 			following = nil
+			local quest = C_SuperTrack.GetSuperTrackedQuestID()
+			held = quest and quest > 0 and quest or true
 			if M.Refresh then M.Refresh() end
 		end
 	end)
+end
+
+--- Começa a guiar, se nada estiver sendo seguido. A marca que a pessoa pôs numa missão ainda aberta vale mais.
+function M.Start()
+	if following or not ns.db.guideAuto or IsInInstance() then return end
+	if held and held ~= true and C_QuestLog.IsOnQuest(held) then return end
+	held = nil
+	M.Next()
 end
 
 -- Profissões -------------------------------------------------------------------------------------
@@ -403,7 +439,8 @@ function M.Init()
 	if not ns.Enabled("guide") then return end
 	OnXP()
 	local events = CreateFrame("Frame")
-	for _, event in ipairs({ "PLAYER_XP_UPDATE", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_ACCEPTED", "SUPER_TRACKING_CHANGED", "PLAYER_REGEN_ENABLED" }) do
+	for _, event in ipairs({ "PLAYER_XP_UPDATE", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_ACCEPTED", "SUPER_TRACKING_CHANGED", "PLAYER_REGEN_ENABLED",
+		"QUEST_WATCH_UPDATE", "ZONE_CHANGED_NEW_AREA" }) do
 		events:RegisterEvent(event)
 	end
 	events:SetScript("OnEvent", function(_, event, questID)
@@ -413,12 +450,17 @@ function M.Init()
 			OnTrack()
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			OnPicked()
+		elseif event == "QUEST_WATCH_UPDATE" then
+			OnProgress(questID)
+		elseif event == "ZONE_CHANGED_NEW_AREA" then
+			OnZone()
 		else
 			OnQuest(event, questID)
-			if event == "QUEST_ACCEPTED" and ns.db.guideOpen then
+			if event == "QUEST_ACCEPTED" then
 				-- o registro muda um instante depois
 				C_Timer.After(0.5, function()
 					if not Picked(questID) then return end
+					M.Start()
 					waiting = true
 					OnPicked()
 				end)

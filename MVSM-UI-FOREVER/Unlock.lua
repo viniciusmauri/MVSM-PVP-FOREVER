@@ -158,8 +158,9 @@ function M.SaveGame()
 	return Activate(info, index)
 end
 
---- Grava ajustes de um elemento do jogo no layout MVSM UI: { [ajuste] = valor como o jogo guarda }.
-function M.SaveSettings(frame, values)
+--- Grava ajustes de um elemento do jogo no layout MVSM UI: { [ajuste] = valor como o jogo guarda }. place, se vier,
+--- é o deslocamento { x, y } do centro da tela, na escala do elemento.
+function M.SaveSettings(frame, values, place)
 	if InCombatLockdown() then return end
 	local info, index = Own()
 	local system = info and System(info, index, frame)
@@ -171,7 +172,27 @@ function M.SaveSettings(frame, values)
 		end
 		if not found then table.insert(system.settings, { setting = setting, value = value }) end
 	end
+	if place then
+		system.isInDefaultPosition = false
+		system.anchorInfo = { point = "CENTER", relativeTo = "UIParent", relativePoint = "CENTER", offsetX = place[1], offsetY = place[2] }
+	end
 	return Activate(info, index)
+end
+
+--- Valor de um ajuste no layout em uso, como o jogo guarda; nil se o layout não o traz.
+function M.ReadSetting(frame, setting)
+	local info = Layouts()
+	local system = info.layouts[info.activeLayout] and System(info, info.activeLayout, frame)
+	for _, entry in ipairs(system and system.settings or {}) do
+		if entry.setting == setting then return entry.value end
+	end
+end
+
+--- O elemento está onde o jogo o põe de fábrica?
+function M.IsDefault(frame)
+	local info = Layouts()
+	local system = info.layouts[info.activeLayout] and System(info, info.activeLayout, frame)
+	return system and system.isInDefaultPosition or false
 end
 
 --- Layout em uso, para levar a outro personagem. Os da conta já existem em todos: basta o nome.
@@ -269,8 +290,8 @@ end
 
 local ask
 
---- Pede o recarregar num clique só dele: junto com a gravação do layout o jogo bloqueia o Reload.
-function M.AskReload()
+--- Pergunta curta no alto da tela: o botão da esquerda faz, o outro deixa para depois.
+function M.Ask(question, label, onYes)
 	if not ask then
 		ask = CreateFrame("Frame", "MVSMPVPReload", UIParent)
 		ask:SetSize(360, 100)
@@ -279,19 +300,31 @@ function M.AskReload()
 		local text = ask:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		text:SetPoint("TOP", 0, -18)
 		text:SetWidth(300)
-		text:SetText(ns.T("Ajustes aplicados. Recarregue a interface para terminar."))
+		ask.text = text
 		local function Add(label, x, onClick)
 			local button = ns.Flat(CreateFrame("Button", nil, ask, "UIPanelButtonTemplate"), "button")
 			button:SetSize(150, 26)
 			button:SetPoint("BOTTOM", x, 14)
 			button:SetText(label)
 			button:SetScript("OnClick", onClick)
+			return button
 		end
-		Add(ns.T("Recarregar agora"), -80, function() C_UI.Reload() end)
+		ask.yes = Add("", -80)
 		Add(ns.T("Depois"), 80, function() ask:Hide() end)
 		ns.modules.own.Add(ask, { lock = { -6, -6 }, home = function() ask:SetPoint("TOP", 0, -140) end })
 	end
+	ask.text:SetText(question)
+	ask.yes:SetText(label)
+	ask.yes:SetScript("OnClick", function()
+		ask:Hide()
+		onYes()
+	end)
 	ask:Show()
+end
+
+--- Pede o recarregar num clique só dele: junto com a gravação do layout o jogo bloqueia o Reload.
+function M.AskReload()
+	M.Ask(ns.T("Ajustes aplicados. Recarregue a interface para terminar."), ns.T("Recarregar agora"), function() C_UI.Reload() end)
 end
 
 --- Monta a grade, as caixas e os botões.

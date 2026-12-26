@@ -108,7 +108,11 @@ function options.BuildResource(page)
 		MVSMPVPPanel:Hide()
 		ns.modules.unlock.Open()
 	end)
-	if resource.Missing() then kit.Text(page, "GameFontDisable", 270, -58, T("O jogo desligou esta barra no seu servidor.")):SetWidth(260) end
+	if resource.Missing() then
+		kit.Text(page, "GameFontDisable", 270, -58, T("O jogo desligou esta barra no seu servidor.")):SetWidth(260)
+	else
+		kit.Button(page, T("Centralizar embaixo do personagem"), 270, resource.Center):SetPoint("TOPLEFT", 262, -52)
+	end
 	kit.Switcher(page, T("Mostrar a barra"), 250, resource.IsShown, function() resource.Show(not resource.IsShown()) end):SetPoint("TOPLEFT", 0, -52)
 	kit.Section(page, 0, -96, T("Tamanho"))
 	kit.Stepper(page, 0, -114, T("Escala (%)"), "resSize", 10, 70, 150)
@@ -119,9 +123,10 @@ function options.BuildResource(page)
 	kit.Toggle(page, "resText", 270, -210, T("Números nas barras"))
 	kit.Toggle(page, "resCombat", 0, -250, T("Só em combate"))
 	kit.Toggle(page, "resPlayer", 270, -250, T("Manter também no seu retrato"), T("Combo points de Rogue e Druid"))
-	kit.Button(page, T("Gravar tamanho e escolhas"), 250, resource.Apply):SetPoint("TOPLEFT", 0, -304)
-	kit.Note(page, 0, -342, T("Gravar usa o layout MVSM UI do Modo de Edição, criado a partir do seu, e pede para recarregar. O seu layout fica intacto."))
-	kit.Note(page, 0, -382, T("Mana, raiva, energia e os combo points de Rogue e Druid vêm do próprio jogo. A textura e a fonte são as de Interface > Visual."))
+	kit.Toggle(page, "resClass", 0, -290, T("Vida na cor da classe"), T("A do personagem em que você está"), resource.Refresh)
+	kit.Button(page, T("Gravar tamanho e escolhas"), 250, resource.Apply):SetPoint("TOPLEFT", 0, -340)
+	kit.Note(page, 0, -378, T("Gravar usa o layout MVSM UI do Modo de Edição, criado a partir do seu, e pede para recarregar. O seu layout fica intacto."))
+	kit.Note(page, 0, -418, T("Mana, raiva, energia e os combo points de Rogue e Druid vêm do próprio jogo. A textura é a de Interface > Visual, e as letras são as de Frames > Letras."))
 end
 
 --- Anel no cursor.
