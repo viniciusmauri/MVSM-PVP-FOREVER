@@ -8,6 +8,18 @@ Author: Mauri. Version: 1.2.0.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
+## Screenshots
+
+Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; the content and layout of some screens differ in Forever.
+
+![Interface](media/01-interface.jpg)
+
+| | |
+|---|---|
+| ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
+| ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
+| ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
 ## What it does
 
 ### PvP
