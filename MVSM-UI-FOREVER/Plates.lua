@@ -154,11 +154,11 @@ function M.Init()
 			end
 		end
 	end)
-	-- UnitName devolve o reino à parte: o primeiro retorno já é o nome sem ele, secreto ou não
+	-- só nome e sobrenome, sem o que o jogo põe em volta
 	if CompactUnitFrame_UpdateName then
 		hooksecurefunc("CompactUnitFrame_UpdateName", function(frame)
 			if ns.db.plateNoRealm and extras[frame] and frame.name and frame.unit then
-				frame.name:SetText((UnitName(frame.unit)))
+				frame.name:SetText(ns.Name(frame.unit))
 			end
 		end)
 	end

@@ -52,6 +52,11 @@ local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	gfHideLeader = false, gfHideGroup = false, gfHideRole = false, gfHideGlow = false, gfHideHits = false, gfHideReputation = false,
 	gfTooltipCombat = false, gfAbsorb = false, gfCombatIcon = false,
 	gfNoPortrait = false, gfHealer = false, gfRacial = false, gfCastIcon = false, gfPartyCast = false, castX = -330, castY = -130, gfBigHealth = false, gfBigHealthPlayer = false, plateNoRealm = true, plateAuraWatch = "", plateAuraHide = "",
+	mtOn = false, mtWidth = 150, mtHealth = 26, mtPower = 10, mtStyle = "modern", mtColor = "class", mtTint = { 0.1, 0.7, 0.3 }, mtPortrait = true,
+	mtText = "both", mtFont = 12, mtName = true, mtPowerText = true, mfShared = false,
+	moOn = false, moWidth = 150, moHealth = 26, moPower = 10, moStyle = "modern", moColor = "class", moTint = { 0.1, 0.7, 0.3 }, moPortrait = true,
+	moText = "both", moFont = 12, moName = true, moPowerText = true,
+	cfPartyWidth = 72, cfPartyHeight = 36, cfPartyStyle = "none", cfRaidWidth = 72, cfRaidHeight = 36, cfRaidStyle = "none",
 	myframe = false, mfWidth = 150, mfHealth = 26, mfPower = 10, mfStyle = "modern", mfColor = "class", mfTint = { 0.1, 0.7, 0.3 }, mfPortrait = true,
 	mfText = "both", mfPowerText = true, mfName = true, mfCombat = true, mfFont = 12,
 	infobar = true, infoBottom = false, infoCenter = false, infoHidden = {},
@@ -84,7 +89,7 @@ local DEFAULTS = { tab = true, chars = {}, backOpacity = 85, fontSize = 12,
 	chatbox = true, chatUrl = true, chatCopy = true, chatClean = true, chatNoFade = false, chatLong = true, chatTop = false, chatShort = false, chatFont = 0,
 	lfg = true, lfgAge = 0, lfgGroups = false, lfgRole = false, lfgHealer = false, lfgTank = false, lfgClass = false, lfgHide = false,
 	party = true, partyPlace = "game",
-	healframes = true, healWidth = 150, healHeight = 52, healGap = 4, healSide = false, healIcon = 18, healText = "percent", healFade = 40,
+	healStyle = "none", healframes = true, healWidth = 150, healHeight = 52, healGap = 4, healSide = false, healIcon = 18, healText = "percent", healFade = 40,
 	healHots = true, healDispel = true, healHideGame = true, healAnySpec = false, healX = -330, healFrameY = 80,
 	plateTotems = true, plateClassIcon = true, platePointer = false, platePartyIcon = false, plateCast = true, plateCastColor = { 1, 0.6, 0.1 },
 	plateFocusColor = false, plateFocusTint = { 0.6, 0.3, 0.9 }, plateIconSize = 22, plateMinor = 60,
@@ -121,6 +126,13 @@ end
 function ns.Blocked(name)
 	local original = ORIGINAL[name]
 	return original and C_AddOns.IsAddOnLoaded(original) and original or nil
+end
+
+--- Nome de uma unidade. O jogo devolve o sobrenome à parte; secreto, ele não pode ser juntado.
+function ns.Name(unit)
+	local name, surname = UnitName(unit)
+	if issecretvalue(name) or issecretvalue(surname) or not surname or surname == "" then return name end
+	return name .. " " .. surname
 end
 
 --- Diz se o módulo deve rodar: ligado pelo usuário e sem o addon original carregado.

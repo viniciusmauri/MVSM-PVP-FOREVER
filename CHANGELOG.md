@@ -2,6 +2,22 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.5.0
+
+**What's new**
+
+- Frames tab under Interface: size and style of your own frame, target, focus, party and raid, all in one place.
+- Target and focus have their own bars like yours, with a button to match your frame. If you already used My frame, both start that way. The Big health on target and focus option became this.
+- The game's party and raid frames accept 72 × 36 to 144 × 72, the game's own limit. For the party, the MVSM UI frames go from 80 × 28 to 300 × 120.
+- Names with surname on frames, nameplates and party casts: only the first name was showing.
+
+**O que há de novo**
+
+- Aba Frames em Interface: tamanho e estilo do seu frame, alvo, foco, party e raid, tudo no mesmo lugar.
+- Alvo e foco têm barras próprias como as suas, com botão para deixar igual ao seu frame. Quem já usava o Meu frame ganha os dois assim. A opção Vida grande no alvo e foco virou isto.
+- Party e raid do jogo aceitam de 72 × 36 a 144 × 72, limite do próprio jogo. Para o grupo, os quadros do MVSM UI vão de 80 × 28 a 300 × 120.
+- Nome com sobrenome nos frames, nas nameplates e no cast do grupo: antes aparecia só o primeiro nome.
+
 ## 1.4.0
 
 **What's new**

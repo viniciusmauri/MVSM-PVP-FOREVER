@@ -31,7 +31,7 @@ end
 local function Update(unit)
 	local bar = bars[unit]
 	M.Show(bar, unit, ns.db.gfPartyCast)
-	bar.who:SetText(UnitName(unit))
+	bar.who:SetText(ns.Name(unit))
 end
 
 function M.Move()

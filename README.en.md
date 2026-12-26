@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.4.0.
+Author: Mauri. Version: 1.5.0.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,13 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.5.0
+
+- Frames tab under Interface: size and style of your own frame, target, focus, party and raid, all in one place.
+- Target and focus have their own bars like yours, with a button to match your frame. If you already used My frame, both start that way. The Big health on target and focus option became this.
+- The game's party and raid frames accept 72 × 36 to 144 × 72, the game's own limit. For the party, the MVSM UI frames go from 80 × 28 to 300 × 120.
+- Names with surname on frames, nameplates and party casts: only the first name was showing.
 
 ## What's new in 1.4.0
 
@@ -90,7 +97,7 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 - Window background texture, under the Modern interface button: 20 original textures shown as thumbnails, in the accent color and in three strengths. It applies right away to every window the addon styles, including the character window (C key). By default it follows the bar texture.
 - Borders, in the Borders tab of the same button: eight original designs for the windows and, separately, for the player, target and focus portraits and the minimap. Off by default.
 - Separate rows and columns: each list row becomes an outlined block, the left menu gets its own color and margin, and the selected item takes the accent color. On the character screen each stat has its own block.
-- My frame, under Interface > My frame: its own health and resource bars on your unit frame, with the width and height you choose (with buttons or by pulling the corner on screen), border, color, texts and an optional portrait. Off by default and only tested in simulation.
+- Frames, under Interface > Frames: own health and resource bars on your unit frame, the target and the focus, with the width and height you choose (with buttons or by pulling the corner on screen), border, color, texts and an optional portrait. The party and raid frames also change size and border there; the game's own party and raid frames accept 72 × 36 to 144 × 72 and are saved to Edit Mode. The game's bars stay underneath, transparent, and take the click. The click area only changes out of combat. Only tested in simulation.
 - Game unit frames: class color, texture, no-portrait layout, large health on target and focus, cast time and cast bars for party and pet.
 - Action bars, cooldown ready pulse, combat text and the game's damage meter in the same look.
 - Copy profile: each character and talent set has a profile that saves itself a few seconds after every change. One click copies the addon settings, the Edit Mode layout, the game settings the addon touches, the bars, the keys and the macros to another character, and you choose what goes. Within a class the copy is exact, with each spell at the rank the character has; across classes, kick, defensives, stun, CC, mobility, dispel, purge and burst go to the same buttons (the spell list was written by hand and not checked in game yet: a wrong one is simply not moved). Undo restores what was there before. Changes can apply to one character only or to the whole account.

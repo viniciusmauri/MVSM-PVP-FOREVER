@@ -4,7 +4,7 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.4.0.
+Autor: Mauri. Versão: 1.5.0.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
@@ -19,6 +19,13 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 | ![Molduras de janelas e retratos](media/02-molduras.jpg)<br>Molduras de janelas e retratos | ![Tema, fonte e texturas](media/03-visual.jpg)<br>Tema, fonte e texturas |
 | ![Personagem](media/04-personagem.jpg)<br>Personagem (atributos e disposição são outros no Forever) | ![Conjuntos de transmog](media/05-conjuntos.jpg)<br>Conjuntos de transmog |
 | ![Bolsas](media/06-bolsas.jpg)<br>Bolsas (o filtro e a sigla de expansão são só do Retail) |   |
+
+## Novidades da 1.5.0
+
+- Aba Frames em Interface: tamanho e estilo do seu frame, alvo, foco, party e raid, tudo no mesmo lugar.
+- Alvo e foco têm barras próprias como as suas, com botão para deixar igual ao seu frame. Quem já usava o Meu frame ganha os dois assim. A opção Vida grande no alvo e foco virou isto.
+- Party e raid do jogo aceitam de 72 × 36 a 144 × 72, limite do próprio jogo. Para o grupo, os quadros do MVSM UI vão de 80 × 28 a 300 × 120.
+- Nome com sobrenome nos frames, nas nameplates e no cast do grupo: antes aparecia só o primeiro nome.
 
 ## Novidades da 1.4.0
 
@@ -90,8 +97,8 @@ Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; 
 - Textura de fundo das janelas, no botão Interface moderna: 20 texturas próprias em miniatura, na cor de destaque e em três intensidades. Vale na hora em todas as janelas que o addon veste, inclusive a do personagem (tecla C). De início acompanha a textura das barras.
 - Molduras, na aba Molduras do mesmo botão: oito desenhos próprios para as janelas e, em separado, para os retratos do jogador, do alvo e do foco e para o minimapa. Vêm desligadas.
 - Linhas e colunas separadas: cada linha de lista vira um bloco com contorno, o menu da esquerda ganha cor e margem próprias e o item escolhido fica na cor de destaque. Na tela do personagem, cada atributo tem o seu bloco.
-- Meu frame, em Interface > Meu frame: barras próprias de vida e recurso no seu retrato, com largura e altura à escolha (nos botões ou puxando o canto na tela), moldura, cor, textos e retrato opcional. Vem desligado e só foi testado em simulação.
-- Retratos do jogo: cor de classe, textura, layout sem retrato, vida grande no alvo e no foco, tempo de cast e barras de cast do grupo e do pet.
+- Frames, em Interface > Frames: barras próprias de vida e recurso no seu retrato, no alvo e no foco, com largura e altura à escolha (nos botões ou puxando o canto na tela), moldura, cor, textos e retrato opcional. Os frames de party e de raid também mudam de tamanho e moldura ali; os do próprio jogo aceitam de 72 × 36 a 144 × 72 e ficam gravados no Modo de Edição. As barras do jogo continuam por baixo, transparentes, e recebem o clique. A área de clique só muda fora de combate. Só testado em simulação.
+- Retratos do jogo: cor de classe, textura, layout sem retrato, tempo de cast e barras de cast do grupo e do pet.
 - Barras de ação, aviso de cooldown pronto, texto de combate e medidor de dano do jogo com o mesmo visual.
 - Copiar perfil: cada personagem e conjunto de talentos tem um perfil que se salva sozinho alguns segundos depois de cada mudança. Um clique copia para outro personagem a configuração do addon, o layout do Modo de Edição, os ajustes do jogo mexidos pelo addon, as barras, as teclas e as macros, e dá para escolher o que vai. Na mesma classe a cópia é exata, com cada magia no rank que o personagem tem; em outra, kick, defensivos, stun, CC, mobilidade, dispel, purge e burst vão para os mesmos botões (a lista de magias foi escrita à mão e ainda não foi conferida no jogo: a que estiver errada só não é movida). Desfazer volta ao que havia antes. As mudanças podem valer só para um personagem ou para a conta inteira.
 - Abates e crítico: conta os seus golpes finais em jogadores até você morrer (ou só os seguidos, com até 15 segundos entre eles) e avisa os críticos no alvo. O combat log é fechado para addons: em grupo, o crítico é atribuído a você quando chega logo depois de uma magia sua, e pode errar. Só testado em simulação.

@@ -174,6 +174,15 @@ function M.SaveSettings(frame, values)
 	return Activate(info, index)
 end
 
+--- Valor de um ajuste no layout em uso, como o jogo guarda; nil se o layout não o traz.
+function M.ReadSetting(frame, setting)
+	local info = Layouts()
+	local system = info.layouts[info.activeLayout] and System(info, info.activeLayout, frame)
+	for _, entry in ipairs(system and system.settings or {}) do
+		if entry.setting == setting then return entry.value end
+	end
+end
+
 --- Layout em uso, para levar a outro personagem. Os da conta já existem em todos: basta o nome.
 function M.ReadLayout()
 	local info = Layouts()
