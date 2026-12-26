@@ -2,6 +2,18 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.3.2
+
+**What's new**
+
+- Cooldown seconds on the bar buttons: the game's own option now comes turned on. To turn it off: Options > Action Bars > Show Numbers for Cooldowns.
+- Game options: the raid frame preview has its own space, with no lines running behind it.
+
+**O que há de novo**
+
+- Segundos do cooldown nos botões das barras: a opção do próprio jogo agora vem ligada. Para desligar: Options > Action Bars > Show Numbers for Cooldowns.
+- Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela.
+
 ## 1.3.1
 
 **What's new**

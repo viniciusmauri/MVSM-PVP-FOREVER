@@ -4,9 +4,14 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.3.1.
+Author: Mauri. Version: 1.3.2.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
+
+## What's new in 1.3.2
+
+- Cooldown seconds on the bar buttons: the game's own option now comes turned on. To turn it off: Options > Action Bars > Show Numbers for Cooldowns.
+- Game options: the raid frame preview has its own space, with no lines running behind it.
 
 ## What's new in 1.3.1
 

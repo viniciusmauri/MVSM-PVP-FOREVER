@@ -1191,6 +1191,8 @@ local EN = {
 	["Molduras também no minimapa: os oito desenhos, em Interface moderna > Moldura do minimapa."] = "Borders on the minimap too: the eight designs, under Modern interface > Minimap border.",
 	["Correção dos erros de ação bloqueada e de vida dos frames em combate: menu do jogo, dicas e tela do personagem não são mais tocados pelo código do addon."] = "Fixed the blocked action and unit frame health errors in combat: the addon code no longer touches the game menu, tooltips and character screen.",
 	["Clicar na honra ou nas moedas da barra de informações abre a tela do personagem, não mais direto a aba de moedas."] = "Clicking honor or currencies on the info bar opens the character screen, no longer the currency tab directly.",
+	["Segundos do cooldown nos botões das barras: a opção do próprio jogo agora vem ligada. Para desligar: Options > Action Bars > Show Numbers for Cooldowns."] = "Cooldown seconds on the bar buttons: the game's own option now comes turned on. To turn it off: Options > Action Bars > Show Numbers for Cooldowns.",
+	["Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela."] = "Game options: the raid frame preview has its own space, with no lines running behind it.",
 }
 
 --- Devolve o texto no idioma escolhido.

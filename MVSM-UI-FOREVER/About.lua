@@ -17,6 +17,10 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.3.2", {
+		"Segundos do cooldown nos botões das barras: a opção do próprio jogo agora vem ligada. Para desligar: Options > Action Bars > Show Numbers for Cooldowns.",
+		"Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela.",
+	} },
 	{ "1.3.1", {
 		"Meu frame, em Interface: barras de vida e recurso do seu retrato no tamanho que você quiser, puxando o canto na tela, com escolha de moldura, cor, texto e retrato.",
 		"O guia abre sozinho quando você aceita uma missão. Em combate, espera a luta acabar; dá para desligar na aba Guia.",

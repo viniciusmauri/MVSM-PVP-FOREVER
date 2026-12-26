@@ -34,10 +34,29 @@ function M.Add(frame, menu, x1, y1, x2, y2)
 	fill.ignoreInLayout = true
 	fill:SetPoint("TOPLEFT", x1 or 0, y1 or -1)
 	fill:SetPoint("BOTTOMRIGHT", x2 or 0, y2 or 1)
-	line = { fill = fill, menu = menu, edge = Edge(frame, fill, EDGE) }
+	line = { fill = fill, menu = menu, edge = Edge(frame, fill, EDGE), x2 = x2 or 0, y2 = y2 or 1, cut = 0 }
 	made[frame] = line
 	M.Choose(frame, false)
 	return line
+end
+
+--- Encurta o bloco de uma linha pela direita, para dar lugar a uma prévia do jogo; 0 devolve o tamanho.
+--- Devolve false se o quadro não tem bloco.
+function M.Cut(frame, cut)
+	local line = made[frame]
+	if not line or not line.cut then return false end
+	if line.cut ~= cut then
+		line.cut = cut
+		line.fill:SetPoint("BOTTOMRIGHT", line.x2 - cut, line.y2)
+	end
+	return true
+end
+
+--- Muda o bloco de lugar dentro do quadro.
+function M.Place(frame, x1, y1, x2, y2)
+	local fill = made[frame].fill
+	fill:SetPoint("TOPLEFT", x1, y1)
+	fill:SetPoint("BOTTOMRIGHT", x2, y2)
 end
 
 --- Pinta a linha como escolhida (cor de destaque), sob o mouse ou parada.
