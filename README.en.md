@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.6.0.
+Author: Mauri. Version: 1.6.1.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,10 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.6.1
+
+- Reload now works again: the game was blocking the reload asked by the addon.
 
 ## What's new in 1.6.0
 

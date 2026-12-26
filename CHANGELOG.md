@@ -2,6 +2,16 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.6.1
+
+**What's new**
+
+- Reload now works again: the game was blocking the reload asked by the addon.
+
+**O que há de novo**
+
+- Recarregar agora voltou a funcionar: o jogo bloqueava o recarregar pedido pelo addon.
+
 ## 1.6.0
 
 **What's new**
