@@ -204,8 +204,14 @@ end
 M.WORDS = { "POW!", "BAM!", "CRACK!", "ZAP!", "BOOM!", "KRAK!" }
 local burst, last
 
---- Mostra um estouro com uma palavra ao lado do personagem, por um segundo.
-function M.Pop()
+-- cor do estouro e tamanho da letra: crítico, onomatopeia do tema e abate seu
+local RANKS = { [0] = { 1, 0.5, 0.1, 30 }, { 1, 0.82, 0.12, 34 }, { 0.92, 0.16, 0.12, 27 } }
+
+--- Mostra um estouro com uma palavra ao lado do personagem, por um segundo. Sem palavra, sorteia uma onomatopeia.
+--- Só há um estouro na tela: o de rank maior não é trocado por um menor. Devolve se apareceu.
+function M.Pop(word, rank)
+	rank = rank or 1
+	if burst and burst:IsShown() and burst.rank > rank then return false end
 	if not burst then
 		burst = CreateFrame("Frame", nil, UIParent)
 		burst:SetSize(170, 170)
@@ -219,10 +225,9 @@ function M.Pop()
 		local star = burst:CreateTexture(nil, "ARTWORK")
 		star:SetAllPoints()
 		star:SetTexture(ROOT .. "Textures\\gibi-balao.tga")
-		star:SetVertexColor(1, 0.82, 0.12) -- o miolo é branco; o contorno preto não muda
+		burst.star = star
 		burst.text = burst:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
 		burst.text:SetPoint("CENTER")
-		burst.text:SetFont(M.LOOKS.comic.heading, 34, "OUTLINE")
 		burst.text:SetTextColor(1, 1, 1)
 		burst.play = burst:CreateAnimationGroup()
 		local grow = burst.play:CreateAnimation("Scale")
@@ -236,13 +241,20 @@ function M.Pop()
 		fade:SetDuration(0.25)
 		burst.play:SetScript("OnFinished", function() burst:Hide() end)
 	end
-	local index = math.random(#M.WORDS - (last and 1 or 0))
-	if last and index >= last then index = index + 1 end -- nunca a mesma palavra duas vezes seguidas
-	last = index
-	burst.text:SetText(M.WORDS[index])
+	if not word then
+		local index = math.random(#M.WORDS - (last and 1 or 0))
+		if last and index >= last then index = index + 1 end -- nunca a mesma palavra duas vezes seguidas
+		last, word = index, M.WORDS[index]
+	end
+	local look = RANKS[rank]
+	burst.rank = rank
+	burst.star:SetVertexColor(look[1], look[2], look[3]) -- o miolo é branco; o contorno preto não muda
+	burst.text:SetFont(M.LOOKS.comic.heading, look[4], "OUTLINE")
+	burst.text:SetText(word)
 	burst.play:Stop()
 	burst:Show()
 	burst.play:Play()
+	return true
 end
 
 --- Total de abates com honra; nil se o jogo não disser.

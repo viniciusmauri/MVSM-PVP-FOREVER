@@ -17,6 +17,10 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.4.0", {
+		"Sequência de abates: Double Kill, Triple Kill, Multi Kill e Monster Kill quando o golpe final em um jogador é seu, com estouro na tela e locutor. Fica em PvP, aba Abates.",
+		"Aviso de crítico no estilo gibi, com um grito. Dá para tirar o som, o estouro ou o aviso inteiro na mesma aba.",
+	} },
 	{ "1.3.2", {
 		"Segundos do cooldown nos botões das barras: a opção do próprio jogo agora vem ligada. Para desligar: Options > Action Bars > Show Numbers for Cooldowns.",
 		"Opções do jogo: a prévia do quadro de raide tem espaço próprio, sem as linhas passando por trás dela.",
@@ -56,6 +60,7 @@ M.CREDITS = {
 	"MVSM UI Battleground: cópia do BattleGroundEnemiesFixed 12.1.7.3, de RBGDEV (GPL v2/v3), baseado no BattleGroundEnemies, de Bullsei.",
 	"Bibliotecas: LibStub, CallbackHandler-1.0 (Ace3) e LibSharedMedia-3.0 (Elkano). As licenças delas e das fontes estão nas pastas Libs e Fonts.",
 	"O MVSM UI Forever é software livre, sob a licença GPLv3.",
+	"Voz do locutor: Flite, da Carnegie Mellon University (licença livre, na pasta Announcer).",
 }
 
 --- Versão instalada, lida do .toc.
