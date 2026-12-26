@@ -8,6 +8,18 @@ Autor: Mauri. Versão: 1.2.1.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
 
+## Telas
+
+Fotos tiradas no MVSM UI do Retail, com o tema Quadrinhos. O visual é o mesmo; o conteúdo e a disposição de algumas telas mudam no Forever.
+
+![Interface](media/01-interface.jpg)
+
+| | |
+|---|---|
+| ![Molduras de janelas e retratos](media/02-molduras.jpg)<br>Molduras de janelas e retratos | ![Tema, fonte e texturas](media/03-visual.jpg)<br>Tema, fonte e texturas |
+| ![Personagem](media/04-personagem.jpg)<br>Personagem (atributos e disposição são outros no Forever) | ![Conjuntos de transmog](media/05-conjuntos.jpg)<br>Conjuntos de transmog |
+| ![Bolsas](media/06-bolsas.jpg)<br>Bolsas (o filtro e a sigla de expansão são só do Retail) |   |
+
 ## O que faz
 
 ### PvP

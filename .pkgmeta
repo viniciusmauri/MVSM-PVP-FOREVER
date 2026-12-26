@@ -12,6 +12,7 @@ move-folders:
 ignore:
   - README.md
   - README.en.md
+  - media
   - MVSM-UI_BGE/AGENTS.md
   - MVSM-UI_BGE/CLAUDE.md
   - MVSM-UI_BGE/GEMINI.md
