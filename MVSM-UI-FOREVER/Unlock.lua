@@ -322,9 +322,41 @@ function M.Ask(question, label, onYes)
 	ask:Show()
 end
 
---- Pede o recarregar num clique só dele: junto com a gravação do layout o jogo bloqueia o Reload.
+local reload
+
+--- Pede o recarregar num clique só dele. O jogo bloqueia o C_UI.Reload chamado por addon: quem recarrega é um botão
+--- seguro com /reload. Em combate o quadro dele não pode aparecer, então vai um recado no chat.
 function M.AskReload()
-	M.Ask(ns.T("Ajustes aplicados. Recarregue a interface para terminar."), ns.T("Recarregar agora"), function() C_UI.Reload() end)
+	if InCombatLockdown() then return ns.Print(ns.T("saia do combate e digite /reload para terminar.")) end
+	if not reload then
+		reload = CreateFrame("Frame", "MVSMUIReloadNow", UIParent)
+		reload:SetSize(360, 100)
+		reload:SetFrameStrata("FULLSCREEN_DIALOG")
+		reload:SetPoint("TOP", 0, -140)
+		ns.Skin(reload)
+		local text = reload:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		text:SetPoint("TOP", 0, -18)
+		text:SetWidth(300)
+		text:SetText(ns.T("Ajustes aplicados. Recarregue a interface para terminar."))
+		local function Add(label, x, template)
+			local button = ns.Flat(CreateFrame("Button", nil, reload, template), "button")
+			button:SetSize(150, 26)
+			button:SetPoint("BOTTOM", x, 14)
+			button:SetText(label)
+			return button
+		end
+		local yes = Add(ns.T("Recarregar agora"), -80, "UIPanelButtonTemplate,SecureActionButtonTemplate")
+		yes:SetAttribute("type", "macro")
+		yes:SetAttribute("macrotext", "/reload")
+		yes:SetAttribute("useOnKeyDown", false)
+		yes:RegisterForClicks("AnyUp")
+		Add(ns.T("Depois"), 80, "UIPanelButtonTemplate"):SetScript("OnClick", function() if not InCombatLockdown() then reload:Hide() end end)
+		reload.yes = yes
+		-- antes de o combate travar os quadros protegidos
+		reload:RegisterEvent("PLAYER_REGEN_DISABLED")
+		reload:SetScript("OnEvent", reload.Hide)
+	end
+	reload:Show()
 end
 
 --- Monta a grade, as caixas e os botões.

@@ -83,7 +83,8 @@ function M.Apply()
 		end
 	end
 	ns.db.configured = true
-	C_UI.Reload()
+	window:Hide()
+	ns.modules.unlock.AskReload()
 end
 
 --- Monta a janela uma vez.

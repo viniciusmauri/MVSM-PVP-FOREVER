@@ -268,7 +268,7 @@ local function BuildGeneral(page)
 	local T = ns.T
 	Section(page, 0, 0, T("Idioma"))
 	Note(page, 0, -130, T("Para mover os elementos, use Editar UI, no topo da janela. Também por /mvsm unlock."))
-	Choice(page, 0, -18, 200, { { "pt", "Português" }, { "en", "English" } }, "lang", function() C_UI.Reload() end)
+	Choice(page, 0, -18, 200, { { "pt", "Português" }, { "en", "English" } }, "lang", function() ns.modules.unlock.AskReload() end)
 	Note(page, 0, -60, T("Cada módulo tem a sua aba, com liga/desliga, ajustes e teste. O losango mostra o que está ligado."))
 	Note(page, 0, -92, T("Depois de ligar ou desligar um módulo, use Aplicar (recarregar)."))
 	Button(page, T("Escolher módulos"), 150, function() ns.modules.install.Open() end):SetPoint("TOPLEFT", 280, -22)
@@ -442,7 +442,7 @@ local function BuildPlates(page)
 			return
 		end
 		plates.Restore()
-		C_UI.Reload()
+		ns.modules.unlock.AskReload()
 	end):SetPoint("TOPLEFT", 0, y - 4)
 
 	Section(page, 260, -44, T("Aparência"))
@@ -1107,7 +1107,7 @@ local function Build()
 		panel:Hide()
 		ns.modules.unlock.Open()
 	end):SetPoint("TOPRIGHT", -68, -10)
-	Button(panel, T("Aplicar (recarregar)"), 170, function() C_UI.Reload() end):SetPoint("BOTTOMLEFT", 220, 12)
+	Button(panel, T("Aplicar (recarregar)"), 170, function() ns.modules.unlock.AskReload() end):SetPoint("BOTTOMLEFT", 220, 12)
 	Button(panel, T("Fechar"), 120, function() panel:Hide() end):SetPoint("BOTTOMRIGHT", -18, 12)
 
 	-- Menu lateral curto (sem rolagem): cada linha é um grupo, e as páginas dele viram abas no topo.

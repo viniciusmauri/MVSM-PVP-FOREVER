@@ -49,7 +49,7 @@ local function BuildQueue(page)
 		Button(page, T("ATIVAR BGE"), 150, function()
 			if InCombatLockdown() then return end
 			C_AddOns.EnableAddOn("MVSM-UI_BGE")
-			C_UI.Reload()
+			ns.modules.unlock.AskReload()
 		end):SetPoint("TOPLEFT", 0, -146)
 	end
 	Note(page, 0, -210, T("Posições: Editar UI, no topo da janela."))

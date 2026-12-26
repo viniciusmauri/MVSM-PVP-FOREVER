@@ -17,6 +17,9 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.6.1", {
+		"Recarregar agora voltou a funcionar: o jogo bloqueava o recarregar pedido pelo addon.",
+	} },
 	{ "1.6.0", {
 		"Guia de level refeito: rota numerada a partir de onde você está, por distância, XP, entregas e campanha, com as próximas missões da mesma história logo abaixo.",
 		"O guia começa ao aceitar uma missão, e a seta passa sozinha ao próximo passo quando você completa ou entrega. Se você marcar outra missão, ele espera.",

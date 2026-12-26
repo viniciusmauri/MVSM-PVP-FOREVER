@@ -71,7 +71,7 @@ function M.Apply(name)
 		db[key] = value
 	end
 	db.profileBackup, db.profile = backup, name
-	C_UI.Reload()
+	ns.modules.unlock.AskReload()
 end
 
 --- Volta ao que era antes do primeiro perfil.
@@ -81,7 +81,7 @@ function M.Restore()
 	for cvar, value in pairs(backup.game) do C_CVar.SetCVar(cvar, value) end
 	for key, value in pairs(backup.own) do ns.db[key] = value end
 	ns.db.profileBackup, ns.db.profile = nil, nil
-	C_UI.Reload()
+	ns.modules.unlock.AskReload()
 end
 
 --- Lista do que o perfil muda no jogo.
