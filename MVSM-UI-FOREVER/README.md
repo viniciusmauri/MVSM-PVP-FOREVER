@@ -4,9 +4,15 @@ Addon tudo em um de interface e utilidades para o WoW Forever (1.60.1, Interface
 
 **Português** | [English](README.en.md)
 
-Autor: Mauri. Versão: 1.5.1.
+Autor: Mauri. Versão: 1.6.0.
 
 **Estado:** a API usada foi conferida no código do cliente do Forever e tudo foi testado em simulação. Ainda não foi testado dentro do jogo.
+
+## Novidades da 1.6.0
+
+- Guia de level refeito: rota numerada a partir de onde você está, por distância, XP, entregas e campanha, com as próximas missões da mesma história logo abaixo.
+- O guia começa ao aceitar uma missão, e a seta passa sozinha ao próximo passo quando você completa ou entrega. Se você marcar outra missão, ele espera.
+- Aba Zonas no guia: as zonas do continente com nível, história e missões para pegar. Quando a zona acaba, o guia aponta a próxima.
 
 ## Novidades da 1.5.1
 
@@ -67,7 +73,7 @@ Autor: Mauri. Versão: 1.5.1.
 
 ### PvE e farm
 
-- Guia (`/mvsm guide`): ordem das missões da zona, receitas que ainda sobem a profissão e onde você já coletou cada material. Tudo vem dos dados do jogo, sem roteiro pronto. Abre sozinho quando você aceita uma missão, fora de combate e de instância (dá para desligar).
+- Guia (`/mvsm guide`): rota numerada das missões, com as próximas da mesma história e a próxima zona do seu nível, receitas que ainda sobem a profissão e onde você já coletou cada material. Tudo vem dos dados do jogo, sem roteiro pronto. Abre sozinho quando você aceita uma missão, fora de combate e de instância (dá para desligar).
 - Farm de gold (`/mvsm farm`): sessão com ouro, saque e valor por hora, pontos de plantas e minérios no mapa e no minimapa e rota da zona.
 - Viagem rápida (`/mvsm viagem`): pedra de regresso, aparelhos de engenharia e teleportes e portais de mago, xamã e druida, com a recarga.
 - Reputação (`/mvsm rep`): quanto falta em cada facção e no posto de PvP, e as missões diárias e semanais em aberto.

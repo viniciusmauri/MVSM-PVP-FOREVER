@@ -5,8 +5,8 @@ local M = ns.modules.guide
 
 local ROWS, WIDTH, HEIGHT = 9, 360, 36
 local HALF = 150 -- a posição gravada é o centro de uma caixa de 300, a mesma do Editar UI
-local TABS = { { "level", "Level" }, { "craft", "Profissão" }, { "farm", "Farm" } }
-local TOP = { level = 104, craft = 136, farm = 104 } -- onde a lista começa em cada aba
+local TABS = { { "level", "Level" }, { "zones", "Zonas" }, { "craft", "Profissão" }, { "farm", "Farm" } }
+local TOP = { level = 104, zones = 86, craft = 136, farm = 104 } -- onde a lista começa em cada aba
 
 local window
 local offset, list = 0, {}
@@ -27,10 +27,16 @@ local function Time(seconds)
 	return ("%d min"):format(math.max(1, seconds / 60))
 end
 
-local function Yards(step)
-	if not step.yards then return ns.T("longe") end
-	local meters = step.yards * 0.9144
+local function Yards(yards)
+	if not yards then return ns.T("longe") end
+	local meters = yards * 0.9144
 	return meters >= 1000 and ("%.1f km"):format(meters / 1000) or ("%d m"):format(meters)
+end
+
+--- XP da missão em parte do nível atual.
+local function Gain(step)
+	local top = UnitXPMax("player")
+	return step.xp and top > 0 and ("+%.0f%% XP"):format(math.max(1, step.xp / top * 100)) or nil
 end
 
 local function OneLine(text)
@@ -62,23 +68,86 @@ VIEW.level = {
 		if C_PlayerInfo.CanPlayerEnterChromieTime() and UnitChromieTimeID("player") == 0 then
 			second = ns.T("Dica: a Chromie, em Stormwind ou Orgrimmar, deixa escolher a expansão para upar.")
 		end
-		return M.Level(), first .. "\n" .. second
+		local steps = {}
+		for i, step in ipairs(M.Level()) do
+			step.index = i
+			steps[#steps + 1] = step
+			if i == 1 and not step.go then
+				-- as próximas da mesma história, logo abaixo do passo de agora
+				local chain = M.Chain(step)
+				step.chain = chain
+				for n = 1, math.min(2, chain and #chain.after or 0) do steps[#steps + 1] = { id = 0, later = true, name = chain.after[n], chain = chain } end
+			end
+		end
+		if steps[1] and steps[1].go or #steps == 0 then M.AskZones() end
+		return steps, first .. "\n" .. second
 	end,
 	Paint = function(row, step)
 		local mine = M.Following()
 		row.icon:SetTexture(nil)
+		row.icon:SetTexCoord(0, 1, 0, 1)
+		if step.later then
+			row.name:SetText("|cff999999" .. step.name .. "|r")
+			row.sub:SetText(ns.T("Depois, na mesma história"))
+			row.right:SetText("")
+			row.under:SetText("")
+			return false
+		end
 		row.icon:SetAtlas(step.offer and "QuestNormal" or step.ready and "UI-QuestIcon-TurnIn-Normal" or "Waypoint-MapPin-Tracked")
-		row.name:SetText(step.name)
+		row.name:SetText(("%d. %s"):format(step.index, step.name))
 		row.sub:SetText(step.text)
-		row.right:SetText(Yards(step))
-		row.under:SetText(step.story and ns.T("Campanha") or step.group and ns.T("Em grupo") or step.trivial and ns.T("Sem XP") or "")
+		row.right:SetText(step.go and "" or Yards(step.leg))
+		row.under:SetText(step.group and ns.T("Em grupo") or step.trivial and ns.T("Sem XP") or Gain(step) or step.story and ns.T("Campanha") or "")
 		return mine ~= nil and mine.id == step.id
 	end,
-	Click = function(step) M.Follow(step) end,
+	Click = function(step)
+		if not step.later then M.Follow(step) end
+	end,
 	Tip = function(step)
+		local chain = step.chain or not step.go and M.Chain(step)
+		if chain then ns.Tip:AddLine(ns.T("História: %s, %d de %d"):format(chain.name, chain.done, chain.total), 0.8, 0.8, 0.8, true) end
+		if step.later then return "O jogo libera esta missão depois das anteriores." end
 		ns.Tip:AddLine(step.zone, 0.8, 0.8, 0.8)
 		ns.Tip:AddLine(step.text, 1, 1, 1, true)
+		if step.story then ns.Tip:AddLine(ns.T("Campanha"), 1, 0.82, 0) end
+		if step.leg and step.index > 1 then ns.Tip:AddLine(ns.T("A distância é a partir do passo anterior."), 0.6, 0.6, 0.6, true) end
+		for i = 1, math.min(5, chain and #chain.after or 0) do
+			if i == 1 then ns.Tip:AddLine(ns.T("Depois desta:"), 0.8, 0.8, 0.8) end
+			ns.Tip:AddLine("  " .. chain.after[i], 0.7, 0.7, 0.7)
+		end
 		return "Clique: o marcador do jogo aponta para lá."
+	end,
+}
+
+local FIT = { [0] = "No seu nível", [1] = "Acima do seu nível", [-1] = "Abaixo do seu nível" }
+
+VIEW.zones = {
+	empty = "O jogo ainda não informou as zonas daqui. Abra o mapa do continente uma vez.",
+	Read = function()
+		M.AskZones()
+		return M.Zones(), ns.T("Zonas deste continente, da melhor para a pior")
+	end,
+	Paint = function(row, zone)
+		row.icon:SetTexture(nil)
+		row.icon:SetTexCoord(0, 1, 0, 1)
+		row.icon:SetAtlas("Waypoint-MapPin-Tracked")
+		row.name:SetText(zone.name)
+		local parts = {}
+		if zone.low then parts[1] = ns.T("Nível %d a %d"):format(zone.low, zone.high or zone.low) end
+		if zone.total then parts[#parts + 1] = ns.T("História %d de %d"):format(zone.done, zone.total) end
+		row.sub:SetText(table.concat(parts, "  ·  "))
+		row.right:SetText(zone.offers > 0 and ns.T("%d missões"):format(zone.offers) or "")
+		row.under:SetText(zone.here and ns.T("Você está aqui") or zone.fit == 1 and ns.T("Nível acima") or zone.fit == -1 and ns.T("Nível abaixo") or "")
+		local mine = M.Following()
+		return mine ~= nil and mine.go ~= nil and mine.go.map == zone.map
+	end,
+	Click = function(zone)
+		if zone.x then M.Follow(M.ZoneStep(zone)) else ns.Print(ns.T("o jogo não informou missão para pegar nesta zona.")) end
+	end,
+	Tip = function(zone)
+		ns.Tip:AddLine(ns.T(FIT[zone.fit]), 1, 1, 1)
+		if zone.campaign then ns.Tip:AddLine(ns.T("Tem missão de campanha para pegar."), 1, 0.82, 0, true) end
+		return "Clique: marcador na primeira missão. Atalhos de viagem: /mvsm viagem."
 	end,
 }
 
@@ -336,8 +405,8 @@ local function Create()
 	window.tabs = {}
 	for i, entry in ipairs(TABS) do
 		local tab = CreateFrame("Button", nil, window)
-		tab:SetSize(90, 22)
-		tab:SetPoint("TOPLEFT", 10 + (i - 1) * 96, -34)
+		tab:SetSize(80, 22)
+		tab:SetPoint("TOPLEFT", 10 + (i - 1) * 86, -34)
 		Label(tab, "GameFontHighlight", 13, "LEFT", 0, 0):SetText(ns.T(entry[2]))
 		tab.line = tab:CreateTexture(nil, "ARTWORK")
 		tab.line:SetPoint("BOTTOMLEFT")
@@ -391,6 +460,7 @@ local function Create()
 			if ns.db.guideTab == "level" and not self:IsMouseOver() then M.Refresh() end
 		end)
 		M.AskZone()
+		M.Start()
 		M.Refresh()
 	end)
 	window:SetScript("OnHide", function(self)

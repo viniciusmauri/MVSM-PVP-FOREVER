@@ -2,6 +2,20 @@
 
 World of Warcraft: Forever. English first, português logo abaixo.
 
+## 1.6.0
+
+**What's new**
+
+- Leveling guide rebuilt: a numbered route from where you are, by distance, XP, turn-ins and campaign, with the next quests of the same storyline right below.
+- The guide starts when you accept a quest, and the arrow moves to the next step by itself when you complete or turn one in. If you track another quest, it waits.
+- Zones tab in the guide: the continent's zones with level, story and quests to pick up. When a zone runs out, the guide points to the next one.
+
+**O que há de novo**
+
+- Guia de level refeito: rota numerada a partir de onde você está, por distância, XP, entregas e campanha, com as próximas missões da mesma história logo abaixo.
+- O guia começa ao aceitar uma missão, e a seta passa sozinha ao próximo passo quando você completa ou entrega. Se você marcar outra missão, ele espera.
+- Aba Zonas no guia: as zonas do continente com nível, história e missões para pegar. Quando a zona acaba, o guia aponta a próxima.
+
 ## 1.5.1
 
 **What's new**

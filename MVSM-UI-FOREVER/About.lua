@@ -17,6 +17,11 @@ M.IDEA = {
 }
 
 M.NEWS = {
+	{ "1.6.0", {
+		"Guia de level refeito: rota numerada a partir de onde você está, por distância, XP, entregas e campanha, com as próximas missões da mesma história logo abaixo.",
+		"O guia começa ao aceitar uma missão, e a seta passa sozinha ao próximo passo quando você completa ou entrega. Se você marcar outra missão, ele espera.",
+		"Aba Zonas no guia: as zonas do continente com nível, história e missões para pegar. Quando a zona acaba, o guia aponta a próxima.",
+	} },
 	{ "1.5.1", {
 		"As molduras do MVSM UI (Tinta, Quadrinho, Metal, Ouro, Pedra, Neon, Cantos, Espinhos e Aliança) agora também nas barras: aba Frames, opção Moldura, em meu frame, alvo, foco, party e raid. A do retrato se escolhe na mesma aba.",
 		"Moldura nova, Aliança: azul com frisos de ouro. Serve às barras, janelas, retratos e minimapa.",

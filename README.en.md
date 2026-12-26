@@ -4,7 +4,7 @@ All-in-one interface and utility addon for WoW Forever (1.60.1, Interface 16001)
 
 [Português](README.md) | **English**
 
-Author: Mauri. Version: 1.5.1.
+Author: Mauri. Version: 1.6.0.
 
 **Status:** the API it uses was checked against the Forever client code and everything was tested in a simulation. It has not been tested in-game yet.
 
@@ -19,6 +19,12 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 | ![Window and portrait borders](media/02-molduras.jpg)<br>Window and portrait borders | ![Theme, font and textures](media/03-visual.jpg)<br>Theme, font and textures |
 | ![Character](media/04-personagem.jpg)<br>Character (stats and layout differ in Forever) | ![Transmog sets](media/05-conjuntos.jpg)<br>Transmog sets |
 | ![Bags](media/06-bolsas.jpg)<br>Bags (the expansion filter and tag are Retail only) |   |
+
+## What's new in 1.6.0
+
+- Leveling guide rebuilt: a numbered route from where you are, by distance, XP, turn-ins and campaign, with the next quests of the same storyline right below.
+- The guide starts when you accept a quest, and the arrow moves to the next step by itself when you complete or turn one in. If you track another quest, it waits.
+- Zones tab in the guide: the continent's zones with level, story and quests to pick up. When a zone runs out, the guide points to the next one.
 
 ## What's new in 1.5.1
 
@@ -79,7 +85,7 @@ Taken in MVSM UI for Retail, with the Comic book theme. The look is the same; th
 
 ### PvE and farming
 
-- Guide (`/mvsm guide`): order for the zone's quests, recipes that still give skill points and where you have gathered each material. It all comes from game data, with no scripted route. It opens by itself when you accept a quest, outside combat and instances (you can turn it off).
+- Guide (`/mvsm guide`): numbered quest route, with the next ones of the same storyline and the next zone at your level, recipes that still give skill points and where you have gathered each material. It all comes from game data, with no scripted route. It opens by itself when you accept a quest, outside combat and instances (you can turn it off).
 - Gold farming (`/mvsm farm`): session with gold, loot and value per hour, herb and ore spots on the map and minimap, and a route for the zone.
 - Quick travel (`/mvsm travel`): hearthstone, engineering devices and mage, shaman and druid teleports and portals, with cooldowns.
 - Reputation (`/mvsm rep`): what is left for each faction and for your PvP rank, plus open daily and weekly quests.
